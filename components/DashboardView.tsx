@@ -135,10 +135,7 @@ export function DashboardView() {
         <div className="flex items-center gap-2">
           <PeriodPicker
             value={days}
-            onChange={(d) => {
-              setDays(d);
-              load(d);
-            }}
+            onChange={(d) => setDays(d)}
           />
           <button
             onClick={() => load(days)}

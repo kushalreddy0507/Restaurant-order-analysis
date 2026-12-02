@@ -25,8 +25,9 @@ export async function POST(request: NextRequest) {
     const user = await prisma.user.findUnique({ where: { email } });
 
     // Always run a compare so timing does not reveal whether the email exists.
-    const hash = user?.passwordHash ?? "$2a$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinva";
-    const ok = await bcrypt.compare(parsed.data.password, hash);
+    const hash =
+      user?.passwordHash ?? "$2b$10$7M/knTfkWDz7r5LdszpD/u0.cf/yzoS/wtA3e5YW2ONozm4a3VD8W";
+    const ok = await bcrypt.compare(parsed.data.password, hash).catch(() => false);
 
     if (!user || !ok) {
       return NextResponse.json(
