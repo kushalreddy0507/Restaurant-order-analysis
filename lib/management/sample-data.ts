@@ -1,68 +1,8 @@
 import type { ManagementState, MenuItem, Order, OrderLine, Restaurant, Reservation } from "./model";
+import SAMPLE_FIXTURE from "./sample-data.json";
 
-export const RESTAURANTS: Restaurant[] = [
-  { id: "R01", name: "Harbor & Hearth", city: "Bengaluru", hasBar: true, description: "Wood-fired plates · craft drinks", mark: "HH", tone: "sage" },
-  { id: "R02", name: "Saffron Lane", city: "Mysuru", hasBar: false, description: "South Indian classics · family dining", mark: "SL", tone: "amber" },
-  { id: "R03", name: "Garden Spoon", city: "Bengaluru", hasBar: false, description: "Fresh bowls · garden kitchen", mark: "GS", tone: "mint" },
-  { id: "R04", name: "Copper Plate Social", city: "Hyderabad", hasBar: true, description: "Deccan favourites · evening bar", mark: "CP", tone: "plum" },
-];
-
-type Template = Omit<MenuItem, "id" | "restaurantId" | "stockQuantity" | "openingStock"> & { seedStock: number; customerPick?: boolean; special?: boolean };
-
-const FOOD: Template[] = [
-  { name: "Mysore Masala Dosa", category: "Breakfast", price: 160, costPrice: 46, tags: [], isVeg: true, isBar: false, emoji: "🥞", seedStock: 72, customerPick: true },
-  { name: "Ghee Podi Idli", category: "Breakfast", price: 135, costPrice: 39, tags: [], isVeg: true, isBar: false, emoji: "🍘", seedStock: 65 },
-  { name: "Paneer Tikka", category: "Starters", price: 295, costPrice: 104, tags: [], isVeg: true, isBar: false, emoji: "🧀", seedStock: 68, special: true },
-  { name: "Chicken 65", category: "Starters", price: 330, costPrice: 133, tags: [], isVeg: false, isBar: false, emoji: "🍗", seedStock: 70, customerPick: true },
-  { name: "Crispy Chilli Chicken", category: "Starters", price: 365, costPrice: 146, tags: [], isVeg: false, isBar: false, emoji: "🌶️", seedStock: 74, special: true },
-  { name: "Truffle Mushroom Pasta", category: "Mains", price: 425, costPrice: 158, tags: [], isVeg: true, isBar: false, emoji: "🍝", seedStock: 76, customerPick: true },
-  { name: "Andhra Chicken Curry", category: "Mains", price: 380, costPrice: 151, tags: [], isVeg: false, isBar: false, emoji: "🍛", seedStock: 77 },
-  { name: "Butter Paneer Bowl", category: "Mains", price: 320, costPrice: 109, tags: [], isVeg: true, isBar: false, emoji: "🥘", seedStock: 73, special: true },
-  { name: "Smoked Chicken Pizza", category: "Pizza", price: 495, costPrice: 193, tags: [], isVeg: false, isBar: false, emoji: "🍕", seedStock: 80, customerPick: true },
-  { name: "Garden Margherita", category: "Pizza", price: 405, costPrice: 131, tags: [], isVeg: true, isBar: false, emoji: "🍕", seedStock: 78 },
-  { name: "Garden Smash Burger", category: "Burgers", price: 345, costPrice: 126, tags: [], isVeg: false, isBar: false, emoji: "🍔", seedStock: 84, customerPick: true },
-  { name: "Paneer Kathi Roll", category: "Burgers", price: 275, costPrice: 92, tags: [], isVeg: true, isBar: false, emoji: "🌯", seedStock: 70 },
-  { name: "Millet Buddha Bowl", category: "Healthy", price: 325, costPrice: 111, tags: [], isVeg: true, isBar: false, emoji: "🥗", seedStock: 76, special: true },
-  { name: "Greek Garden Salad", category: "Healthy", price: 270, costPrice: 94, tags: [], isVeg: true, isBar: false, emoji: "🥬", seedStock: 67 },
-  { name: "Coastal Fish Tikka", category: "Starters", price: 440, costPrice: 188, tags: [], isVeg: false, isBar: false, emoji: "🐟", seedStock: 56, special: true },
-  { name: "Dal Makhani", category: "Mains", price: 275, costPrice: 87, tags: [], isVeg: true, isBar: false, emoji: "🍲", seedStock: 82 },
-  { name: "Hyderabadi Chicken Biryani", category: "Mains", price: 390, costPrice: 164, tags: [], isVeg: false, isBar: false, emoji: "🍚", seedStock: 88, customerPick: true },
-  { name: "Mushroom Pepper Fry", category: "Starters", price: 285, costPrice: 98, tags: [], isVeg: true, isBar: false, emoji: "🍄", seedStock: 64 },
-  { name: "Roasted Pumpkin Bowl", category: "Healthy", price: 305, costPrice: 103, tags: [], isVeg: true, isBar: false, emoji: "🎃", seedStock: 62, customerPick: true },
-  { name: "Mango Cheesecake", category: "Desserts", price: 235, costPrice: 78, tags: [], isVeg: true, isBar: false, emoji: "🍰", seedStock: 46, special: true },
-  { name: "Warm Gulab Jamun", category: "Desserts", price: 120, costPrice: 35, tags: [], isVeg: true, isBar: false, emoji: "🍮", seedStock: 60 },
-  { name: "Filter Coffee", category: "Drinks", price: 105, costPrice: 27, tags: [], isVeg: true, isBar: false, emoji: "☕", seedStock: 95, customerPick: true },
-  { name: "Fresh Lime Soda", category: "Drinks", price: 130, costPrice: 32, tags: [], isVeg: true, isBar: false, emoji: "🍋", seedStock: 90 },
-  { name: "Kokum Cooler", category: "Drinks", price: 145, costPrice: 38, tags: [], isVeg: true, isBar: false, emoji: "🧋", seedStock: 78, special: true },
-];
-
-const BAR: Template[] = [
-  { name: "Kingfisher Premium", category: "Bar", price: 290, costPrice: 98, tags: [], isVeg: false, isBar: true, emoji: "🍺", seedStock: 55, customerPick: true },
-  { name: "House Red Wine · Glass", category: "Bar", price: 495, costPrice: 174, tags: [], isVeg: false, isBar: true, emoji: "🍷", seedStock: 42, special: true },
-  { name: "Gin & Tonic", category: "Bar", price: 560, costPrice: 164, tags: [], isVeg: false, isBar: true, emoji: "🍸", seedStock: 38, customerPick: true },
-  { name: "Old Fashioned", category: "Bar", price: 650, costPrice: 152, tags: [], isVeg: false, isBar: true, emoji: "🥃", seedStock: 34, special: true },
-];
-
-export const SAMPLE_MENU: MenuItem[] = RESTAURANTS.flatMap((restaurant, restaurantIndex) => {
-  const templates = restaurant.hasBar ? [...FOOD, ...BAR] : FOOD;
-  return templates.map((template, itemIndex) => ({
-    id: `${restaurant.id}-I${String(itemIndex + 1).padStart(3, "0")}`,
-    restaurantId: restaurant.id,
-    name: template.name,
-    category: template.category,
-    price: template.price + ((restaurantIndex * 13 + itemIndex * 7) % 4) * 5,
-    costPrice: template.costPrice + (restaurantIndex % 2) * 3,
-    stockQuantity: template.seedStock,
-    openingStock: template.seedStock,
-    tags: [
-      ...(template.customerPick && (itemIndex + restaurantIndex) % 3 !== 1 ? ["Customer Favourite"] : []),
-      ...(template.special && (itemIndex + restaurantIndex) % 4 !== 2 ? ["Restaurant Special"] : []),
-    ],
-    isVeg: template.isVeg,
-    isBar: template.isBar,
-    emoji: template.emoji,
-  }));
-});
+export const RESTAURANTS = SAMPLE_FIXTURE.restaurants as Restaurant[];
+export const SAMPLE_MENU = SAMPLE_FIXTURE.menuItems as MenuItem[];
 
 function createSeedOrders(menuItems: MenuItem[]): Order[] {
   const orders: Order[] = [];

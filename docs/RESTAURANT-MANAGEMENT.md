@@ -17,7 +17,7 @@ The existing PostgreSQL/Prisma-backed analytics application remains available in
 
 ## Included sample dataset
 
-`lib/management/sample-data.ts` defines four restaurants, 24 shared food and non-alcoholic menu templates, and four alcoholic drink templates that are added only to restaurants with a bar. This produces 104 restaurant-menu rows. It also seeds example orders, refunds, and reservations across several dates so the dashboard has meaningful charts on first run.
+`lib/management/sample-data.json` stores four restaurants and 104 restaurant-menu rows: 24 shared food and non-alcoholic items per restaurant, plus four alcoholic items only for restaurants with a bar. `lib/management/sample-data.ts` loads that local JSON fixture and creates example orders, refunds, and reservations so the dashboard has meaningful charts on first run.
 
 The downloadable CSV includes restaurant and item identifiers, restaurant name, bar availability, item name, category, sale price, cost price, stock quantity, tags, and diet/bar flags. Tags include `Customer Favourite` and `Restaurant Special`.
 
@@ -51,7 +51,7 @@ For a persistent production database, these entities map naturally to relational
 
 - `app/management/` contains the route and responsive page styling.
 - `components/management/` contains the restaurant picker, ordering screens, reservations, order history, and dashboard.
-- `lib/management/` contains the sample data, state types, reservation availability, and analytics calculations.
+- `lib/management/` contains the local JSON fixture, state types, reservation availability, and analytics calculations.
 
 ## Current persistence boundary
 

@@ -1,0 +1,1598 @@
+{
+  "restaurants": [
+    {
+      "id": "R01",
+      "name": "Harbor & Hearth",
+      "city": "Bengaluru",
+      "hasBar": true,
+      "description": "Wood-fired plates · craft drinks",
+      "mark": "HH",
+      "tone": "sage"
+    },
+    {
+      "id": "R02",
+      "name": "Saffron Lane",
+      "city": "Mysuru",
+      "hasBar": false,
+      "description": "South Indian classics · family dining",
+      "mark": "SL",
+      "tone": "amber"
+    },
+    {
+      "id": "R03",
+      "name": "Garden Spoon",
+      "city": "Bengaluru",
+      "hasBar": false,
+      "description": "Fresh bowls · garden kitchen",
+      "mark": "GS",
+      "tone": "mint"
+    },
+    {
+      "id": "R04",
+      "name": "Copper Plate Social",
+      "city": "Hyderabad",
+      "hasBar": true,
+      "description": "Deccan favourites · evening bar",
+      "mark": "CP",
+      "tone": "plum"
+    }
+  ],
+  "menuItems": [
+    {
+      "id": "R01-I001",
+      "restaurantId": "R01",
+      "name": "Mysore Masala Dosa",
+      "category": "Breakfast",
+      "price": 160,
+      "costPrice": 46,
+      "stockQuantity": 72,
+      "openingStock": 72,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥞"
+    },
+    {
+      "id": "R01-I002",
+      "restaurantId": "R01",
+      "name": "Ghee Podi Idli",
+      "category": "Breakfast",
+      "price": 150,
+      "costPrice": 39,
+      "stockQuantity": 65,
+      "openingStock": 65,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍘"
+    },
+    {
+      "id": "R01-I003",
+      "restaurantId": "R01",
+      "name": "Paneer Tikka",
+      "category": "Starters",
+      "price": 305,
+      "costPrice": 104,
+      "stockQuantity": 68,
+      "openingStock": 68,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🧀"
+    },
+    {
+      "id": "R01-I004",
+      "restaurantId": "R01",
+      "name": "Chicken 65",
+      "category": "Starters",
+      "price": 335,
+      "costPrice": 133,
+      "stockQuantity": 70,
+      "openingStock": 70,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍗"
+    },
+    {
+      "id": "R01-I005",
+      "restaurantId": "R01",
+      "name": "Crispy Chilli Chicken",
+      "category": "Starters",
+      "price": 365,
+      "costPrice": 146,
+      "stockQuantity": 74,
+      "openingStock": 74,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🌶️"
+    },
+    {
+      "id": "R01-I006",
+      "restaurantId": "R01",
+      "name": "Truffle Mushroom Pasta",
+      "category": "Mains",
+      "price": 440,
+      "costPrice": 158,
+      "stockQuantity": 76,
+      "openingStock": 76,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍝"
+    },
+    {
+      "id": "R01-I007",
+      "restaurantId": "R01",
+      "name": "Andhra Chicken Curry",
+      "category": "Mains",
+      "price": 390,
+      "costPrice": 151,
+      "stockQuantity": 77,
+      "openingStock": 77,
+      "tags": [],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍛"
+    },
+    {
+      "id": "R01-I008",
+      "restaurantId": "R01",
+      "name": "Butter Paneer Bowl",
+      "category": "Mains",
+      "price": 325,
+      "costPrice": 109,
+      "stockQuantity": 73,
+      "openingStock": 73,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥘"
+    },
+    {
+      "id": "R01-I009",
+      "restaurantId": "R01",
+      "name": "Smoked Chicken Pizza",
+      "category": "Pizza",
+      "price": 495,
+      "costPrice": 193,
+      "stockQuantity": 80,
+      "openingStock": 80,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍕"
+    },
+    {
+      "id": "R01-I010",
+      "restaurantId": "R01",
+      "name": "Garden Margherita",
+      "category": "Pizza",
+      "price": 420,
+      "costPrice": 131,
+      "stockQuantity": 78,
+      "openingStock": 78,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍕"
+    },
+    {
+      "id": "R01-I011",
+      "restaurantId": "R01",
+      "name": "Garden Smash Burger",
+      "category": "Burgers",
+      "price": 355,
+      "costPrice": 126,
+      "stockQuantity": 84,
+      "openingStock": 84,
+      "tags": [],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍔"
+    },
+    {
+      "id": "R01-I012",
+      "restaurantId": "R01",
+      "name": "Paneer Kathi Roll",
+      "category": "Burgers",
+      "price": 280,
+      "costPrice": 92,
+      "stockQuantity": 70,
+      "openingStock": 70,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🌯"
+    },
+    {
+      "id": "R01-I013",
+      "restaurantId": "R01",
+      "name": "Millet Buddha Bowl",
+      "category": "Healthy",
+      "price": 325,
+      "costPrice": 111,
+      "stockQuantity": 76,
+      "openingStock": 76,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥗"
+    },
+    {
+      "id": "R01-I014",
+      "restaurantId": "R01",
+      "name": "Greek Garden Salad",
+      "category": "Healthy",
+      "price": 285,
+      "costPrice": 94,
+      "stockQuantity": 67,
+      "openingStock": 67,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥬"
+    },
+    {
+      "id": "R01-I015",
+      "restaurantId": "R01",
+      "name": "Coastal Fish Tikka",
+      "category": "Starters",
+      "price": 450,
+      "costPrice": 188,
+      "stockQuantity": 56,
+      "openingStock": 56,
+      "tags": [],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🐟"
+    },
+    {
+      "id": "R01-I016",
+      "restaurantId": "R01",
+      "name": "Dal Makhani",
+      "category": "Mains",
+      "price": 280,
+      "costPrice": 87,
+      "stockQuantity": 82,
+      "openingStock": 82,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍲"
+    },
+    {
+      "id": "R01-I017",
+      "restaurantId": "R01",
+      "name": "Hyderabadi Chicken Biryani",
+      "category": "Mains",
+      "price": 390,
+      "costPrice": 164,
+      "stockQuantity": 88,
+      "openingStock": 88,
+      "tags": [],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R01-I018",
+      "restaurantId": "R01",
+      "name": "Mushroom Pepper Fry",
+      "category": "Starters",
+      "price": 300,
+      "costPrice": 98,
+      "stockQuantity": 64,
+      "openingStock": 64,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R01-I019",
+      "restaurantId": "R01",
+      "name": "Roasted Pumpkin Bowl",
+      "category": "Healthy",
+      "price": 315,
+      "costPrice": 103,
+      "stockQuantity": 62,
+      "openingStock": 62,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🎃"
+    },
+    {
+      "id": "R01-I020",
+      "restaurantId": "R01",
+      "name": "Mango Cheesecake",
+      "category": "Desserts",
+      "price": 240,
+      "costPrice": 78,
+      "stockQuantity": 46,
+      "openingStock": 46,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍰"
+    },
+    {
+      "id": "R01-I021",
+      "restaurantId": "R01",
+      "name": "Warm Gulab Jamun",
+      "category": "Desserts",
+      "price": 120,
+      "costPrice": 35,
+      "stockQuantity": 60,
+      "openingStock": 60,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍮"
+    },
+    {
+      "id": "R01-I022",
+      "restaurantId": "R01",
+      "name": "Filter Coffee",
+      "category": "Drinks",
+      "price": 120,
+      "costPrice": 27,
+      "stockQuantity": 95,
+      "openingStock": 95,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "☕"
+    },
+    {
+      "id": "R01-I023",
+      "restaurantId": "R01",
+      "name": "Fresh Lime Soda",
+      "category": "Drinks",
+      "price": 140,
+      "costPrice": 32,
+      "stockQuantity": 90,
+      "openingStock": 90,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍋"
+    },
+    {
+      "id": "R01-I024",
+      "restaurantId": "R01",
+      "name": "Kokum Cooler",
+      "category": "Drinks",
+      "price": 150,
+      "costPrice": 38,
+      "stockQuantity": 78,
+      "openingStock": 78,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🧋"
+    },
+    {
+      "id": "R01-I025",
+      "restaurantId": "R01",
+      "name": "Kingfisher Premium",
+      "category": "Bar",
+      "price": 290,
+      "costPrice": 98,
+      "stockQuantity": 55,
+      "openingStock": 55,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": false,
+      "isBar": true,
+      "emoji": "🍺"
+    },
+    {
+      "id": "R01-I026",
+      "restaurantId": "R01",
+      "name": "House Red Wine · Glass",
+      "category": "Bar",
+      "price": 510,
+      "costPrice": 174,
+      "stockQuantity": 42,
+      "openingStock": 42,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": false,
+      "isBar": true,
+      "emoji": "🍷"
+    },
+    {
+      "id": "R01-I027",
+      "restaurantId": "R01",
+      "name": "Gin & Tonic",
+      "category": "Bar",
+      "price": 570,
+      "costPrice": 164,
+      "stockQuantity": 38,
+      "openingStock": 38,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": false,
+      "isBar": true,
+      "emoji": "🍸"
+    },
+    {
+      "id": "R01-I028",
+      "restaurantId": "R01",
+      "name": "Old Fashioned",
+      "category": "Bar",
+      "price": 655,
+      "costPrice": 152,
+      "stockQuantity": 34,
+      "openingStock": 34,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": false,
+      "isBar": true,
+      "emoji": "🥃"
+    },
+    {
+      "id": "R02-I001",
+      "restaurantId": "R02",
+      "name": "Mysore Masala Dosa",
+      "category": "Breakfast",
+      "price": 165,
+      "costPrice": 49,
+      "stockQuantity": 72,
+      "openingStock": 72,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥞"
+    },
+    {
+      "id": "R02-I002",
+      "restaurantId": "R02",
+      "name": "Ghee Podi Idli",
+      "category": "Breakfast",
+      "price": 135,
+      "costPrice": 42,
+      "stockQuantity": 65,
+      "openingStock": 65,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍘"
+    },
+    {
+      "id": "R02-I003",
+      "restaurantId": "R02",
+      "name": "Paneer Tikka",
+      "category": "Starters",
+      "price": 310,
+      "costPrice": 107,
+      "stockQuantity": 68,
+      "openingStock": 68,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🧀"
+    },
+    {
+      "id": "R02-I004",
+      "restaurantId": "R02",
+      "name": "Chicken 65",
+      "category": "Starters",
+      "price": 340,
+      "costPrice": 136,
+      "stockQuantity": 70,
+      "openingStock": 70,
+      "tags": [],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍗"
+    },
+    {
+      "id": "R02-I005",
+      "restaurantId": "R02",
+      "name": "Crispy Chilli Chicken",
+      "category": "Starters",
+      "price": 370,
+      "costPrice": 149,
+      "stockQuantity": 74,
+      "openingStock": 74,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🌶️"
+    },
+    {
+      "id": "R02-I006",
+      "restaurantId": "R02",
+      "name": "Truffle Mushroom Pasta",
+      "category": "Mains",
+      "price": 425,
+      "costPrice": 161,
+      "stockQuantity": 76,
+      "openingStock": 76,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍝"
+    },
+    {
+      "id": "R02-I007",
+      "restaurantId": "R02",
+      "name": "Andhra Chicken Curry",
+      "category": "Mains",
+      "price": 395,
+      "costPrice": 154,
+      "stockQuantity": 77,
+      "openingStock": 77,
+      "tags": [],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍛"
+    },
+    {
+      "id": "R02-I008",
+      "restaurantId": "R02",
+      "name": "Butter Paneer Bowl",
+      "category": "Mains",
+      "price": 330,
+      "costPrice": 112,
+      "stockQuantity": 73,
+      "openingStock": 73,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥘"
+    },
+    {
+      "id": "R02-I009",
+      "restaurantId": "R02",
+      "name": "Smoked Chicken Pizza",
+      "category": "Pizza",
+      "price": 500,
+      "costPrice": 196,
+      "stockQuantity": 80,
+      "openingStock": 80,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍕"
+    },
+    {
+      "id": "R02-I010",
+      "restaurantId": "R02",
+      "name": "Garden Margherita",
+      "category": "Pizza",
+      "price": 405,
+      "costPrice": 134,
+      "stockQuantity": 78,
+      "openingStock": 78,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍕"
+    },
+    {
+      "id": "R02-I011",
+      "restaurantId": "R02",
+      "name": "Garden Smash Burger",
+      "category": "Burgers",
+      "price": 360,
+      "costPrice": 129,
+      "stockQuantity": 84,
+      "openingStock": 84,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍔"
+    },
+    {
+      "id": "R02-I012",
+      "restaurantId": "R02",
+      "name": "Paneer Kathi Roll",
+      "category": "Burgers",
+      "price": 285,
+      "costPrice": 95,
+      "stockQuantity": 70,
+      "openingStock": 70,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🌯"
+    },
+    {
+      "id": "R02-I013",
+      "restaurantId": "R02",
+      "name": "Millet Buddha Bowl",
+      "category": "Healthy",
+      "price": 330,
+      "costPrice": 114,
+      "stockQuantity": 76,
+      "openingStock": 76,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥗"
+    },
+    {
+      "id": "R02-I014",
+      "restaurantId": "R02",
+      "name": "Greek Garden Salad",
+      "category": "Healthy",
+      "price": 270,
+      "costPrice": 97,
+      "stockQuantity": 67,
+      "openingStock": 67,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥬"
+    },
+    {
+      "id": "R02-I015",
+      "restaurantId": "R02",
+      "name": "Coastal Fish Tikka",
+      "category": "Starters",
+      "price": 455,
+      "costPrice": 191,
+      "stockQuantity": 56,
+      "openingStock": 56,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🐟"
+    },
+    {
+      "id": "R02-I016",
+      "restaurantId": "R02",
+      "name": "Dal Makhani",
+      "category": "Mains",
+      "price": 285,
+      "costPrice": 90,
+      "stockQuantity": 82,
+      "openingStock": 82,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍲"
+    },
+    {
+      "id": "R02-I017",
+      "restaurantId": "R02",
+      "name": "Hyderabadi Chicken Biryani",
+      "category": "Mains",
+      "price": 395,
+      "costPrice": 167,
+      "stockQuantity": 88,
+      "openingStock": 88,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R02-I018",
+      "restaurantId": "R02",
+      "name": "Mushroom Pepper Fry",
+      "category": "Starters",
+      "price": 285,
+      "costPrice": 101,
+      "stockQuantity": 64,
+      "openingStock": 64,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R02-I019",
+      "restaurantId": "R02",
+      "name": "Roasted Pumpkin Bowl",
+      "category": "Healthy",
+      "price": 320,
+      "costPrice": 106,
+      "stockQuantity": 62,
+      "openingStock": 62,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🎃"
+    },
+    {
+      "id": "R02-I020",
+      "restaurantId": "R02",
+      "name": "Mango Cheesecake",
+      "category": "Desserts",
+      "price": 245,
+      "costPrice": 81,
+      "stockQuantity": 46,
+      "openingStock": 46,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍰"
+    },
+    {
+      "id": "R02-I021",
+      "restaurantId": "R02",
+      "name": "Warm Gulab Jamun",
+      "category": "Desserts",
+      "price": 125,
+      "costPrice": 38,
+      "stockQuantity": 60,
+      "openingStock": 60,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍮"
+    },
+    {
+      "id": "R02-I022",
+      "restaurantId": "R02",
+      "name": "Filter Coffee",
+      "category": "Drinks",
+      "price": 105,
+      "costPrice": 30,
+      "stockQuantity": 95,
+      "openingStock": 95,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "☕"
+    },
+    {
+      "id": "R02-I023",
+      "restaurantId": "R02",
+      "name": "Fresh Lime Soda",
+      "category": "Drinks",
+      "price": 145,
+      "costPrice": 35,
+      "stockQuantity": 90,
+      "openingStock": 90,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍋"
+    },
+    {
+      "id": "R02-I024",
+      "restaurantId": "R02",
+      "name": "Kokum Cooler",
+      "category": "Drinks",
+      "price": 155,
+      "costPrice": 41,
+      "stockQuantity": 78,
+      "openingStock": 78,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🧋"
+    },
+    {
+      "id": "R03-I001",
+      "restaurantId": "R03",
+      "name": "Mysore Masala Dosa",
+      "category": "Breakfast",
+      "price": 170,
+      "costPrice": 46,
+      "stockQuantity": 72,
+      "openingStock": 72,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥞"
+    },
+    {
+      "id": "R03-I002",
+      "restaurantId": "R03",
+      "name": "Ghee Podi Idli",
+      "category": "Breakfast",
+      "price": 140,
+      "costPrice": 39,
+      "stockQuantity": 65,
+      "openingStock": 65,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍘"
+    },
+    {
+      "id": "R03-I003",
+      "restaurantId": "R03",
+      "name": "Paneer Tikka",
+      "category": "Starters",
+      "price": 295,
+      "costPrice": 104,
+      "stockQuantity": 68,
+      "openingStock": 68,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🧀"
+    },
+    {
+      "id": "R03-I004",
+      "restaurantId": "R03",
+      "name": "Chicken 65",
+      "category": "Starters",
+      "price": 345,
+      "costPrice": 133,
+      "stockQuantity": 70,
+      "openingStock": 70,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍗"
+    },
+    {
+      "id": "R03-I005",
+      "restaurantId": "R03",
+      "name": "Crispy Chilli Chicken",
+      "category": "Starters",
+      "price": 375,
+      "costPrice": 146,
+      "stockQuantity": 74,
+      "openingStock": 74,
+      "tags": [],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🌶️"
+    },
+    {
+      "id": "R03-I006",
+      "restaurantId": "R03",
+      "name": "Truffle Mushroom Pasta",
+      "category": "Mains",
+      "price": 430,
+      "costPrice": 158,
+      "stockQuantity": 76,
+      "openingStock": 76,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍝"
+    },
+    {
+      "id": "R03-I007",
+      "restaurantId": "R03",
+      "name": "Andhra Chicken Curry",
+      "category": "Mains",
+      "price": 380,
+      "costPrice": 151,
+      "stockQuantity": 77,
+      "openingStock": 77,
+      "tags": [],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍛"
+    },
+    {
+      "id": "R03-I008",
+      "restaurantId": "R03",
+      "name": "Butter Paneer Bowl",
+      "category": "Mains",
+      "price": 335,
+      "costPrice": 109,
+      "stockQuantity": 73,
+      "openingStock": 73,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥘"
+    },
+    {
+      "id": "R03-I009",
+      "restaurantId": "R03",
+      "name": "Smoked Chicken Pizza",
+      "category": "Pizza",
+      "price": 505,
+      "costPrice": 193,
+      "stockQuantity": 80,
+      "openingStock": 80,
+      "tags": [],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍕"
+    },
+    {
+      "id": "R03-I010",
+      "restaurantId": "R03",
+      "name": "Garden Margherita",
+      "category": "Pizza",
+      "price": 410,
+      "costPrice": 131,
+      "stockQuantity": 78,
+      "openingStock": 78,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍕"
+    },
+    {
+      "id": "R03-I011",
+      "restaurantId": "R03",
+      "name": "Garden Smash Burger",
+      "category": "Burgers",
+      "price": 345,
+      "costPrice": 126,
+      "stockQuantity": 84,
+      "openingStock": 84,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍔"
+    },
+    {
+      "id": "R03-I012",
+      "restaurantId": "R03",
+      "name": "Paneer Kathi Roll",
+      "category": "Burgers",
+      "price": 290,
+      "costPrice": 92,
+      "stockQuantity": 70,
+      "openingStock": 70,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🌯"
+    },
+    {
+      "id": "R03-I013",
+      "restaurantId": "R03",
+      "name": "Millet Buddha Bowl",
+      "category": "Healthy",
+      "price": 335,
+      "costPrice": 111,
+      "stockQuantity": 76,
+      "openingStock": 76,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥗"
+    },
+    {
+      "id": "R03-I014",
+      "restaurantId": "R03",
+      "name": "Greek Garden Salad",
+      "category": "Healthy",
+      "price": 275,
+      "costPrice": 94,
+      "stockQuantity": 67,
+      "openingStock": 67,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥬"
+    },
+    {
+      "id": "R03-I015",
+      "restaurantId": "R03",
+      "name": "Coastal Fish Tikka",
+      "category": "Starters",
+      "price": 440,
+      "costPrice": 188,
+      "stockQuantity": 56,
+      "openingStock": 56,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🐟"
+    },
+    {
+      "id": "R03-I016",
+      "restaurantId": "R03",
+      "name": "Dal Makhani",
+      "category": "Mains",
+      "price": 290,
+      "costPrice": 87,
+      "stockQuantity": 82,
+      "openingStock": 82,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍲"
+    },
+    {
+      "id": "R03-I017",
+      "restaurantId": "R03",
+      "name": "Hyderabadi Chicken Biryani",
+      "category": "Mains",
+      "price": 400,
+      "costPrice": 164,
+      "stockQuantity": 88,
+      "openingStock": 88,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R03-I018",
+      "restaurantId": "R03",
+      "name": "Mushroom Pepper Fry",
+      "category": "Starters",
+      "price": 290,
+      "costPrice": 98,
+      "stockQuantity": 64,
+      "openingStock": 64,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R03-I019",
+      "restaurantId": "R03",
+      "name": "Roasted Pumpkin Bowl",
+      "category": "Healthy",
+      "price": 305,
+      "costPrice": 103,
+      "stockQuantity": 62,
+      "openingStock": 62,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🎃"
+    },
+    {
+      "id": "R03-I020",
+      "restaurantId": "R03",
+      "name": "Mango Cheesecake",
+      "category": "Desserts",
+      "price": 250,
+      "costPrice": 78,
+      "stockQuantity": 46,
+      "openingStock": 46,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍰"
+    },
+    {
+      "id": "R03-I021",
+      "restaurantId": "R03",
+      "name": "Warm Gulab Jamun",
+      "category": "Desserts",
+      "price": 130,
+      "costPrice": 35,
+      "stockQuantity": 60,
+      "openingStock": 60,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍮"
+    },
+    {
+      "id": "R03-I022",
+      "restaurantId": "R03",
+      "name": "Filter Coffee",
+      "category": "Drinks",
+      "price": 110,
+      "costPrice": 27,
+      "stockQuantity": 95,
+      "openingStock": 95,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "☕"
+    },
+    {
+      "id": "R03-I023",
+      "restaurantId": "R03",
+      "name": "Fresh Lime Soda",
+      "category": "Drinks",
+      "price": 130,
+      "costPrice": 32,
+      "stockQuantity": 90,
+      "openingStock": 90,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍋"
+    },
+    {
+      "id": "R03-I024",
+      "restaurantId": "R03",
+      "name": "Kokum Cooler",
+      "category": "Drinks",
+      "price": 160,
+      "costPrice": 38,
+      "stockQuantity": 78,
+      "openingStock": 78,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🧋"
+    },
+    {
+      "id": "R04-I001",
+      "restaurantId": "R04",
+      "name": "Mysore Masala Dosa",
+      "category": "Breakfast",
+      "price": 175,
+      "costPrice": 49,
+      "stockQuantity": 72,
+      "openingStock": 72,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥞"
+    },
+    {
+      "id": "R04-I002",
+      "restaurantId": "R04",
+      "name": "Ghee Podi Idli",
+      "category": "Breakfast",
+      "price": 145,
+      "costPrice": 42,
+      "stockQuantity": 65,
+      "openingStock": 65,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍘"
+    },
+    {
+      "id": "R04-I003",
+      "restaurantId": "R04",
+      "name": "Paneer Tikka",
+      "category": "Starters",
+      "price": 300,
+      "costPrice": 107,
+      "stockQuantity": 68,
+      "openingStock": 68,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🧀"
+    },
+    {
+      "id": "R04-I004",
+      "restaurantId": "R04",
+      "name": "Chicken 65",
+      "category": "Starters",
+      "price": 330,
+      "costPrice": 136,
+      "stockQuantity": 70,
+      "openingStock": 70,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍗"
+    },
+    {
+      "id": "R04-I005",
+      "restaurantId": "R04",
+      "name": "Crispy Chilli Chicken",
+      "category": "Starters",
+      "price": 380,
+      "costPrice": 149,
+      "stockQuantity": 74,
+      "openingStock": 74,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🌶️"
+    },
+    {
+      "id": "R04-I006",
+      "restaurantId": "R04",
+      "name": "Truffle Mushroom Pasta",
+      "category": "Mains",
+      "price": 435,
+      "costPrice": 161,
+      "stockQuantity": 76,
+      "openingStock": 76,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍝"
+    },
+    {
+      "id": "R04-I007",
+      "restaurantId": "R04",
+      "name": "Andhra Chicken Curry",
+      "category": "Mains",
+      "price": 385,
+      "costPrice": 154,
+      "stockQuantity": 77,
+      "openingStock": 77,
+      "tags": [],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍛"
+    },
+    {
+      "id": "R04-I008",
+      "restaurantId": "R04",
+      "name": "Butter Paneer Bowl",
+      "category": "Mains",
+      "price": 320,
+      "costPrice": 112,
+      "stockQuantity": 73,
+      "openingStock": 73,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥘"
+    },
+    {
+      "id": "R04-I009",
+      "restaurantId": "R04",
+      "name": "Smoked Chicken Pizza",
+      "category": "Pizza",
+      "price": 510,
+      "costPrice": 196,
+      "stockQuantity": 80,
+      "openingStock": 80,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍕"
+    },
+    {
+      "id": "R04-I010",
+      "restaurantId": "R04",
+      "name": "Garden Margherita",
+      "category": "Pizza",
+      "price": 415,
+      "costPrice": 134,
+      "stockQuantity": 78,
+      "openingStock": 78,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍕"
+    },
+    {
+      "id": "R04-I011",
+      "restaurantId": "R04",
+      "name": "Garden Smash Burger",
+      "category": "Burgers",
+      "price": 350,
+      "costPrice": 129,
+      "stockQuantity": 84,
+      "openingStock": 84,
+      "tags": [],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍔"
+    },
+    {
+      "id": "R04-I012",
+      "restaurantId": "R04",
+      "name": "Paneer Kathi Roll",
+      "category": "Burgers",
+      "price": 275,
+      "costPrice": 95,
+      "stockQuantity": 70,
+      "openingStock": 70,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🌯"
+    },
+    {
+      "id": "R04-I013",
+      "restaurantId": "R04",
+      "name": "Millet Buddha Bowl",
+      "category": "Healthy",
+      "price": 340,
+      "costPrice": 114,
+      "stockQuantity": 76,
+      "openingStock": 76,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥗"
+    },
+    {
+      "id": "R04-I014",
+      "restaurantId": "R04",
+      "name": "Greek Garden Salad",
+      "category": "Healthy",
+      "price": 280,
+      "costPrice": 97,
+      "stockQuantity": 67,
+      "openingStock": 67,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥬"
+    },
+    {
+      "id": "R04-I015",
+      "restaurantId": "R04",
+      "name": "Coastal Fish Tikka",
+      "category": "Starters",
+      "price": 445,
+      "costPrice": 191,
+      "stockQuantity": 56,
+      "openingStock": 56,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🐟"
+    },
+    {
+      "id": "R04-I016",
+      "restaurantId": "R04",
+      "name": "Dal Makhani",
+      "category": "Mains",
+      "price": 275,
+      "costPrice": 90,
+      "stockQuantity": 82,
+      "openingStock": 82,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍲"
+    },
+    {
+      "id": "R04-I017",
+      "restaurantId": "R04",
+      "name": "Hyderabadi Chicken Biryani",
+      "category": "Mains",
+      "price": 405,
+      "costPrice": 167,
+      "stockQuantity": 88,
+      "openingStock": 88,
+      "tags": [],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R04-I018",
+      "restaurantId": "R04",
+      "name": "Mushroom Pepper Fry",
+      "category": "Starters",
+      "price": 295,
+      "costPrice": 101,
+      "stockQuantity": 64,
+      "openingStock": 64,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R04-I019",
+      "restaurantId": "R04",
+      "name": "Roasted Pumpkin Bowl",
+      "category": "Healthy",
+      "price": 310,
+      "costPrice": 106,
+      "stockQuantity": 62,
+      "openingStock": 62,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🎃"
+    },
+    {
+      "id": "R04-I020",
+      "restaurantId": "R04",
+      "name": "Mango Cheesecake",
+      "category": "Desserts",
+      "price": 235,
+      "costPrice": 81,
+      "stockQuantity": 46,
+      "openingStock": 46,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍰"
+    },
+    {
+      "id": "R04-I021",
+      "restaurantId": "R04",
+      "name": "Warm Gulab Jamun",
+      "category": "Desserts",
+      "price": 135,
+      "costPrice": 38,
+      "stockQuantity": 60,
+      "openingStock": 60,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍮"
+    },
+    {
+      "id": "R04-I022",
+      "restaurantId": "R04",
+      "name": "Filter Coffee",
+      "category": "Drinks",
+      "price": 115,
+      "costPrice": 30,
+      "stockQuantity": 95,
+      "openingStock": 95,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "☕"
+    },
+    {
+      "id": "R04-I023",
+      "restaurantId": "R04",
+      "name": "Fresh Lime Soda",
+      "category": "Drinks",
+      "price": 135,
+      "costPrice": 35,
+      "stockQuantity": 90,
+      "openingStock": 90,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍋"
+    },
+    {
+      "id": "R04-I024",
+      "restaurantId": "R04",
+      "name": "Kokum Cooler",
+      "category": "Drinks",
+      "price": 145,
+      "costPrice": 41,
+      "stockQuantity": 78,
+      "openingStock": 78,
+      "tags": [],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🧋"
+    },
+    {
+      "id": "R04-I025",
+      "restaurantId": "R04",
+      "name": "Kingfisher Premium",
+      "category": "Bar",
+      "price": 305,
+      "costPrice": 101,
+      "stockQuantity": 55,
+      "openingStock": 55,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": false,
+      "isBar": true,
+      "emoji": "🍺"
+    },
+    {
+      "id": "R04-I026",
+      "restaurantId": "R04",
+      "name": "House Red Wine · Glass",
+      "category": "Bar",
+      "price": 505,
+      "costPrice": 177,
+      "stockQuantity": 42,
+      "openingStock": 42,
+      "tags": [
+        "Restaurant Special"
+      ],
+      "isVeg": false,
+      "isBar": true,
+      "emoji": "🍷"
+    },
+    {
+      "id": "R04-I027",
+      "restaurantId": "R04",
+      "name": "Gin & Tonic",
+      "category": "Bar",
+      "price": 565,
+      "costPrice": 167,
+      "stockQuantity": 38,
+      "openingStock": 38,
+      "tags": [
+        "Customer Favourite"
+      ],
+      "isVeg": false,
+      "isBar": true,
+      "emoji": "🍸"
+    },
+    {
+      "id": "R04-I028",
+      "restaurantId": "R04",
+      "name": "Old Fashioned",
+      "category": "Bar",
+      "price": 650,
+      "costPrice": 155,
+      "stockQuantity": 34,
+      "openingStock": 34,
+      "tags": [],
+      "isVeg": false,
+      "isBar": true,
+      "emoji": "🥃"
+    }
+  ]
+}

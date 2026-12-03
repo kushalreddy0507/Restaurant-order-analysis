@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
-import { ArrowLeft, BarChart3, ChefHat, Heart, MapPin, ShoppingBag, Utensils, CalendarDays, Store } from "lucide-react";
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { ArrowLeft, BarChart3, ChefHat, Heart, MapPin, Menu, ShoppingBag, ShoppingCart, Utensils, CalendarDays, Store, X } from "lucide-react";
 import type { AppSection, OrderType, Restaurant } from "@/lib/management/model";
 
 const NAV: { id: AppSection; label: string; icon: ReactNode }[] = [
@@ -21,22 +23,35 @@ export function ManagementShell({ children, restaurant, orderType, activeSection
   onChangeRestaurant: () => void;
   reservationLabel?: string;
 }) {
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const navActive = activeSection === "reservation" ? "menu" : activeSection;
+  const modeLabel = orderType === "DINE_IN" ? "Dine-in" : `Online · ${orderType === "TAKEAWAY" ? "Takeaway" : "Delivery"}`;
+  const navigate = (section: AppSection) => {
+    onSection(section);
+    setMobileNavOpen(false);
+  };
+  const leaveRestaurant = () => {
+    setMobileNavOpen(false);
+    onChangeRestaurant();
+  };
   return (
-    <div className="mg-app-frame">
-      <header className="mg-topbar">
-        <button className="mg-brand" onClick={onChangeRestaurant} aria-label="Change restaurant">
-          <span className="mg-brand-mark"><Store size={18} /></span>
-          <span><strong>mise<span>.</span></strong><small>RESTAURANT STUDIO</small></span>
-        </button>
-        <div className="mg-location"><MapPin size={15} /><span>{restaurant.name}</span><i>·</i><span>{restaurant.city}</span><button onClick={onChangeRestaurant}>Change</button></div>
-        <div className="mg-top-actions"><span className="mg-service-chip"><span className="mg-live-dot" />{orderType === "DINE_IN" ? "Dine-in" : orderType === "TAKEAWAY" ? "Takeaway" : "Delivery"}</span><button className="mg-profile" aria-label="Demo profile">K</button></div>
+    <div className="mg-app-frame min-h-screen bg-[#f5f6f0] text-[#1d2d24]">
+      <header className="mg-topbar flex items-center justify-between bg-white">
+        <div className="mg-header-context flex min-w-0 flex-1 items-center gap-3 md:gap-6">
+          <button className="mg-brand" onClick={leaveRestaurant} aria-label="Change restaurant">
+            <span className="mg-brand-mark"><Store size={18} /></span>
+            <span><strong>mise<span>.</span></strong><small>RESTAURANT STUDIO</small></span>
+          </button>
+          <div className="mg-location"><div className="mg-location-details"><MapPin size={15} /><span>{restaurant.name}</span><i>·</i><span>{restaurant.city}</span><button onClick={leaveRestaurant}>Change</button></div><span className="mg-service-chip"><span className="mg-live-dot" />{modeLabel}</span></div>
+        </div>
+        <div className="mg-top-actions flex items-center gap-2"><button className="mg-header-cart inline-flex items-center gap-2 rounded-lg border bg-white px-3 py-2 text-xs" onClick={() => navigate("orders")} aria-label={`Open cart, ${cartCount} items`}><ShoppingCart size={18} /><span>Cart</span><b>{cartCount}</b></button><button className="mg-profile" aria-label="Demo profile">K</button></div>
+        <button className="mg-mobile-nav-toggle flex w-full items-center justify-between rounded-lg border bg-white px-3 py-2 text-[10px] md:hidden" onClick={() => setMobileNavOpen((open) => !open)} aria-expanded={mobileNavOpen} aria-controls="mg-main-navigation"><span>{mobileNavOpen ? <X size={17} /> : <Menu size={17} />}</span>{mobileNavOpen ? "Close" : "Menu"}</button>
       </header>
-      <nav className="mg-nav" aria-label="Main navigation">
-        {NAV.map((item) => <button key={item.id} onClick={() => onSection(item.id)} className={navActive === item.id ? "active" : ""}>{item.icon}<span>{item.label}</span>{item.id === "orders" && cartCount > 0 ? <b>{cartCount}</b> : null}</button>)}
+      <nav id="mg-main-navigation" className={`mg-nav flex items-stretch bg-white md:flex-row ${mobileNavOpen ? "is-open" : ""}`} aria-label="Main navigation">
+        {NAV.map((item) => <button key={item.id} onClick={() => navigate(item.id)} className={navActive === item.id ? "active" : ""}>{item.icon}<span>{item.label}</span>{item.id === "orders" && cartCount > 0 ? <b>{cartCount}</b> : null}</button>)}
       </nav>
-      {reservationLabel ? <button className="mg-reservation-strip" onClick={() => onSection("reservation")}><CalendarDays size={15} /><span>Table booked · {reservationLabel}</span><span className="mg-strip-action">View reservation</span></button> : null}
-      <main className="mg-main">{children}</main>
+      {reservationLabel ? <button className="mg-reservation-strip" onClick={() => navigate("reservation")}><CalendarDays size={15} /><span>Table booked · {reservationLabel}</span><span className="mg-strip-action">View reservation</span></button> : null}
+      <main className="mg-main mx-auto w-full">{children}</main>
       <footer className="mg-footer"><span>© 2026 Mise Restaurant Studio</span><span><span className="mg-live-dot" /> Demo workspace · Saved in this browser</span></footer>
       <button className="mg-back-floating" onClick={onChangeRestaurant}><ArrowLeft size={14} /><span>Restaurant</span></button>
     </div>

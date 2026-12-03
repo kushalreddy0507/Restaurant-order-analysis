@@ -32,13 +32,14 @@ export function MenuSection({ items, view, soldCounts, favourites, onToggleFavou
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All categories");
   const [diet, setDiet] = useState("All dishes");
+  const [priceRange, setPriceRange] = useState("ALL");
   const [bar, setBar] = useState("All");
   const copy = VIEW_COPY[view];
   const categories = useMemo(() => [...new Set(items.map((item) => item.category))].sort(), [items]);
   const filtered = useMemo(() => {
     let result = [...items];
     if (view === "customer-favourites") {
-      result = result.filter((item) => (soldCounts.get(item.id) ?? 0) > 0).sort((a, b) => (soldCounts.get(b.id) ?? 0) - (soldCounts.get(a.id) ?? 0));
+      result = result.filter((item) => item.tags.includes("Customer Favourite")).sort((a, b) => (soldCounts.get(b.id) ?? 0) - (soldCounts.get(a.id) ?? 0));
     }
     if (view === "specials") result = result.filter((item) => item.tags.includes("Restaurant Special"));
     if (view === "my-favourites") result = result.filter((item) => favourites.includes(item.id));
@@ -46,10 +47,13 @@ export function MenuSection({ items, view, soldCounts, favourites, onToggleFavou
     if (category !== "All categories") result = result.filter((item) => item.category === category);
     if (diet === "Vegetarian") result = result.filter((item) => item.isVeg);
     if (diet === "Non-vegetarian") result = result.filter((item) => !item.isVeg);
+    if (priceRange === "UNDER_200") result = result.filter((item) => item.price < 200);
+    if (priceRange === "200_400") result = result.filter((item) => item.price >= 200 && item.price <= 400);
+    if (priceRange === "OVER_400") result = result.filter((item) => item.price > 400);
     if (bar === "Bar items") result = result.filter((item) => item.isBar);
     if (bar === "Food & non-alcoholic") result = result.filter((item) => !item.isBar);
     return result;
-  }, [items, view, soldCounts, favourites, query, category, diet, bar]);
+  }, [items, view, soldCounts, favourites, query, category, diet, priceRange, bar]);
 
   return (
     <div className="mg-content-page">
@@ -59,12 +63,13 @@ export function MenuSection({ items, view, soldCounts, favourites, onToggleFavou
           <Panel className="mg-filter-panel">
             <div className="mg-search-wrap"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search dishes, categories…" aria-label="Search menu" /></div>
             <div className="mg-filters"><label className="mg-filter-select"><SlidersHorizontal size={14} /><select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter by category"><option>All categories</option>{categories.map((item) => <option key={item}>{item}</option>)}</select></label>
-              <select className="mg-filter-select mg-simple-select" value={diet} onChange={(event) => setDiet(event.target.value)} aria-label="Filter by diet"><option>All dishes</option><option>Vegetarian</option><option>Non-vegetarian</option></select>
+              <div className="mg-filter-chip-group" aria-label="Diet filter"><button className={diet === "All dishes" ? "active" : ""} onClick={() => setDiet("All dishes")}>All</button><button className={diet === "Vegetarian" ? "active" : ""} onClick={() => setDiet("Vegetarian")}>Veg</button><button className={diet === "Non-vegetarian" ? "active" : ""} onClick={() => setDiet("Non-vegetarian")}>Non-veg</button></div>
+              <div className="mg-filter-chip-group mg-price-chip-group" aria-label="Price range filter"><button className={priceRange === "ALL" ? "active" : ""} onClick={() => setPriceRange("ALL")}>Any price</button><button className={priceRange === "UNDER_200" ? "active" : ""} onClick={() => setPriceRange("UNDER_200")}>Under ₹200</button><button className={priceRange === "200_400" ? "active" : ""} onClick={() => setPriceRange("200_400")}>₹200–400</button><button className={priceRange === "OVER_400" ? "active" : ""} onClick={() => setPriceRange("OVER_400")}>₹400+</button></div>
               {hasBar ? <label className="mg-filter-select"><Wine size={14} /><select value={bar} onChange={(event) => setBar(event.target.value)} aria-label="Filter bar items"><option>All</option><option>Food & non-alcoholic</option><option>Bar items</option></select></label> : null}
             </div>
           </Panel>
           <div className="mg-menu-results-line"><span>{filtered.length} items</span>{hasBar ? <span><Wine size={13} /> Bar dishes are available</span> : <span>Bar items hidden at this restaurant</span>}</div>
-          {filtered.length ? <div className="mg-item-grid">{filtered.map((item) => <ItemCard key={item.id} item={item} countSold={view === "customer-favourites" ? soldCounts.get(item.id) ?? 0 : undefined} isFavourite={favourites.includes(item.id)} onToggleFavourite={() => onToggleFavourite(item.id)} onAdd={() => onAdd(item)} />)}</div> : <Panel className="mg-empty"><span>{view === "my-favourites" ? "♡" : "⌕"}</span><strong>{view === "my-favourites" ? "Your saved dishes will show up here" : "No dishes match these filters"}</strong><small>{view === "my-favourites" ? "Tap the heart on any menu item to save it." : "Try a different search or clear one of the filters."}</small></Panel>}
+          {filtered.length ? <div className="mg-item-grid">{filtered.map((item) => <ItemCard key={item.id} item={item} countSold={view === "customer-favourites" ? soldCounts.get(item.id) ?? 0 : undefined} ribbon={view === "customer-favourites" ? "Customer Favourite" : view === "specials" ? "Chef's Special" : undefined} countInCart={cart[item.id] ?? 0} isFavourite={favourites.includes(item.id)} onToggleFavourite={() => onToggleFavourite(item.id)} onAdd={() => onAdd(item)} onRemove={() => onRemove(item.id)} />)}</div> : <Panel className="mg-empty"><span>{view === "my-favourites" ? "♡" : "⌕"}</span><strong>{view === "my-favourites" ? "No favourites yet" : "No dishes match these filters"}</strong><small>{view === "my-favourites" ? "Tap the heart on any menu item to save it." : "Try a different search or clear one of the filters."}</small></Panel>}
         </div>
         <CartPanel items={items} cart={cart} onAdd={onAdd} onRemove={onRemove} total={cartTotal} onCheckout={onCheckout} orderType={orderType} hasActiveReservation={hasActiveReservation} />
       </div>
