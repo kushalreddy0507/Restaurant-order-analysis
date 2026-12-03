@@ -160,7 +160,7 @@ export function MenuView({ canManage }: { canManage: boolean }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Menu</h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-sage-text">
             {items.length} items · {categories.length} categories
           </p>
         </div>
@@ -182,7 +182,7 @@ export function MenuView({ canManage }: { canManage: boolean }) {
           <div className="relative min-w-[220px] flex-1">
             <Search
               size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sage-text"
             />
             <input
               className="input pl-9"
@@ -241,14 +241,14 @@ export function MenuView({ canManage }: { canManage: boolean }) {
                       <td>
                         <p className="font-medium">{item.name}</p>
                         {item.description ? (
-                          <p className="max-w-[320px] truncate text-xs text-gray-400">
+                          <p className="max-w-[320px] truncate text-xs text-sage-text">
                             {item.description}
                           </p>
                         ) : null}
                       </td>
-                      <td className="text-gray-600">{item.category.name}</td>
+                      <td className="text-sage-text">{item.category.name}</td>
                       <td className="text-right tabular-nums">{formatMoney(price)}</td>
-                      <td className="text-right tabular-nums text-gray-500">
+                      <td className="text-right tabular-nums text-sage-text">
                         {formatMoney(cost)}
                       </td>
                       <td className="text-right">
@@ -265,14 +265,14 @@ export function MenuView({ canManage }: { canManage: boolean }) {
                         <td className="text-right">
                           <div className="inline-flex gap-1">
                             <button
-                              className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                              className="rounded-md p-1.5 text-sage-text hover:bg-cream hover:text-ink"
                               onClick={() => openEdit(item)}
                               title="Edit"
                             >
                               <Pencil size={15} />
                             </button>
                             <button
-                              className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                              className="rounded-md p-1.5 text-sage-text hover:bg-cream hover:text-ink"
                               onClick={() => toggleActive(item)}
                               title={item.isActive ? "Retire item" : "Reactivate"}
                             >
@@ -291,14 +291,14 @@ export function MenuView({ canManage }: { canManage: boolean }) {
       </Card>
 
       {form ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-3.5">
               <h3 className="text-sm font-semibold">
                 {form.id ? "Edit menu item" : "New menu item"}
               </h3>
               <button
-                className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100"
+                className="rounded-md p-1.5 text-sage-text hover:bg-cream"
                 onClick={() => setForm(null)}
               >
                 <X size={16} />
@@ -374,12 +374,12 @@ export function MenuView({ canManage }: { canManage: boolean }) {
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-gray-700">
+              <label className="flex items-center gap-2 text-sm text-ink">
                 <input
                   type="checkbox"
                   checked={form.isActive}
                   onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                  className="h-4 w-4 rounded border-gray-300 accent-[#ea580c]"
+                  className="h-4 w-4 rounded border-grey-soft accent-champagne-dark"
                 />
                 Available for new orders
               </label>

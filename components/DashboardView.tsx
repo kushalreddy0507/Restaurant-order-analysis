@@ -50,30 +50,30 @@ function KpiCard({
   accent?: boolean;
 }) {
   return (
-    <Card className={accent ? "border-orange-200 bg-gradient-to-b from-orange-50/60 to-white" : ""}>
+    <Card className={accent ? "border-champagne-light bg-gradient-to-b from-cream/60 to-white" : ""}>
       <div className="p-4">
         <div className="flex items-center justify-between">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-sage-text">
             {label}
           </p>
           <span
             className={
               accent
-                ? "grid h-8 w-8 place-items-center rounded-lg bg-[#ea580c] text-white"
-                : "grid h-8 w-8 place-items-center rounded-lg bg-gray-100 text-gray-500"
+                ? "grid h-8 w-8 place-items-center rounded-lg bg-emerald text-ivory"
+                : "grid h-8 w-8 place-items-center rounded-lg bg-cream text-sage-text"
             }
           >
             <Icon size={15} />
           </span>
         </div>
-        <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">
+        <p className="mt-2 font-display text-2xl font-semibold tracking-tight tabular-nums text-emerald">
           {value}
         </p>
         <div className="mt-1.5 min-h-[16px] text-xs">
           {typeof delta === "number" ? (
             <Delta value={delta} />
           ) : (
-            <span className="text-gray-400">{hint}</span>
+            <span className="text-sage-text">{hint}</span>
           )}
         </div>
       </div>
@@ -128,7 +128,7 @@ export function DashboardView() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Overview</h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-sage-text">
             Revenue and order performance for the selected period.
           </p>
         </div>
@@ -157,7 +157,7 @@ export function DashboardView() {
             <AlertTriangle size={18} />
             {error}
           </div>
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-sage-text">
             Make sure <code>DATABASE_URL</code> is set and the seed has been run.
           </p>
         </Card>
@@ -202,7 +202,7 @@ export function DashboardView() {
                 subtitle={`Daily revenue across the last ${days} days`}
                 right={
                   <div className="text-right">
-                    <p className="text-[10px] uppercase tracking-wider text-gray-400">
+                    <p className="text-[10px] uppercase tracking-wider text-sage-text">
                       Food cost
                     </p>
                     <p className="text-sm font-semibold">{formatMoney(k.cost)}</p>
@@ -219,7 +219,7 @@ export function DashboardView() {
               <div className="relative">
                 <CategoryDonut data={data.categories} />
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-4">
-                  <p className="text-[10px] uppercase tracking-wider text-gray-400">
+                  <p className="text-[10px] uppercase tracking-wider text-sage-text">
                     Total
                   </p>
                   <p className="text-lg font-semibold">{formatMoney(k.revenue)}</p>
@@ -232,8 +232,8 @@ export function DashboardView() {
                       className="h-2 w-2 rounded-full"
                       style={{ background: PALETTE[i % PALETTE.length] }}
                     />
-                    <span className="text-gray-600">{c.category}</span>
-                    <span className="ml-auto tabular-nums text-gray-400">
+                    <span className="text-sage-text">{c.category}</span>
+                    <span className="ml-auto tabular-nums text-sage-text">
                       {c.share.toFixed(1)}%
                     </span>
                     <span className="w-16 text-right tabular-nums font-medium">
@@ -253,7 +253,7 @@ export function DashboardView() {
                 right={
                   <Link
                     href="/insights"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#ea580c] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald hover:underline"
                   >
                     Full analysis <ArrowUpRight size={13} />
                   </Link>
@@ -274,9 +274,9 @@ export function DashboardView() {
                   <tbody>
                     {data.topItems.map((item, i) => (
                       <tr key={item.id}>
-                        <td className="text-gray-400 tabular-nums">{i + 1}</td>
+                        <td className="text-sage-text tabular-nums">{i + 1}</td>
                         <td className="font-medium">{item.name}</td>
-                        <td className="text-gray-500">{item.category}</td>
+                        <td className="text-sage-text">{item.category}</td>
                         <td className="text-right tabular-nums">{item.quantity}</td>
                         <td className="text-right tabular-nums font-medium">
                           {formatMoney(item.revenue)}
@@ -316,7 +316,7 @@ export function DashboardView() {
               right={
                 <Link
                   href="/orders"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#ea580c] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald hover:underline"
                 >
                   View all <ArrowUpRight size={13} />
                 </Link>
@@ -338,16 +338,16 @@ export function DashboardView() {
                   {data.recentOrders.map((o) => (
                     <tr key={o.id}>
                       <td className="font-medium tabular-nums">#{o.orderNumber}</td>
-                      <td className="text-gray-600">{TYPE_LABEL[o.type] ?? o.type}</td>
+                      <td className="text-sage-text">{TYPE_LABEL[o.type] ?? o.type}</td>
                       <td>
                         <Badge tone={STATUS_TONE[o.status] ?? "gray"}>
                           {o.status.toLowerCase()}
                         </Badge>
                       </td>
-                      <td className="text-gray-600">
+                      <td className="text-sage-text">
                         {o.tableLabel ?? o.customerName ?? "—"}
                       </td>
-                      <td className="text-gray-500">{formatDateTime(o.createdAt)}</td>
+                      <td className="text-sage-text">{formatDateTime(o.createdAt)}</td>
                       <td className="text-right tabular-nums font-medium">
                         {formatMoney(o.total)}
                       </td>

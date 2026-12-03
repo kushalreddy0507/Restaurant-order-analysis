@@ -25,8 +25,8 @@ export function PeriodPicker({
           className={clsx(
             "rounded-md px-2.5 py-1 text-xs font-semibold transition-colors",
             value === r.days
-              ? "bg-[#0f1419] text-white"
-              : "text-gray-500 hover:bg-gray-50"
+              ? "bg-emerald-deep text-ivory"
+              : "text-sage-text hover:bg-ivory"
           )}
         >
           {r.label}

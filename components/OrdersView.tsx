@@ -196,7 +196,7 @@ export function OrdersView() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Orders</h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-sage-text">
             Record new orders and follow their lifecycle.
           </p>
         </div>
@@ -222,7 +222,7 @@ export function OrdersView() {
           <div className="relative min-w-[200px] flex-1">
             <Search
               size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sage-text"
             />
             <input
               className="input pl-9"
@@ -289,17 +289,17 @@ export function OrdersView() {
                 {orders.map((o) => (
                   <tr key={o.id}>
                     <td className="font-medium tabular-nums">#{o.orderNumber}</td>
-                    <td className="text-gray-600">{TYPE_LABEL[o.type] ?? o.type}</td>
+                    <td className="text-sage-text">{TYPE_LABEL[o.type] ?? o.type}</td>
                     <td className="max-w-[280px]">
-                      <p className="truncate text-gray-700">
+                      <p className="truncate text-ink">
                         {o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}
                       </p>
-                      <p className="text-xs text-gray-400">{o.itemCount} items</p>
+                      <p className="text-xs text-sage-text">{o.itemCount} items</p>
                     </td>
-                    <td className="text-gray-600">
+                    <td className="text-sage-text">
                       {o.tableLabel ?? o.customerName ?? "—"}
                     </td>
-                    <td className="whitespace-nowrap text-gray-500">
+                    <td className="whitespace-nowrap text-sage-text">
                       {formatDateTime(o.createdAt)}
                     </td>
                     <td>
@@ -309,7 +309,7 @@ export function OrdersView() {
                         </Badge>
                       ) : (
                         <select
-                          className="rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-medium text-gray-700"
+                          className="rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-medium text-ink"
                           value={o.status}
                           onChange={(e) => changeStatus(o, e.target.value)}
                         >
@@ -335,14 +335,14 @@ export function OrdersView() {
       </Card>
 
       {open ? (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:items-center">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 sm:items-center">
           <div className="w-full max-w-3xl rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-3.5">
               <h3 className="flex items-center gap-2 text-sm font-semibold">
                 <ShoppingCart size={15} /> New order
               </h3>
               <button
-                className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100"
+                className="rounded-md p-1.5 text-sage-text hover:bg-cream"
                 onClick={() => setOpen(false)}
               >
                 <X size={16} />
@@ -361,8 +361,8 @@ export function OrdersView() {
                         onClick={() => setOrderType(t)}
                         className={
                           orderType === t
-                            ? "rounded-lg bg-[#0f1419] px-2 py-2 text-xs font-semibold text-white"
-                            : "rounded-lg border border-[var(--border)] px-2 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50"
+                            ? "rounded-lg bg-emerald-deep px-2 py-2 text-xs font-semibold text-ivory"
+                            : "rounded-lg border border-[var(--border)] px-2 py-2 text-xs font-medium text-sage-text hover:bg-ivory"
                         }
                       >
                         {TYPE_LABEL[t]}
@@ -404,7 +404,7 @@ export function OrdersView() {
                   <div className="relative">
                     <Search
                       size={15}
-                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sage-text"
                     />
                     <input
                       className="input pl-9"
@@ -419,18 +419,18 @@ export function OrdersView() {
                         key={item.id}
                         type="button"
                         onClick={() => addToCart(item)}
-                        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-orange-50"
+                        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-cream"
                       >
-                        <span className="font-medium text-gray-800">{item.name}</span>
-                        <span className="text-gray-400">{item.category.name}</span>
-                        <span className="ml-auto tabular-nums text-gray-600">
+                        <span className="font-medium text-ink">{item.name}</span>
+                        <span className="text-sage-text">{item.category.name}</span>
+                        <span className="ml-auto tabular-nums text-sage-text">
                           {formatMoney(Number(item.price))}
                         </span>
-                        <Plus size={13} className="text-[#ea580c]" />
+                        <Plus size={13} className="text-champagne-ink" />
                       </button>
                     ))}
                     {pickerItems.length === 0 ? (
-                      <p className="px-2 py-4 text-center text-xs text-gray-400">
+                      <p className="px-2 py-4 text-center text-xs text-sage-text">
                         No active items match.
                       </p>
                     ) : null}
@@ -438,17 +438,17 @@ export function OrdersView() {
                 </div>
               </div>
 
-              <div className="flex flex-col rounded-xl border border-[var(--border)] bg-gray-50/60">
+              <div className="flex flex-col rounded-xl border border-[var(--border)] bg-ivory/60">
                 <div className="flex-1 p-3">
                   <div className="mb-2 flex items-center justify-between">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-sage-text">
                       Order lines
                     </p>
                     {cart.length > 0 ? (
                       <button
                         type="button"
                         onClick={() => setCart([])}
-                        className="text-xs text-gray-400 hover:text-red-600"
+                        className="text-xs text-sage-text hover:text-red-600"
                       >
                         Clear
                       </button>
@@ -456,7 +456,7 @@ export function OrdersView() {
                   </div>
 
                   {cart.length === 0 ? (
-                    <div className="py-10 text-center text-xs text-gray-400">
+                    <div className="py-10 text-center text-xs text-sage-text">
                       Pick items from the menu to build the order.
                     </div>
                   ) : (
@@ -468,7 +468,7 @@ export function OrdersView() {
                         >
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-xs font-medium">{line.name}</p>
-                            <p className="text-[11px] text-gray-400">
+                            <p className="text-[11px] text-sage-text">
                               {formatMoney(line.price)} each
                             </p>
                           </div>
@@ -476,7 +476,7 @@ export function OrdersView() {
                             <button
                               type="button"
                               onClick={() => setQty(line.id, -1)}
-                              className="grid h-6 w-6 place-items-center rounded border border-gray-200 text-gray-500 hover:bg-gray-50"
+                              className="grid h-6 w-6 place-items-center rounded border border-line text-sage-text hover:bg-ivory"
                             >
                               <Minus size={12} />
                             </button>
@@ -486,7 +486,7 @@ export function OrdersView() {
                             <button
                               type="button"
                               onClick={() => setQty(line.id, 1)}
-                              className="grid h-6 w-6 place-items-center rounded border border-gray-200 text-gray-500 hover:bg-gray-50"
+                              className="grid h-6 w-6 place-items-center rounded border border-line text-sage-text hover:bg-ivory"
                             >
                               <Plus size={12} />
                             </button>
@@ -497,7 +497,7 @@ export function OrdersView() {
                           <button
                             type="button"
                             onClick={() => setQty(line.id, -line.qty)}
-                            className="rounded p-1 text-gray-300 hover:text-red-500"
+                            className="rounded p-1 text-sage-text hover:text-red-500"
                           >
                             <Trash2 size={13} />
                           </button>
@@ -509,7 +509,7 @@ export function OrdersView() {
 
                 <div className="border-t border-[var(--border)] bg-white p-3">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-500">Total</span>
+                    <span className="text-sage-text">Total</span>
                     <span className="text-lg font-semibold tabular-nums">
                       {formatMoney(cartTotal)}
                     </span>

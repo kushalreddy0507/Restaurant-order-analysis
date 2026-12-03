@@ -1,0 +1,329 @@
+:root {
+  color-scheme: light;
+  --ivory: #FAF7F2;
+  --cream: #F3EDE2;
+  --white: #FFFFFF;
+  --emerald: #0F4C3A;
+  --emerald-light: #1E6B53;
+  --emerald-deep: #0A3628;
+  --champagne: #C8A96A;
+  --champagne-light: #E6D3A3;
+  --champagne-dark: #A8883F;
+  --champagne-ink: #74551F;
+  --ink: #1C2B26;
+  --sage: #6B7A72;
+  --sage-text: #5C6A62;
+  --rose: #C98B8B;
+  --rose-light: #F0DCDC;
+  --rose-ink: #853D42;
+  --line: #E4D9C3;
+  --grey-soft: #D9D6CE;
+
+  --font-body: 'Inter', Arial, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --shadow-sm: 0 1px 2px rgba(28, 43, 38, .05);
+  --shadow-md: 0 8px 24px -8px rgba(28, 43, 38, .12);
+  --shadow-lg: 0 24px 48px -16px rgba(28, 43, 38, .18);
+  --shadow-gold-glow: 0 0 0 calc(var(--texture-strength) * 1px) #C8A96A, 0 8px 28px -8px rgba(200, 169, 106, calc(var(--texture-strength) * .45));
+  --texture-strength: .62;
+  --content-width: 1240px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--ivory);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+.display-type,
+.price-type {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+}
+
+h2 {
+  font-size: 2rem;
+}
+
+p {
+  color: var(--sage-text);
+}
+
+a {
+  color: var(--emerald);
+  text-underline-offset: .2em;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+svg {
+  flex: none;
+  stroke-width: 1.5;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+
+.btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: .875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 300ms cubic-bezier(.22, .61, .36, 1),
+    background-color 300ms cubic-bezier(.22, .61, .36, 1),
+    border-color 300ms cubic-bezier(.22, .61, .36, 1),
+    box-shadow 300ms cubic-bezier(.22, .61, .36, 1),
+    transform 300ms cubic-bezier(.22, .61, .36, 1);
+}
+
+.btn-primary {
+  background: var(--emerald);
+  color: var(--ivory);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--emerald-light);
+}
+
+.btn-ghost {
+  border-color: var(--line);
+  background: var(--white);
+  color: var(--ink);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--champagne);
+  background: var(--cream);
+}
+
+button:disabled,
+.btn:disabled {
+  border-color: var(--grey-soft);
+  background: var(--grey-soft);
+  color: var(--sage-text);
+  cursor: not-allowed;
+  opacity: .76;
+}
+
+.input,
+.select,
+input,
+select,
+textarea {
+  color: var(--ink);
+}
+
+.input,
+.select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--cream);
+  padding: .65rem .8rem;
+  outline: none;
+}
+
+.input:focus,
+.select:focus,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--champagne-dark);
+  box-shadow: 0 0 0 3px rgba(200, 169, 106, .25);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--sage-text);
+  opacity: 1;
+}
+
+.label {
+  display: block;
+  margin-bottom: .4rem;
+  color: var(--ink);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .875rem;
+}
+
+.table th {
+  border-bottom: 1px solid var(--line);
+  background: var(--cream);
+  padding: .75rem .9rem;
+  color: var(--sage-text);
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table td {
+  border-bottom: 1px solid var(--line);
+  padding: .75rem .9rem;
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+.table tbody tr:hover {
+  background: var(--ivory);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  border-radius: 999px;
+  padding: .25rem .65rem;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.scroll-thin {
+  scrollbar-color: var(--champagne) var(--cream);
+  scrollbar-width: thin;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scroll-thin::-webkit-scrollbar-track {
+  background: var(--cream);
+}
+
+.scroll-thin::-webkit-scrollbar-thumb {
+  border: 2px solid var(--cream);
+  border-radius: 999px;
+  background: var(--champagne);
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--cream);
+}
+
+.skeleton::after {
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .78), transparent);
+  animation: skeleton-sweep 1.6s ease-in-out infinite;
+  content: '';
+}
+
+::selection {
+  background: var(--champagne-light);
+  color: var(--ink);
+}
+.preview-app h2 {
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.preview-app input,
+.preview-app select,
+.preview-app textarea {
+  border-color: var(--line);
+  background-color: var(--cream);
+}
+
+.preview-app [class*="text-[8px]"],
+.preview-app [class*="text-[9px]"],
+.preview-app [class*="text-[10px]"],
+.preview-app [class*="text-[11px]"] {
+  font-size: .75rem;
+  line-height: 1.45;
+}
+
+* {
+  scrollbar-color: var(--champagne) var(--cream);
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--cream);
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid var(--cream);
+  border-radius: 999px;
+  background: var(--champagne);
+}

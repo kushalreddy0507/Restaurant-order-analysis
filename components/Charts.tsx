@@ -28,16 +28,7 @@ import type {
 } from "@/lib/analytics";
 import { formatMoney } from "@/lib/format";
 
-export const PALETTE = [
-  "#ea580c",
-  "#0f766e",
-  "#6366f1",
-  "#f59e0b",
-  "#64748b",
-  "#ec4899",
-  "#0891b2",
-  "#84cc16",
-];
+export const PALETTE = ["var(--emerald)", "var(--champagne)", "var(--sage)", "var(--rose)"];
 
 function useMounted() {
   const [mounted, setMounted] = useState(false);
@@ -47,7 +38,7 @@ function useMounted() {
 
 const axisStyle = {
   fontSize: 11,
-  fill: "#9ca3af",
+  fill: "var(--sage-text)",
 };
 
 function TooltipBox({
@@ -56,7 +47,7 @@ function TooltipBox({
   rows: { label: string; value: string; color?: string }[];
 }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-lg">
+    <div className="rounded-lg border border-line bg-white px-3 py-2 shadow-lg">
       {rows.map((r) => (
         <div key={r.label} className="flex items-center gap-2 text-xs">
           {r.color ? (
@@ -65,8 +56,8 @@ function TooltipBox({
               style={{ background: r.color }}
             />
           ) : null}
-          <span className="text-gray-500">{r.label}</span>
-          <span className="ml-auto pl-3 font-semibold text-gray-900">{r.value}</span>
+          <span className="text-sage-text">{r.label}</span>
+          <span className="ml-auto pl-3 font-semibold text-ink">{r.value}</span>
         </div>
       ))}
     </div>
@@ -87,11 +78,11 @@ export function RevenueChart({ data }: { data: TrendPoint[] }) {
       <AreaChart data={data} margin={{ top: 8, right: 10, left: -12, bottom: 0 }}>
         <defs>
           <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ea580c" stopOpacity={0.28} />
-            <stop offset="100%" stopColor="#ea580c" stopOpacity={0.02} />
+            <stop offset="0%" stopColor="var(--champagne)" stopOpacity={0.28} />
+            <stop offset="100%" stopColor="var(--champagne)" stopOpacity={0.02} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f2f4" />
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--ivory)" />
         <XAxis
           dataKey="date"
           tick={axisStyle}
@@ -110,7 +101,7 @@ export function RevenueChart({ data }: { data: TrendPoint[] }) {
           tickFormatter={(v: number) => `$${Math.round(v / 1000)}k`}
         />
         <Tooltip
-          cursor={{ stroke: "#fdba74", strokeWidth: 1 }}
+          cursor={{ stroke: "var(--ivory)", strokeWidth: 1 }}
           content={({ active, payload, label }) => {
             if (!active || !payload?.length) return null;
             const p = payload[0].payload as TrendPoint;
@@ -124,7 +115,7 @@ export function RevenueChart({ data }: { data: TrendPoint[] }) {
                     ),
                     value: "",
                   },
-                  { label: "Revenue", value: formatMoney(p.revenue), color: "#ea580c" },
+                  { label: "Revenue", value: formatMoney(p.revenue), color: "var(--emerald)" },
                   { label: "Orders", value: String(p.orders) },
                 ]}
               />
@@ -134,11 +125,11 @@ export function RevenueChart({ data }: { data: TrendPoint[] }) {
         <Area
           type="monotone"
           dataKey="revenue"
-          stroke="#ea580c"
+          stroke="var(--emerald)"
           strokeWidth={2}
           fill="url(#rev)"
           dot={false}
-          activeDot={{ r: 4, strokeWidth: 2, stroke: "#fff" }}
+          activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--ivory)" }}
         />
       </AreaChart>
     </ResponsiveContainer>
@@ -201,11 +192,11 @@ export function HourlyBars({ data }: { data: HeatCell[] }) {
   return (
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={byHour} margin={{ top: 8, right: 10, left: -18, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f2f4" />
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--ivory)" />
         <XAxis dataKey="hour" tick={axisStyle} tickLine={false} axisLine={false} />
         <YAxis tick={axisStyle} tickLine={false} axisLine={false} width={40} />
         <Tooltip
-          cursor={{ fill: "#fff7ed" }}
+          cursor={{ fill: "var(--ivory)" }}
           content={({ active, payload, label }) => {
             if (!active || !payload?.length) return null;
             return (
@@ -219,7 +210,7 @@ export function HourlyBars({ data }: { data: HeatCell[] }) {
           {byHour.map((d) => (
             <Cell
               key={d.hour}
-              fill={d.orders === peak ? "#ea580c" : "#fdba74"}
+              fill={d.orders === peak ? "var(--champagne)" : "var(--champagne)"}
             />
           ))}
         </Bar>
@@ -252,7 +243,7 @@ export function TypeBars({ data }: { data: TypeSlice[] }) {
           axisLine={false}
         />
         <Tooltip
-          cursor={{ fill: "#fff7ed" }}
+          cursor={{ fill: "var(--ivory)" }}
           content={({ active, payload }) => {
             if (!active || !payload?.length) return null;
             const p = payload[0].payload as { name: string; revenue: number; share: number };
@@ -266,7 +257,7 @@ export function TypeBars({ data }: { data: TypeSlice[] }) {
             );
           }}
         />
-        <Bar dataKey="revenue" fill="#0f766e" radius={[0, 5, 5, 0]} barSize={16} />
+        <Bar dataKey="revenue" fill="var(--emerald)" radius={[0, 5, 5, 0]} barSize={16} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -285,16 +276,16 @@ export function MenuScatter({
   if (!mounted) return <div className="h-[340px]" />;
 
   const color: Record<MenuRow["quadrant"], string> = {
-    Star: "#ea580c",
-    Plowhorse: "#f59e0b",
-    Puzzle: "#6366f1",
-    Dog: "#9ca3af",
+    Star: "var(--emerald)",
+    Plowhorse: "var(--champagne)",
+    Puzzle: "var(--sage)",
+    Dog: "var(--rose)",
   };
 
   return (
     <ResponsiveContainer width="100%" height={340}>
       <ScatterChart margin={{ top: 12, right: 18, bottom: 18, left: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#f1f2f4" />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--ivory)" />
         <XAxis
           type="number"
           dataKey="mixPct"
@@ -319,15 +310,15 @@ export function MenuScatter({
         <ZAxis type="number" dataKey="revenue" range={[50, 380]} />
         <ReferenceLine
           x={avgMix}
-          stroke="#d1d5db"
+          stroke="var(--ivory)"
           strokeDasharray="4 4"
-          label={{ value: "avg mix", position: "insideTopRight", fill: "#9ca3af", fontSize: 10 }}
+          label={{ value: "avg mix", position: "insideTopRight", fill: "var(--sage-text)", fontSize: 10 }}
         />
         <ReferenceLine
           y={avgMargin}
-          stroke="#d1d5db"
+          stroke="var(--ivory)"
           strokeDasharray="4 4"
-          label={{ value: "avg margin", position: "insideBottomLeft", fill: "#9ca3af", fontSize: 10 }}
+          label={{ value: "avg margin", position: "insideBottomLeft", fill: "var(--sage-text)", fontSize: 10 }}
         />
         <Tooltip
           content={({ active, payload }) => {

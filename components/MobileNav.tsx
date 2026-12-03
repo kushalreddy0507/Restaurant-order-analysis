@@ -35,17 +35,17 @@ export function MobileNav({ user }: { user: SessionUser }) {
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-white/95 backdrop-blur md:hidden">
       <div className="flex h-12 items-center justify-between px-3">
         <div className="flex items-center gap-2">
-          <div className="grid h-7 w-7 place-items-center rounded-lg bg-[#ea580c] text-white">
+          <div className="grid h-7 w-7 place-items-center rounded-lg bg-cream text-emerald">
             <UtensilsCrossed size={14} strokeWidth={2.4} />
           </div>
           <span className="text-sm font-semibold">Mise</span>
-          <span className="text-[10px] uppercase tracking-wider text-gray-400">
+          <span className="text-[10px] uppercase tracking-wider text-sage-text">
             {user.role}
           </span>
         </div>
         <button
           onClick={logout}
-          className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+          className="rounded-md p-1.5 text-sage-text hover:bg-cream hover:text-ink"
           title="Sign out"
         >
           <LogOut size={16} />
@@ -61,8 +61,8 @@ export function MobileNav({ user }: { user: SessionUser }) {
               className={clsx(
                 "flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium",
                 active
-                  ? "bg-[#fff4ec] text-[#c2410c]"
-                  : "text-gray-500 hover:bg-gray-50"
+                  ? "bg-cream text-emerald"
+                  : "text-sage-text hover:bg-ivory"
               )}
             >
               <Icon size={14} />

@@ -88,7 +88,7 @@ export function InsightsView() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Menu insights</h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-sage-text">
             Menu engineering — popularity against profitability.
           </p>
         </div>
@@ -126,13 +126,13 @@ export function InsightsView() {
               return (
                 <Card key={q.key} className="p-4">
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-sage-text">
                       {q.title}
                     </p>
                     <span className="text-lg">{q.emoji}</span>
                   </div>
                   <p className="mt-1.5 text-2xl font-semibold tabular-nums">{count}</p>
-                  <p className="mt-1 text-[11px] leading-snug text-gray-400">
+                  <p className="mt-1 text-[11px] leading-snug text-sage-text">
                     {q.advice}
                   </p>
                 </Card>
@@ -149,15 +149,15 @@ export function InsightsView() {
               <div className="px-2 pb-3">
                 <MenuScatter data={data.menuMatrix} avgMix={avg.mix} avgMargin={avg.margin} />
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--border)] px-5 py-2.5 text-[11px] text-gray-500">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--border)] px-5 py-2.5 text-[11px] text-sage-text">
                 <span>
-                  Avg. mix <strong className="text-gray-700">{avg.mix.toFixed(1)}%</strong>
+                  Avg. mix <strong className="text-ink">{avg.mix.toFixed(1)}%</strong>
                 </span>
                 <span>
                   Avg. margin{" "}
-                  <strong className="text-gray-700">{avg.margin.toFixed(1)}%</strong>
+                  <strong className="text-ink">{avg.margin.toFixed(1)}%</strong>
                 </span>
-                <span className="ml-auto text-gray-400">
+                <span className="ml-auto text-sage-text">
                   Quadrant = above/below both averages
                 </span>
               </div>
@@ -175,10 +175,10 @@ export function InsightsView() {
                     <div key={q.key} className="rounded-lg border border-[var(--border)] p-2.5">
                       <div className="flex items-center gap-1.5">
                         <span>{q.emoji}</span>
-                        <p className="font-semibold text-gray-800">{q.title}</p>
+                        <p className="font-semibold text-ink">{q.title}</p>
                         <Badge tone={q.tone}>{items.length}</Badge>
                       </div>
-                      <p className="mt-1 line-clamp-2 text-[11px] text-gray-500">
+                      <p className="mt-1 line-clamp-2 text-[11px] text-sage-text">
                         {items.length > 0
                           ? items
                               .slice(0, 3)
@@ -189,7 +189,7 @@ export function InsightsView() {
                     </div>
                   );
                 })}
-                <div className="flex gap-2 rounded-lg bg-orange-50 p-2.5 text-[11px] text-orange-900">
+                <div className="flex gap-2 rounded-lg bg-cream p-2.5 text-[11px] text-emerald-deep">
                   <Lightbulb size={14} className="mt-0.5 shrink-0" />
                   <span>
                     Focus first on <strong>Puzzles</strong>: they already earn well,
@@ -205,7 +205,7 @@ export function InsightsView() {
               title="Item performance"
               subtitle={`${rows.length} items sold in the last ${days} days`}
               right={
-                <span className="inline-flex items-center gap-1 text-xs text-gray-400">
+                <span className="inline-flex items-center gap-1 text-xs text-sage-text">
                   <TrendingUp size={13} /> sorted by revenue
                 </span>
               }
@@ -237,18 +237,18 @@ export function InsightsView() {
                       return (
                         <tr key={r.id}>
                           <td className="font-medium">{r.name}</td>
-                          <td className="text-gray-500">{r.category}</td>
+                          <td className="text-sage-text">{r.category}</td>
                           <td className="text-right tabular-nums">{r.quantity}</td>
-                          <td className="text-right tabular-nums text-gray-600">
+                          <td className="text-right tabular-nums text-sage-text">
                             {r.mixPct.toFixed(1)}%
                           </td>
-                          <td className="text-right tabular-nums text-gray-600">
+                          <td className="text-right tabular-nums text-sage-text">
                             {r.marginPct.toFixed(1)}%
                           </td>
                           <td className="text-right tabular-nums font-medium">
                             {formatMoney(r.revenue)}
                           </td>
-                          <td className="text-right tabular-nums text-gray-600">
+                          <td className="text-right tabular-nums text-sage-text">
                             {formatMoney(r.profit)}
                           </td>
                           <td>

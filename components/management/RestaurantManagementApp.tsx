@@ -367,7 +367,7 @@ export default function RestaurantManagementApp() {
   async function signOut() { await logout(); router.replace("/management/sign-in"); }
 
   if (!ready || !state) {
-    if (loadError) return <div className="mg-loading"><div><span>{loadError}</span><button className="mg-btn mg-btn-dark" onClick={() => void loadData()}><RefreshCw size={14} /> Retry connection</button></div></div>;
+    if (loadError) return <div className="mg-loading"><div><span>{loadError}</span><button className="mg-btn mg-btn-primary" onClick={() => void loadData()}><RefreshCw size={14} /> Retry connection</button></div></div>;
     return <div className="mg-loading"><LoaderCircle size={25} /><span>Setting the table…</span></div>;
   }
   if (!restaurants.length) return <div className="mg-loading">No restaurants have been seeded. Ask an administrator to load the restaurant dataset.</div>;

@@ -1,0 +1,156 @@
+@keyframes skeleton-sweep {
+  to { transform: translateX(100%); }
+}
+
+@keyframes mg-page-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mg-reveal {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mg-hero-zoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+
+@keyframes mg-gold-shimmer {
+  0% { background-position: 120% 50%; }
+  100% { background-position: -120% 50%; }
+}
+
+@keyframes mg-heart-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+@keyframes mg-button-sweep {
+  from { transform: translateX(-120%) skewX(-18deg); }
+  to { transform: translateX(220%) skewX(-18deg); }
+}
+
+:where(button, a, input, select, textarea, [role='button']):focus-visible {
+  outline: 2px solid var(--champagne-dark);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ivory), 0 0 0 4px var(--champagne);
+}
+
+:where(button, a, input, select, textarea) {
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(.22, .61, .36, 1);
+}
+
+.mg-content-page {
+  animation: mg-page-enter 420ms cubic-bezier(.22, .61, .36, 1) both;
+}
+
+.mg-item-card,
+.mg-mode-card,
+.mg-online-choice,
+.mg-restaurant-choice {
+  transition:
+    transform 300ms cubic-bezier(.22, .61, .36, 1),
+    border-color 300ms cubic-bezier(.22, .61, .36, 1),
+    box-shadow 300ms cubic-bezier(.22, .61, .36, 1),
+    background-color 300ms cubic-bezier(.22, .61, .36, 1);
+}
+
+.mg-item-card:hover,
+.mg-mode-card:hover,
+.mg-online-choice:hover,
+.mg-restaurant-choice:hover {
+  transform: translateY(-4px);
+  border-color: var(--champagne);
+  box-shadow: var(--shadow-gold-glow);
+}
+
+.mg-item-emoji {
+  transition: transform 600ms cubic-bezier(.22, .61, .36, 1);
+}
+
+.mg-item-card:hover .mg-item-emoji {
+  transform: scale(1.05);
+}
+
+.mg-heart.is-active {
+  animation: mg-heart-pop 280ms cubic-bezier(.22, .61, .36, 1);
+}
+
+.mg-btn,
+.mg-auth-submit,
+.mg-checkout,
+.mg-seat-btn,
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.mg-btn::after,
+.mg-auth-submit::after,
+.mg-checkout::after,
+.mg-seat-btn::after,
+.btn::after {
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -30%;
+  width: 24%;
+  transform: translateX(-120%) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .28), transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.mg-btn:hover:not(:disabled)::after,
+.mg-auth-submit:hover:not(:disabled)::after,
+.mg-checkout:hover:not(:disabled)::after,
+.mg-seat-btn:hover:not(:disabled)::after,
+.btn:hover:not(:disabled)::after {
+  animation: mg-button-sweep 700ms ease-out both;
+}
+
+.mg-brand strong,
+.mg-start-brand strong,
+.mg-auth-brand strong span {
+  background: linear-gradient(135deg, var(--champagne-ink), var(--champagne-dark), var(--champagne-ink));
+  background-size: 240% 100%;
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
+  animation: mg-gold-shimmer 6s ease-out 1 both;
+}
+
+.mg-brand:hover strong,
+.mg-start-brand:hover strong,
+.mg-auth-brand:hover strong span {
+  animation: mg-gold-shimmer 6s ease-out 1 both;
+}
+
+.mg-item-card:nth-child(2) { animation-delay: 80ms; }
+.mg-item-card:nth-child(3) { animation-delay: 160ms; }
+.mg-item-card:nth-child(4) { animation-delay: 240ms; }
+.mg-item-card:nth-child(5) { animation-delay: 320ms; }
+.mg-item-card:nth-child(6) { animation-delay: 400ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+
+  .mg-item-card:hover,
+  .mg-mode-card:hover,
+  .mg-online-choice:hover,
+  .mg-restaurant-choice:hover,
+  .mg-item-card:hover .mg-item-emoji {
+    transform: none;
+  }
+}

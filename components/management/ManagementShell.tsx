@@ -39,7 +39,7 @@ export function ManagementShell({ children, restaurant, orderType, activeSection
     onChangeRestaurant();
   };
   return (
-    <div className="mg-app-frame min-h-screen bg-[#f5f6f0] text-[#1d2d24]">
+    <div className="mg-app-frame min-h-screen">
       <header className="mg-topbar flex items-center justify-between bg-white">
         <div className="mg-header-context flex min-w-0 flex-1 items-center gap-3 md:gap-6">
           <button className="mg-brand" onClick={leaveRestaurant} aria-label="Change restaurant">
