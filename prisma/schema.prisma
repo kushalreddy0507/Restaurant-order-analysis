@@ -1,0 +1,103 @@
+// Prisma schema — Restaurant Orders & Menu Performance Analytics
+// Provider: PostgreSQL (Neon / Supabase / local). Deploys cleanly on Vercel.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  STAFF
+}
+
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+  DELIVERY
+}
+
+enum OrderStatus {
+  PENDING
+  PREPARING
+  SERVED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STAFF)
+  createdAt    DateTime @default(now())
+
+  @@index([email])
+}
+
+model Category {
+  id          String     @id @default(uuid()) @db.Uuid
+  name        String     @unique
+  description String?
+  items       MenuItem[]
+}
+
+model MenuItem {
+  id          String      @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  price       Decimal     @db.Decimal(10, 2)
+  cost        Decimal     @db.Decimal(10, 2)
+  isActive    Boolean     @default(true)
+  categoryId  String      @db.Uuid
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  orderItems  OrderItem[]
+  createdAt   DateTime    @default(now())
+
+  @@index([categoryId, isActive])
+  @@index([name])
+}
+
+model RestaurantTable {
+  id       String  @id @default(uuid()) @db.Uuid
+  label    String  @unique
+  capacity Int     @default(2)
+  orders   Order[]
+}
+
+model Order {
+  id           String      @id @default(uuid()) @db.Uuid
+  orderNumber  Int         @unique @default(autoincrement())
+  type         OrderType   @default(DINE_IN)
+  status       OrderStatus @default(PENDING)
+  tableId      String?     @db.Uuid
+  table        RestaurantTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  customerName String?
+  createdAt    DateTime    @default(now())
+  completedAt  DateTime?
+  items        OrderItem[]
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([type])
+}
+
+model OrderItem {
+  id         String   @id @default(uuid()) @db.Uuid
+  orderId    String   @db.Uuid
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId String   @db.Uuid
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  quantity   Int
+  unitPrice  Decimal  @db.Decimal(10, 2)
+  unitCost   Decimal  @db.Decimal(10, 2)
+
+  @@index([orderId])
+  @@index([menuItemId])
+}

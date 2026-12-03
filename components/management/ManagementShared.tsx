@@ -1,0 +1,69 @@
+import type { ReactNode } from "react";
+import clsx from "clsx";
+import { ArrowRight, Check, CircleAlert, Heart, Leaf, Wine } from "lucide-react";
+import type { MenuItem } from "@/lib/management/model";
+
+export function Panel({ children, className }: { children: ReactNode; className?: string }) {
+  return <section className={clsx("mg-panel", className)}>{children}</section>;
+}
+
+export function PanelHeading({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
+  return (
+    <div className="mg-panel-heading">
+      <div><h2>{title}</h2>{hint ? <p>{hint}</p> : null}</div>
+      {action}
+    </div>
+  );
+}
+
+export function StatusPill({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "green" | "amber" | "blue" | "red" | "purple" }) {
+  return <span className={`mg-pill mg-pill-${tone}`}>{children}</span>;
+}
+
+export function VegMark({ isVeg }: { isVeg: boolean }) {
+  return <span className={`mg-veg ${isVeg ? "is-veg" : "is-nonveg"}`} title={isVeg ? "Vegetarian" : "Non-vegetarian"}><span /></span>;
+}
+
+export function ItemCard({ item, countSold, isFavourite, onToggleFavourite, onAdd }: {
+  item: MenuItem;
+  countSold?: number;
+  isFavourite: boolean;
+  onToggleFavourite: () => void;
+  onAdd: () => void;
+}) {
+  const outOfStock = item.stockQuantity <= 0;
+  return (
+    <article className="mg-item-card">
+      <div className="mg-item-art">
+        <span className="mg-item-emoji" aria-hidden="true">{item.emoji}</span>
+        <button className={`mg-heart ${isFavourite ? "is-active" : ""}`} onClick={onToggleFavourite} aria-label={isFavourite ? "Remove from favourites" : "Add to favourites"}>
+          <Heart size={17} fill={isFavourite ? "currentColor" : "none"} />
+        </button>
+        {item.isBar ? <span className="mg-item-kind"><Wine size={12} /> Bar</span> : null}
+      </div>
+      <div className="mg-item-info">
+        <div className="mg-item-title-row"><VegMark isVeg={item.isVeg} /><h3>{item.name}</h3></div>
+        <div className="mg-item-meta"><span>{item.category}</span>{typeof countSold === "number" ? <span>{countSold} sold</span> : null}</div>
+        <div className="mg-item-tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+        <div className="mg-item-buy">
+          <div><strong>₹{item.price}</strong><small className={outOfStock ? "mg-out" : ""}>{outOfStock ? "Out of stock" : `${item.stockQuantity} available`}</small></div>
+          <button className="mg-btn mg-btn-primary mg-add-btn" onClick={onAdd} disabled={outOfStock}>
+            {outOfStock ? "Sold out" : <><span>Add</span><ArrowRight size={15} /></>}
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function MetricCard({ label, value, note, icon, tone = "green" }: { label: string; value: string; note: string; icon: ReactNode; tone?: string }) {
+  return <article className="mg-metric-card"><div className={`mg-metric-icon ${tone}`}>{icon}</div><p>{label}</p><strong>{value}</strong><small>{note}</small></article>;
+}
+
+export function Notice({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "success" | "warning" }) {
+  return <div className={`mg-notice mg-notice-${tone}`}>{tone === "success" ? <Check size={17} /> : <CircleAlert size={17} />}{children}</div>;
+}
+
+export function VegLegend() {
+  return <span className="mg-legend"><Leaf size={14} /> Veg mark shown on each dish</span>;
+}
