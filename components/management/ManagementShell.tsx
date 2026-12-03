@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ArrowLeft, BarChart3, ChefHat, Heart, MapPin, Menu, ShoppingBag, ShoppingCart, Utensils, CalendarDays, Store, X } from "lucide-react";
+import { ArrowLeft, BarChart3, ChefHat, Heart, LogOut, MapPin, Menu, ShoppingBag, ShoppingCart, Utensils, CalendarDays, Store, X } from "lucide-react";
 import type { AppSection, OrderType, Restaurant } from "@/lib/management/model";
+import type { AuthRole } from "@/components/auth/AuthContext";
 
 const NAV: { id: AppSection; label: string; icon: ReactNode }[] = [
   { id: "menu", label: "Menu", icon: <Utensils size={16} /> },
@@ -13,14 +14,17 @@ const NAV: { id: AppSection; label: string; icon: ReactNode }[] = [
   { id: "dashboard", label: "Dashboard (admin)", icon: <BarChart3 size={16} /> },
 ];
 
-export function ManagementShell({ children, restaurant, orderType, activeSection, cartCount, onSection, onChangeRestaurant, reservationLabel }: {
+export function ManagementShell({ children, restaurant, orderType, activeSection, cartCount, role, userName, onSection, onChangeRestaurant, onLogout, reservationLabel }: {
   children: ReactNode;
   restaurant: Restaurant;
   orderType: OrderType;
   activeSection: AppSection;
   cartCount: number;
+  role: AuthRole;
+  userName: string;
   onSection: (section: AppSection) => void;
   onChangeRestaurant: () => void;
+  onLogout: () => void;
   reservationLabel?: string;
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -44,15 +48,15 @@ export function ManagementShell({ children, restaurant, orderType, activeSection
           </button>
           <div className="mg-location"><div className="mg-location-details"><MapPin size={15} /><span>{restaurant.name}</span><i>·</i><span>{restaurant.city}</span><button onClick={leaveRestaurant}>Change</button></div><span className="mg-service-chip"><span className="mg-live-dot" />{modeLabel}</span></div>
         </div>
-        <div className="mg-top-actions flex items-center gap-2"><button className="mg-header-cart inline-flex items-center gap-2 rounded-lg border bg-white px-3 py-2 text-xs" onClick={() => navigate("orders")} aria-label={`Open cart, ${cartCount} items`}><ShoppingCart size={18} /><span>Cart</span><b>{cartCount}</b></button><button className="mg-profile" aria-label="Demo profile">K</button></div>
+        <div className="mg-top-actions flex items-center gap-2"><button className="mg-header-cart inline-flex items-center gap-2 rounded-lg border bg-white px-3 py-2 text-xs" onClick={() => navigate("orders")} aria-label={`Open cart, ${cartCount} items`}><ShoppingCart size={18} /><span>Cart</span><b>{cartCount}</b></button><button className="mg-profile" title={userName} aria-label={`Signed in as ${userName}`}>{userName.slice(0, 1).toUpperCase()}</button><button className="mg-signout" onClick={onLogout} aria-label="Sign out" title="Sign out"><LogOut size={15} /></button></div>
         <button className="mg-mobile-nav-toggle flex w-full items-center justify-between rounded-lg border bg-white px-3 py-2 text-[10px] md:hidden" onClick={() => setMobileNavOpen((open) => !open)} aria-expanded={mobileNavOpen} aria-controls="mg-main-navigation"><span>{mobileNavOpen ? <X size={17} /> : <Menu size={17} />}</span>{mobileNavOpen ? "Close" : "Menu"}</button>
       </header>
       <nav id="mg-main-navigation" className={`mg-nav flex items-stretch bg-white md:flex-row ${mobileNavOpen ? "is-open" : ""}`} aria-label="Main navigation">
-        {NAV.map((item) => <button key={item.id} onClick={() => navigate(item.id)} className={navActive === item.id ? "active" : ""}>{item.icon}<span>{item.label}</span>{item.id === "orders" && cartCount > 0 ? <b>{cartCount}</b> : null}</button>)}
+        {NAV.filter((item) => item.id !== "dashboard" || role === "ADMIN").map((item) => <button key={item.id} onClick={() => navigate(item.id)} className={navActive === item.id ? "active" : ""}>{item.icon}<span>{item.label}</span>{item.id === "orders" && cartCount > 0 ? <b>{cartCount}</b> : null}</button>)}
       </nav>
       {reservationLabel ? <button className="mg-reservation-strip" onClick={() => navigate("reservation")}><CalendarDays size={15} /><span>Table booked · {reservationLabel}</span><span className="mg-strip-action">View reservation</span></button> : null}
       <main className="mg-main mx-auto w-full">{children}</main>
-      <footer className="mg-footer"><span>© 2026 Mise Restaurant Studio</span><span><span className="mg-live-dot" /> Demo workspace · Saved in this browser</span></footer>
+      <footer className="mg-footer"><span>© 2026 Mise Restaurant Studio</span><span><span className="mg-live-dot" /> Secure workspace · Data saved to PostgreSQL</span></footer>
       <button className="mg-back-floating" onClick={onChangeRestaurant}><ArrowLeft size={14} /><span>Restaurant</span></button>
     </div>
   );

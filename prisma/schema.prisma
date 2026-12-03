@@ -1,6 +1,4 @@
-// Prisma schema — Restaurant Orders & Menu Performance Analytics
-// Provider: PostgreSQL (Neon / Supabase / local). Deploys cleanly on Vercel.
-
+// PostgreSQL schema shared by the analytics dashboard and ordering API.
 generator client {
   provider = "prisma-client-js"
 }
@@ -14,6 +12,7 @@ enum Role {
   ADMIN
   MANAGER
   STAFF
+  CUSTOMER
 }
 
 enum OrderType {
@@ -22,23 +21,116 @@ enum OrderType {
   DELIVERY
 }
 
+enum OrderMode {
+  DINE_IN
+  ONLINE
+}
+
+enum OrderSubType {
+  TAKEAWAY
+  DELIVERY
+}
+
 enum OrderStatus {
   PENDING
+  PLACED
   PREPARING
+  READY
   SERVED
+  DELIVERED
   COMPLETED
   CANCELLED
 }
 
+enum TableStatus {
+  AVAILABLE
+  RESERVED
+  OCCUPIED
+}
+
+enum ReservationStatus {
+  RESERVED
+  OCCUPIED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum RefundStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+}
+
+enum StockChangeType {
+  PURCHASE
+  SALE
+  REFUND_RESTOCK
+  ADJUSTMENT
+}
+
 model User {
-  id           String   @id @default(uuid()) @db.Uuid
-  name         String
-  email        String   @unique
-  passwordHash String
-  role         Role     @default(STAFF)
-  createdAt    DateTime @default(now())
+  id              String              @id @default(uuid()) @db.Uuid
+  name            String
+  email           String              @unique
+  passwordHash    String
+  role            Role                @default(CUSTOMER)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime            @default(now())
+  refreshTokens   RefreshToken[]
+  passwordResets  PasswordResetToken[]
+  favourites      Favourite[]
+  orders          Order[]
+  reservations    Reservation[]
+  refundRequests  Refund[]            @relation("RefundRequester")
+  refundReviews   Refund[]            @relation("RefundReviewer")
 
   @@index([email])
+  @@index([role, createdAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  tokenHash String    @unique
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  tokenHash String    @unique
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model Restaurant {
+  id          String           @id @default(uuid()) @db.Uuid
+  slug        String           @unique
+  name        String
+  city        String
+  hasBar      Boolean          @default(false)
+  description String           @default("")
+  mark        String           @default("")
+  tone        String           @default("sage")
+  createdAt   DateTime         @default(now())
+  menuItems   MenuItem[]
+  tables      RestaurantTable[]
+  reservations Reservation[]
+  orders      Order[]
+  favourites  Favourite[]
+
+  @@index([city])
+  @@index([hasBar])
 }
 
 model Category {
@@ -49,55 +141,175 @@ model Category {
 }
 
 model MenuItem {
-  id          String      @id @default(uuid()) @db.Uuid
-  name        String
-  description String?
-  price       Decimal     @db.Decimal(10, 2)
-  cost        Decimal     @db.Decimal(10, 2)
-  isActive    Boolean     @default(true)
-  categoryId  String      @db.Uuid
-  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  orderItems  OrderItem[]
-  createdAt   DateTime    @default(now())
+  id            String        @id @default(uuid()) @db.Uuid
+  sourceKey     String?       @unique
+  restaurantId  String?       @db.Uuid
+  restaurant    Restaurant?  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?
+  price         Decimal       @db.Decimal(10, 2)
+  cost          Decimal       @db.Decimal(10, 2)
+  isVeg         Boolean       @default(true)
+  isAlcoholic   Boolean       @default(false)
+  tags          String[]      @default([])
+  stockQuantity Int           @default(100)
+  openingStock  Int           @default(100)
+  lowStockAt    Int           @default(10)
+  isActive      Boolean       @default(true)
+  categoryId    String        @db.Uuid
+  category      Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  orderItems    OrderItem[]
+  favourites    Favourite[]
+  stockLogs     StockLog[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
+  @@index([restaurantId, isActive])
   @@index([categoryId, isActive])
   @@index([name])
 }
 
 model RestaurantTable {
-  id       String  @id @default(uuid()) @db.Uuid
-  label    String  @unique
-  capacity Int     @default(2)
-  orders   Order[]
+  id           String            @id @default(uuid()) @db.Uuid
+  restaurantId String?           @db.Uuid
+  restaurant   Restaurant?       @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  label        String            @unique
+  capacity     Int               @default(2)
+  status       TableStatus       @default(AVAILABLE)
+  isActive     Boolean           @default(true)
+  orders       Order[]
+  reservations Reservation[]
+
+  @@index([restaurantId, capacity, isActive])
+}
+
+model Reservation {
+  id           String            @id @default(uuid()) @db.Uuid
+  bookingCode  String            @unique @default(cuid())
+  restaurantId String            @db.Uuid
+  restaurant   Restaurant        @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  tableId      String            @db.Uuid
+  table        RestaurantTable   @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  userId       String            @db.Uuid
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guestName    String
+  partySize    Int
+  startAt      DateTime
+  endAt        DateTime
+  status       ReservationStatus @default(RESERVED)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  orders       Order[]
+
+  @@unique([tableId, startAt])
+  @@index([restaurantId, startAt, status])
+  @@index([userId, startAt])
+}
+
+model Favourite {
+  id           String     @id @default(uuid()) @db.Uuid
+  userId       String     @db.Uuid
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurantId String     @db.Uuid
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  menuItemId   String     @db.Uuid
+  menuItem     MenuItem   @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+
+  @@unique([userId, menuItemId])
+  @@index([restaurantId, createdAt])
 }
 
 model Order {
-  id           String      @id @default(uuid()) @db.Uuid
-  orderNumber  Int         @unique @default(autoincrement())
-  type         OrderType   @default(DINE_IN)
-  status       OrderStatus @default(PENDING)
-  tableId      String?     @db.Uuid
+  id           String       @id @default(uuid()) @db.Uuid
+  orderNumber  Int          @unique @default(autoincrement())
+  restaurantId String?      @db.Uuid
+  restaurant   Restaurant?  @relation(fields: [restaurantId], references: [id], onDelete: SetNull)
+  userId       String?      @db.Uuid
+  user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type         OrderType    @default(DINE_IN)
+  mode         OrderMode    @default(DINE_IN)
+  subType      OrderSubType?
+  status       OrderStatus  @default(PENDING)
+  tableId      String?      @db.Uuid
   table        RestaurantTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  reservationId String?     @db.Uuid
+  reservation  Reservation? @relation(fields: [reservationId], references: [id], onDelete: SetNull)
   customerName String?
-  createdAt    DateTime    @default(now())
+  createdAt    DateTime     @default(now())
   completedAt  DateTime?
   items        OrderItem[]
+  refunds      Refund[]
+  stockLogs    StockLog[]
 
+  @@index([restaurantId, createdAt])
+  @@index([userId, createdAt])
   @@index([createdAt])
-  @@index([status])
+  @@index([status, createdAt])
   @@index([type])
 }
 
 model OrderItem {
-  id         String   @id @default(uuid()) @db.Uuid
-  orderId    String   @db.Uuid
-  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  menuItemId String   @db.Uuid
-  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
-  quantity   Int
-  unitPrice  Decimal  @db.Decimal(10, 2)
-  unitCost   Decimal  @db.Decimal(10, 2)
+  id               String      @id @default(uuid()) @db.Uuid
+  orderId          String      @db.Uuid
+  order            Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId       String      @db.Uuid
+  menuItem         MenuItem    @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  quantity         Int
+  refundedQuantity Int          @default(0)
+  unitPrice        Decimal     @db.Decimal(10, 2)
+  unitCost         Decimal     @db.Decimal(10, 2)
+  refunds          RefundItem[]
 
   @@index([orderId])
   @@index([menuItemId])
+}
+
+model Refund {
+  id            String       @id @default(uuid()) @db.Uuid
+  orderId       String       @db.Uuid
+  order         Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  requestedById String       @db.Uuid
+  requestedBy   User         @relation("RefundRequester", fields: [requestedById], references: [id], onDelete: Restrict)
+  reviewedById  String?      @db.Uuid
+  reviewedBy    User?        @relation("RefundReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  status        RefundStatus @default(REQUESTED)
+  reason        String
+  amount        Decimal      @db.Decimal(10, 2)
+  createdAt     DateTime     @default(now())
+  reviewedAt    DateTime?
+  items         RefundItem[]
+  stockLogs     StockLog[]
+
+  @@index([status, createdAt])
+  @@index([orderId, createdAt])
+}
+
+model RefundItem {
+  id          String    @id @default(uuid()) @db.Uuid
+  refundId    String    @db.Uuid
+  refund      Refund    @relation(fields: [refundId], references: [id], onDelete: Cascade)
+  orderItemId String    @db.Uuid
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  quantity    Int
+  amount      Decimal   @db.Decimal(10, 2)
+
+  @@unique([refundId, orderItemId])
+}
+
+model StockLog {
+  id         String          @id @default(uuid()) @db.Uuid
+  menuItemId String          @db.Uuid
+  menuItem   MenuItem        @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  orderId    String?         @db.Uuid
+  order      Order?          @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  refundId   String?         @db.Uuid
+  refund     Refund?         @relation(fields: [refundId], references: [id], onDelete: SetNull)
+  kind       StockChangeType
+  delta      Int
+  reason     String
+  createdAt  DateTime        @default(now())
+
+  @@index([menuItemId, createdAt])
+  @@index([orderId])
 }

@@ -1,0 +1,59 @@
+{
+  "info": {
+    "name": "Mise Restaurant Ordering API",
+    "description": "Set apiBase, then log in. The access token is saved into accessToken; the httpOnly refresh cookie is managed by the client.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "apiBase", "value": "http://localhost:4100/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "restaurantId", "value": "R01" },
+    { "key": "tableId", "value": "" },
+    { "key": "reservationId", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "orderItemId", "value": "" },
+    { "key": "refundId", "value": "" }
+  ],
+  "item": [
+    { "name": "Health", "request": { "method": "GET", "url": "{{apiBase}}/health" } },
+    {
+      "name": "Authentication",
+      "item": [
+        { "name": "Register customer", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Aarav Rao\",\n  \"email\": \"aarav@example.com\",\n  \"password\": \"AaravPass123\"\n}" }, "url": "{{apiBase}}/auth/register" } },
+        { "name": "Login admin", "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) pm.environment.set('accessToken', pm.response.json().accessToken);"] } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@mise.demo\",\n  \"password\": \"Admin@123\"\n}" }, "url": "{{apiBase}}/auth/login" } },
+        { "name": "Refresh", "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) pm.environment.set('accessToken', pm.response.json().accessToken);"] } }], "request": { "method": "POST", "url": "{{apiBase}}/auth/refresh" } },
+        { "name": "Current user", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{apiBase}}/auth/me" } },
+        { "name": "Forgot password", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"customer@mise.demo\"\n}" }, "url": "{{apiBase}}/auth/forgot-password" } },
+        { "name": "Logout", "request": { "method": "POST", "url": "{{apiBase}}/auth/logout" } }
+      ]
+    },
+    {
+      "name": "Restaurant and menu",
+      "item": [
+        { "name": "Restaurants", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{apiBase}}/restaurants" } },
+        { "name": "Menu", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{apiBase}}/restaurants/{{restaurantId}}/menu?limit=100" } },
+        { "name": "Customer favourites ranking", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{apiBase}}/menu/favourites-by-customers?restaurantId={{restaurantId}}" } },
+        { "name": "Specials", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{apiBase}}/menu/specials?restaurantId={{restaurantId}}" } }
+      ]
+    },
+    {
+      "name": "Reservations and orders",
+      "item": [
+        { "name": "Table availability", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{apiBase}}/tables/availability?restaurantId={{restaurantId}}&date=2027-01-15&time=19%3A00&partySize=2" } },
+        { "name": "Reserve table", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"restaurantId\": \"{{restaurantId}}\",\n  \"tableId\": \"{{tableId}}\",\n  \"partySize\": 2,\n  \"date\": \"2027-01-15\",\n  \"time\": \"19:00\",\n  \"guestName\": \"Aarav Rao\"\n}" }, "url": "{{apiBase}}/reservations" } },
+        { "name": "Place online takeaway order", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"restaurantId\": \"{{restaurantId}}\",\n  \"mode\": \"ONLINE\",\n  \"subtype\": \"TAKEAWAY\",\n  \"items\": [{\"menuItemId\": \"00000000-0000-4000-8000-000000000000\", \"quantity\": 1}]\n}" }, "url": "{{apiBase}}/orders" } },
+        { "name": "My orders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{apiBase}}/orders/me" } },
+        { "name": "FIFO queue", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{apiBase}}/orders/queue?restaurantId={{restaurantId}}" } }
+      ]
+    },
+    {
+      "name": "Admin analytics",
+      "item": [
+        { "name": "Summary", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{apiBase}}/analytics/summary?restaurantId={{restaurantId}}&from=2026-12-01&to=2026-12-31&mode=ALL" } },
+        { "name": "Top items", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{apiBase}}/analytics/top-items?restaurantId={{restaurantId}}" } },
+        { "name": "Stock levels", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{apiBase}}/analytics/stock?restaurantId={{restaurantId}}" } },
+        { "name": "Pending refunds", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{apiBase}}/refunds?status=REQUESTED" } }
+      ]
+    }
+  ]
+}

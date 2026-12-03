@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <defs>
+    <linearGradient id="room" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#191614"/><stop offset=".55" stop-color="#09090a"/><stop offset="1" stop-color="#1b1213"/></linearGradient>
+    <radialGradient id="candle" cx="0" cy="0" r="1" gradientTransform="matrix(280 160 -210 370 1090 520)" gradientUnits="userSpaceOnUse"><stop stop-color="#8a6030" stop-opacity=".6"/><stop offset="1" stop-color="#8a6030" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(240 0 0 210 440 350)" gradientUnits="userSpaceOnUse"><stop stop-color="#9b7142" stop-opacity=".24"/><stop offset="1" stop-color="#9b7142" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e6c98a" stop-opacity=".8"/><stop offset="1" stop-color="#8d6936" stop-opacity=".08"/></linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="softSmall"><feGaussianBlur stdDeviation="7"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#room)"/>
+  <rect width="1600" height="1000" fill="url(#candle)"/>
+  <rect width="1600" height="1000" fill="url(#glow)"/>
+  <g opacity=".42" filter="url(#soft)">
+    <path d="M75 720V290c0-166 117-294 273-294s273 128 273 294v430H75Z" fill="#302723"/>
+    <path d="M123 720V300c0-131 94-235 225-235s225 104 225 235v420H123Z" stroke="#ad8753" stroke-opacity=".48" stroke-width="7"/>
+    <path d="M1120 700V235c0-142 104-252 240-252s240 110 240 252v465h-480Z" fill="#241e1b"/>
+    <path d="M1168 700V247c0-112 84-202 192-202s192 90 192 202v453h-384Z" stroke="#c39a5a" stroke-opacity=".44" stroke-width="7"/>
+    <path d="M663 690V370c0-104 72-188 164-188s164 84 164 188v320H663Z" fill="#392d24"/>
+  </g>
+  <g opacity=".5" filter="url(#softSmall)">
+    <path d="M230 315V155m-35 160h70m-54 0 19 54 19-54" stroke="url(#gold)" stroke-width="3"/>
+    <circle cx="230" cy="226" r="13" fill="#d2a557"/>
+    <circle cx="230" cy="226" r="39" fill="#d2a557" fill-opacity=".3"/>
+    <path d="M1350 264V92m-42 172h84m-62 0 20 62 20-62" stroke="url(#gold)" stroke-width="3"/>
+    <circle cx="1350" cy="172" r="14" fill="#e0ba70"/>
+    <circle cx="1350" cy="172" r="43" fill="#e0ba70" fill-opacity=".28"/>
+  </g>
+  <g opacity=".47">
+    <path d="M0 775c280-84 555-106 828-69 307 41 537 32 772-34v328H0V775Z" fill="#0a0909"/>
+    <ellipse cx="445" cy="790" rx="184" ry="33" fill="#6d4f32" fill-opacity=".42"/>
+    <ellipse cx="1093" cy="767" rx="226" ry="38" fill="#765432" fill-opacity=".35"/>
+    <path d="M280 793v117m328-117v117M890 775v143m403-143v143" stroke="#8c6943" stroke-opacity=".34" stroke-width="8"/>
+    <path d="M326 747c-13 43-19 73-19 91m266-91c12 43 18 73 18 91m350-104c-14 51-21 84-21 103m350-103c14 51 21 84 21 103" stroke="#261f1c" stroke-width="12"/>
+    <circle cx="445" cy="748" r="12" fill="#e1b660"/>
+    <circle cx="1090" cy="720" r="15" fill="#dfb161"/>
+    <circle cx="1090" cy="720" r="56" fill="#c79545" fill-opacity=".13" filter="url(#softSmall)"/>
+  </g>
+  <rect width="1600" height="1000" fill="#080809" fill-opacity=".34"/>
+</svg>

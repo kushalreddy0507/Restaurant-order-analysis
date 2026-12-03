@@ -14,7 +14,7 @@ const VIEW_COPY: Record<MenuView, { eyebrow: string; title: string; subtitle: st
   "my-favourites": { eyebrow: "YOUR LITTLE BLACK BOOK", title: "My favourites", subtitle: "All the dishes you saved for next time." },
 };
 
-export function MenuSection({ items, view, soldCounts, favourites, onToggleFavourite, onAdd, hasBar, cart, onRemove, cartTotal, onCheckout, orderType, hasActiveReservation }: {
+export function MenuSection({ items, view, soldCounts, favourites, onToggleFavourite, onAdd, hasBar, cart, onRemove, cartTotal, onCheckout, orderType, hasActiveReservation, customerFavouriteIds, specialItemIds }: {
   items: MenuItem[];
   view: MenuView;
   soldCounts: Map<string, number>;
@@ -28,6 +28,8 @@ export function MenuSection({ items, view, soldCounts, favourites, onToggleFavou
   onCheckout: () => void;
   orderType: string | null;
   hasActiveReservation: boolean;
+  customerFavouriteIds?: string[];
+  specialItemIds?: string[];
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All categories");
@@ -39,9 +41,9 @@ export function MenuSection({ items, view, soldCounts, favourites, onToggleFavou
   const filtered = useMemo(() => {
     let result = [...items];
     if (view === "customer-favourites") {
-      result = result.filter((item) => item.tags.includes("Customer Favourite")).sort((a, b) => (soldCounts.get(b.id) ?? 0) - (soldCounts.get(a.id) ?? 0));
+      result = result.filter((item) => customerFavouriteIds ? customerFavouriteIds.includes(item.id) : item.tags.includes("Customer Favourite")).sort((a, b) => (soldCounts.get(b.id) ?? 0) - (soldCounts.get(a.id) ?? 0));
     }
-    if (view === "specials") result = result.filter((item) => item.tags.includes("Restaurant Special"));
+    if (view === "specials") result = result.filter((item) => specialItemIds ? specialItemIds.includes(item.id) : item.tags.includes("Restaurant Special"));
     if (view === "my-favourites") result = result.filter((item) => favourites.includes(item.id));
     if (query.trim()) result = result.filter((item) => `${item.name} ${item.category}`.toLowerCase().includes(query.trim().toLowerCase()));
     if (category !== "All categories") result = result.filter((item) => item.category === category);
@@ -53,7 +55,7 @@ export function MenuSection({ items, view, soldCounts, favourites, onToggleFavou
     if (bar === "Bar items") result = result.filter((item) => item.isBar);
     if (bar === "Food & non-alcoholic") result = result.filter((item) => !item.isBar);
     return result;
-  }, [items, view, soldCounts, favourites, query, category, diet, priceRange, bar]);
+  }, [items, view, soldCounts, favourites, query, category, diet, priceRange, bar, customerFavouriteIds, specialItemIds]);
 
   return (
     <div className="mg-content-page">

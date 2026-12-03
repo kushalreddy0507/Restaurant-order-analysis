@@ -47,13 +47,16 @@ export type Order = {
   customerName: string;
   tableId?: string;
   reservationId?: string;
+  queuePosition?: number;
+  estimatedMinutes?: number;
   items: OrderLine[];
 };
 
-export type ReservationStatus = "RESERVED" | "OCCUPIED" | "CANCELLED" | "COMPLETED";
+export type ReservationStatus = "RESERVED" | "OCCUPIED" | "CANCELLED" | "COMPLETED" | "NO_SHOW";
 
 export type Reservation = {
   id: string;
+  bookingCode?: string;
   restaurantId: string;
   guestName: string;
   partySize: number;

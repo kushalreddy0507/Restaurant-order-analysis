@@ -3,7 +3,7 @@ import { SignJWT, jwtVerify } from "jose";
 export const SESSION_COOKIE = "ra_session";
 export const SESSION_MAX_AGE = 60 * 60 * 8; // 8 hours
 
-export type Role = "ADMIN" | "MANAGER" | "STAFF";
+export type Role = "ADMIN" | "MANAGER" | "STAFF" | "CUSTOMER";
 
 export type SessionUser = {
   id: string;
