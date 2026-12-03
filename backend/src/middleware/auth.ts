@@ -1,7 +1,7 @@
 import { Role } from "@prisma/client";
-import { jwtVerify } from "jose";
 import type { RequestHandler } from "express";
 import { HttpError } from "../lib/errors";
+import { loadJose } from "../lib/jose-loader";
 import { prisma } from "../lib/prisma";
 
 function accessSecret() {
@@ -16,6 +16,7 @@ export const authenticate: RequestHandler = async (request, _response, next) => 
     const header = request.header("authorization");
     if (!header?.startsWith("Bearer ")) throw new HttpError(401, "AUTH_REQUIRED", "Sign in to continue.");
     const token = header.slice(7);
+    const { jwtVerify } = await loadJose();
     const { payload } = await jwtVerify(token, accessSecret(), { algorithms: ["HS256"] });
     if (payload.tokenType !== "access" || !payload.sub) throw new HttpError(401, "INVALID_TOKEN", "Your session has expired. Sign in again.");
 

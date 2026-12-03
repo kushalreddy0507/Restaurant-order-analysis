@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
-import { SignJWT, jwtVerify } from "jose";
 import nodemailer from "nodemailer";
 import type { Role, User } from "@prisma/client";
 import { HttpError } from "../lib/errors";
+import { loadJose } from "../lib/jose-loader";
 import { prisma } from "../lib/prisma";
 
 const DUMMY_HASH = "$2b$12$jn9qer9fFGn.J2V.P3KdOe7Y0bmkBo9FHxdBOS0lFiGOlKfHyv5Wi";
@@ -23,12 +23,14 @@ function safeUser(user: Pick<User, "id" | "name" | "email" | "role">) {
 }
 
 async function createAccessToken(user: Pick<User, "id" | "name" | "email" | "role">) {
+  const { SignJWT } = await loadJose();
   return new SignJWT({ name: user.name, email: user.email, role: user.role, tokenType: "access" })
     .setProtectedHeader({ alg: "HS256" }).setSubject(user.id).setIssuedAt()
     .setExpirationTime(process.env.ACCESS_TOKEN_TTL || "15m").sign(secret("JWT_ACCESS_SECRET"));
 }
 
 async function createRefreshToken(user: Pick<User, "id" | "name" | "email" | "role">) {
+  const { SignJWT } = await loadJose();
   const days = Math.max(1, Number(process.env.REFRESH_TOKEN_DAYS || 7));
   const token = await new SignJWT({ tokenType: "refresh" })
     .setProtectedHeader({ alg: "HS256" }).setSubject(user.id).setJti(randomUUID()).setIssuedAt()
@@ -61,6 +63,7 @@ export async function loginUser(emailInput: string, password: string) {
 export async function rotateRefreshToken(token: string) {
   let userId: string;
   try {
+    const { jwtVerify } = await loadJose();
     const { payload } = await jwtVerify(token, secret("JWT_REFRESH_SECRET"), { algorithms: ["HS256"] });
     if (payload.tokenType !== "refresh" || !payload.sub) throw new Error("wrong token type");
     userId = payload.sub;
@@ -78,6 +81,7 @@ export async function rotateRefreshToken(token: string) {
   }
 
   const days = Math.max(1, Number(process.env.REFRESH_TOKEN_DAYS || 7));
+  const { SignJWT } = await loadJose();
   const nextToken = await new SignJWT({ tokenType: "refresh" })
     .setProtectedHeader({ alg: "HS256" }).setSubject(userId).setJti(randomUUID()).setIssuedAt()
     .setExpirationTime(`${days}d`).sign(secret("JWT_REFRESH_SECRET"));

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
-import { SignJWT, jwtVerify } from "jose";
 import { z } from "zod";
+import { loadJose } from "../lib/jose-loader";
 import { authenticate } from "../middleware/auth";
 import { asyncHandler, HttpError, validateBody } from "../lib/errors";
 import { orderEvents } from "../lib/events";
@@ -19,6 +19,7 @@ function accessSecret() {
 eventsRoutes.post("/token", authenticate, validateBody(z.object({ restaurantId: z.string().min(1) })), asyncHandler(async (request, response) => {
   const restaurant = await resolveRestaurant(request.body.restaurantId);
   if (!restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
+  const { SignJWT } = await loadJose();
   const token = await new SignJWT({ tokenType: "order-events", restaurantId: restaurant.slug, role: request.auth!.role })
     .setProtectedHeader({ alg: "HS256" }).setSubject(request.auth!.userId).setJti(randomUUID()).setIssuedAt().setExpirationTime("60s").sign(accessSecret());
   response.json({ token, expiresIn: 60 });
@@ -31,6 +32,7 @@ eventsRoutes.get("/stream", asyncHandler(async (request, response) => {
   let userId = "";
   let role = "";
   try {
+    const { jwtVerify } = await loadJose();
     const { payload } = await jwtVerify(token, accessSecret(), { algorithms: ["HS256"] });
     if (payload.tokenType !== "order-events" || typeof payload.restaurantId !== "string" || typeof payload.sub !== "string" || typeof payload.role !== "string") throw new Error("wrong token scope");
     restaurantId = payload.restaurantId;
