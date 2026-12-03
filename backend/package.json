@@ -12,7 +12,8 @@
     "db:generate": "prisma generate --schema ../prisma/schema.prisma",
     "db:push": "prisma db push --schema ../prisma/schema.prisma",
     "db:migrate": "prisma migrate deploy --schema ../prisma/schema.prisma",
-    "db:seed": "tsx ../prisma/seed-management.ts"
+    "db:seed": "tsx ../prisma/seed-management.ts",
+    "db:seed:catalog": "tsx src/scripts/seed-catalog.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.16.2",
