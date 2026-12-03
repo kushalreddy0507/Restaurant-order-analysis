@@ -7,6 +7,7 @@ import {
   UtensilsCrossed,
   ReceiptText,
   Sparkles,
+  FileUp,
   LogOut,
   CircleUserRound,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import type { SessionUser } from "@/lib/auth";
 const links = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/orders", label: "Orders", icon: ReceiptText },
+  { href: "/imports", label: "Import data", icon: FileUp },
   { href: "/menu", label: "Menu", icon: UtensilsCrossed },
   { href: "/insights", label: "Menu insights", icon: Sparkles },
 ];

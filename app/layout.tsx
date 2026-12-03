@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Tableau — Restaurant Analytics",
+  title: "Restaurant Order Analysis",
   description:
-    "Orders and menu performance analytics: revenue, margins and menu engineering.",
+    "Explore restaurant sales, popular dishes, busy hours, and revenue trends.",
 };
 
 export default function RootLayout({

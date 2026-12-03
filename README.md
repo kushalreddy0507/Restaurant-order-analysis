@@ -30,6 +30,11 @@ analytics queries, JWT authentication with roles, and a deployable Next.js app.
   item table with units, menu mix %, margin %, revenue and profit.
 - **Auth** — login/logout, protected routes via middleware, `ADMIN` / `MANAGER` / `STAFF` roles.
   Only admins and managers can change the menu.
+- **Public preview** — `/preview` is a sample dashboard (illustrative figures, no database) that
+  shows the intended product to anyone opening the site; its banner links to the real sign-in.
+- **Import center** — `/imports` (and the public `/preview/imports`) accepts a CSV, detects its
+  headers and row count, previews the first rows and suggests a column mapping. Parsing is done
+  server-side in `lib/server/modules/imports`; persistence is the next step.
 
 ---
 

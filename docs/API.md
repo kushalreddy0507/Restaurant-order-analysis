@@ -123,3 +123,22 @@ Requires `ADMIN` or `MANAGER`. If the item appears in any order line it is **dea
 ## Tables
 
 - `GET /api/tables` — auth required. `{ tables: [{ id, label, capacity }] }`.
+
+## Import preview
+
+### `POST /api/v1/preview/imports`
+
+Public (used by the sample workspace and the signed-in import page). `multipart/form-data` with
+a single `file` field, CSV only, max 8 MB.
+
+```json
+{
+  "fileName": "orders.csv",
+  "headers": ["order_id", "ordered_at", "item_name", "quantity", "unit_price"],
+  "rows": [["10482", "2026-12-03 12:42", "Truffle Mushroom Pasta", "2", "1700"]],
+  "rowCount": 5
+}
+```
+
+Returns `400` for a missing file, an empty file, a non-CSV name, an unclosed quoted field, or a
+file with no data rows. Nothing is written to the database — this endpoint only inspects the file.
