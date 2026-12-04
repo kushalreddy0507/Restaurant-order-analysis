@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ElementType } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   ArrowUpRight,
   Banknote,
@@ -26,13 +27,31 @@ import {
   TYPE_LABEL,
 } from "./ui";
 import { PeriodPicker } from "./PeriodPicker";
-import {
-  CategoryDonut,
-  HourlyBars,
-  PALETTE,
-  RevenueChart,
-  TypeBars,
-} from "./Charts";
+import { PALETTE } from "@/lib/chart-colors";
+
+// Recharts is the heaviest dependency on this page. Loading each chart after
+// the KPI cards lets the overview paint and hydrate before the chart code arrives.
+const chartLoading = (height: number) =>
+  function ChartLoading() {
+    return <div className="skeleton rounded-lg" style={{ height }} />;
+  };
+
+const RevenueChart = dynamic(() => import("./Charts").then((m) => m.RevenueChart), {
+  ssr: false,
+  loading: chartLoading(260),
+});
+const CategoryDonut = dynamic(() => import("./Charts").then((m) => m.CategoryDonut), {
+  ssr: false,
+  loading: chartLoading(200),
+});
+const TypeBars = dynamic(() => import("./Charts").then((m) => m.TypeBars), {
+  ssr: false,
+  loading: chartLoading(140),
+});
+const HourlyBars = dynamic(() => import("./Charts").then((m) => m.HourlyBars), {
+  ssr: false,
+  loading: chartLoading(220),
+});
 
 function KpiCard({
   label,
@@ -97,27 +116,38 @@ function Skeleton() {
   );
 }
 
-export function DashboardView() {
+export function DashboardView({ initialData = null }: { initialData?: Analytics | null }) {
   const [days, setDays] = useState(30);
-  const [data, setData] = useState<Analytics | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<Analytics | null>(initialData);
+  const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState<string | null>(null);
+  const loadedDays = useRef<number | null>(initialData ? 30 : null);
+  const requestId = useRef(0);
 
-  const load = useCallback(async (d: number) => {
+  const load = useCallback(async (d: number, refresh = false) => {
+    const id = ++requestId.current;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/analytics?days=${d}`, { cache: "no-store" });
+      const res = await fetch(
+        `/api/analytics?days=${d}${refresh ? "&refresh=1" : ""}`,
+        { cache: "no-store" }
+      );
       if (!res.ok) throw new Error("Failed");
-      setData(await res.json());
+      const json = await res.json();
+      if (id === requestId.current) setData(json);
     } catch {
-      setError("Could not load analytics. Check the database connection.");
+      if (id === requestId.current) {
+        setError("Could not load analytics. Check the database connection.");
+      }
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
+    if (loadedDays.current === days) return;
+    loadedDays.current = days;
     load(days);
   }, [days, load]);
 
@@ -138,7 +168,7 @@ export function DashboardView() {
             onChange={(d) => setDays(d)}
           />
           <button
-            onClick={() => load(days)}
+            onClick={() => load(days, true)}
             className="btn btn-ghost"
             disabled={loading}
             title="Refresh"

@@ -4,7 +4,7 @@
   "private": true,
   "description": "Restaurant orders and menu performance analytics dashboard",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbopack",
     "build": "prisma generate && next build",
     "start": "next start",
     "postinstall": "prisma generate",

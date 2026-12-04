@@ -1,12 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RefreshCw, Sparkles, TrendingUp, Lightbulb } from "lucide-react";
+import dynamic from "next/dynamic";
 import type { Analytics, MenuRow } from "@/lib/analytics";
 import { formatMoney } from "@/lib/format";
 import { Badge, Card, EmptyState, SectionHeader, Spinner } from "./ui";
 import { PeriodPicker } from "./PeriodPicker";
-import { MenuScatter } from "./Charts";
+
+// Keep Recharts out of the first payload; the quadrant cards render immediately.
+const MenuScatter = dynamic(() => import("./Charts").then((m) => m.MenuScatter), {
+  ssr: false,
+  loading: () => <div className="skeleton rounded-lg" style={{ height: 340 }} />,
+});
 
 const QUADRANTS: {
   key: MenuRow["quadrant"];
@@ -45,27 +51,38 @@ const QUADRANTS: {
   },
 ];
 
-export function InsightsView() {
+export function InsightsView({ initialData = null }: { initialData?: Analytics | null }) {
   const [days, setDays] = useState(30);
-  const [data, setData] = useState<Analytics | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<Analytics | null>(initialData);
+  const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState<string | null>(null);
+  const loadedDays = useRef<number | null>(initialData ? 30 : null);
+  const requestId = useRef(0);
 
-  const load = useCallback(async (d: number) => {
+  const load = useCallback(async (d: number, refresh = false) => {
+    const id = ++requestId.current;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/analytics?days=${d}`, { cache: "no-store" });
+      const res = await fetch(
+        `/api/analytics?days=${d}${refresh ? "&refresh=1" : ""}`,
+        { cache: "no-store" }
+      );
       if (!res.ok) throw new Error("Failed");
-      setData(await res.json());
+      const json = await res.json();
+      if (id === requestId.current) setData(json);
     } catch {
-      setError("Could not load menu performance data.");
+      if (id === requestId.current) {
+        setError("Could not load menu performance data.");
+      }
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
+    if (loadedDays.current === days) return;
+    loadedDays.current = days;
     load(days);
   }, [days, load]);
 
@@ -96,7 +113,7 @@ export function InsightsView() {
           <PeriodPicker value={days} onChange={(d) => setDays(d)} />
           <button
             className="btn btn-ghost"
-            onClick={() => load(days)}
+            onClick={() => load(days, true)}
             disabled={loading}
             title="Refresh"
           >

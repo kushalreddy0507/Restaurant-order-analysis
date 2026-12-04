@@ -27,8 +27,9 @@ import type {
   TypeSlice,
 } from "@/lib/analytics";
 import { formatMoney } from "@/lib/format";
+import { PALETTE } from "@/lib/chart-colors";
 
-export const PALETTE = ["var(--emerald)", "var(--champagne)", "var(--sage)", "var(--rose)"];
+export { PALETTE };
 
 function useMounted() {
   const [mounted, setMounted] = useState(false);

@@ -89,7 +89,7 @@ function periodStart(days: number) {
   return start;
 }
 
-export const getAnalytics = unstable_cache(async (days = 30): Promise<Analytics> => {
+async function computeAnalytics(days: number): Promise<Analytics> {
   const start = periodStart(days);
   const end = new Date();
   end.setUTCHours(23, 59, 59, 999);
@@ -358,8 +358,29 @@ export const getAnalytics = unstable_cache(async (days = 30): Promise<Analytics>
       createdAt: r.createdAt.toISOString(),
     })),
   };
-}, ["analytics"], { revalidate: 15, tags: ["analytics"] });
+}
 
+/*
+ * Analytics runs nine aggregate queries over the order history. The data is
+ * shared by every signed-in user and only changes when an order or menu item
+ * is written, so cache each period in Next's data cache and invalidate the
+ * tag from those mutations.
+ */
+const cachedAnalytics = unstable_cache(computeAnalytics, ["analytics"], {
+  revalidate: 15,
+  tags: ["analytics"],
+});
+
+export function getAnalytics(days = 30): Promise<Analytics> {
+  return cachedAnalytics(days);
+}
+
+/** Bypass the data cache (used by the dashboard refresh button). */
+export function getAnalyticsUncached(days = 30): Promise<Analytics> {
+  return computeAnalytics(days);
+}
+
+/** Drop cached analytics after any write that affects revenue or margins. */
 export function invalidateAnalytics() {
   revalidateTag("analytics");
 }
