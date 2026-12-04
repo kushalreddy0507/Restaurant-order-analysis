@@ -25,7 +25,7 @@ import { prisma } from "./lib/prisma";
 
 export const app = express();
 const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
-const allowedOrigins = new Set([frontendUrl, "http://localhost:3000", "http://127.0.0.1:3000"]);
+const allowedOrigins = new Set([frontendUrl, "https://restaurant-order-analysis.vercel.app", "http://localhost:3000", "http://127.0.0.1:3000"]);
 
 app.disable("x-powered-by");
 app.set("trust proxy", process.env.TRUST_PROXY === "true" ? 1 : false);
