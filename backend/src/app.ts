@@ -15,7 +15,8 @@ import { orderRoutes, refundRoutes } from "./routes/order.routes";
 import { adminRoutes } from "./routes/admin.routes";
 import { analyticsRoutes } from "./routes/analytics.routes";
 import { eventsRoutes } from "./routes/events.routes";
-import { HttpError } from "./lib/errors";
+import { asyncHandler, HttpError } from "./lib/errors";
+import { prisma } from "./lib/prisma";
 
 export const app = express();
 const frontendUrl = process.env.FRONTEND_URL || "http://127.0.0.1:3000";
@@ -29,8 +30,12 @@ app.use(cookieParser());
 morgan.token("safe-url", (request) => (request.url ?? "").replace(/([?&]token=)[^&]*/g, "$1[redacted]"));
 app.use(morgan(":method :safe-url :status :res[content-length] - :response-time ms"));
 
-app.get("/health", (_request, response) => response.json({ status: "ok", service: "restaurant-order-api", timestamp: new Date().toISOString() }));
-app.get("/api/v1/health", (_request, response) => response.json({ status: "ok", service: "restaurant-order-api", timestamp: new Date().toISOString() }));
+const healthCheck = asyncHandler(async (_request, response) => {
+  await prisma.$queryRaw`SELECT 1`;
+  response.json({ status: "ok", service: "restaurant-order-api", database: "connected", timestamp: new Date().toISOString() });
+});
+app.get("/health", healthCheck);
+app.get("/api/v1/health", healthCheck);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApiDocument, { explorer: true, customSiteTitle: "Mise API Reference" }));
 app.get("/api-docs/openapi.json", (_request, response) => response.json(openApiDocument));
 
