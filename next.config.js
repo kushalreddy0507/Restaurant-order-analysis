@@ -7,6 +7,19 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react", "recharts"],
   },
+  async rewrites() {
+    const apiOrigin = (process.env.RESTAURANT_API_ORIGIN || "https://restaurant-order-analysis-api.vercel.app").replace(/\/$/, "");
+    return {
+      beforeFiles: [],
+      afterFiles: [
+        {
+          source: "/api/v1/:path*",
+          destination: `${apiOrigin}/api/v1/:path*`,
+        },
+      ],
+      fallback: [],
+    };
+  },
 };
 
 module.exports = nextConfig;
