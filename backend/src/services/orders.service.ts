@@ -113,8 +113,19 @@ export async function createOrder(actor: Actor, input: CreateOrderInput) {
     return created;
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
-  const queuePosition = order.mode === "ONLINE" ? await prisma.order.count({ where: { restaurantId: order.restaurantId, mode: "ONLINE", status: { in: ACTIVE_QUEUE_STATUSES }, OR: [{ createdAt: { lt: order.createdAt } }, { createdAt: order.createdAt, orderNumber: { lte: order.orderNumber } }] } }) : undefined;
-  publishOrderEvent({ restaurantId: restaurant.slug, orderId: order.id, userId: actor.userId, status: order.status, queuePosition });
+  let queuePosition: number | undefined;
+  if (order.mode === "ONLINE") {
+    try {
+      queuePosition = await prisma.order.count({ where: { restaurantId: order.restaurantId, mode: "ONLINE", status: { in: ACTIVE_QUEUE_STATUSES }, OR: [{ createdAt: { lt: order.createdAt } }, { createdAt: order.createdAt, orderNumber: { lte: order.orderNumber } }] } });
+    } catch (error) {
+      console.error("Order was committed, but queue position could not be calculated.", { orderId: order.id }, error);
+    }
+  }
+  try {
+    publishOrderEvent({ restaurantId: restaurant.slug, orderId: order.id, userId: actor.userId, status: order.status, queuePosition });
+  } catch (error) {
+    console.error("Order was committed, but its live update could not be published.", { orderId: order.id }, error);
+  }
   return { ...mapOrder(order), restaurantId: restaurant.slug, queuePosition, estimatedMinutes: queuePosition ? queuePosition * 15 : undefined };
 }
 
