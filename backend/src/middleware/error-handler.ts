@@ -12,6 +12,15 @@ export const errorHandler: ErrorRequestHandler = (error, _request, response, _ne
     response.status(error.status).json({ error: { code: error.code, message: error.message, ...(error.details ? { details: error.details } : {}) } });
     return;
   }
+  const prismaConnectionCode = error instanceof Prisma.PrismaClientKnownRequestError
+    ? error.code
+    : typeof error === "object" && error !== null && "errorCode" in error && typeof error.errorCode === "string"
+      ? error.errorCode
+      : undefined;
+  if (["P1000", "P1001", "P1002", "P1008", "P1010", "P1017", "P2024"].includes(prismaConnectionCode ?? "")) {
+    response.status(503).json({ error: { code: "DATABASE_UNAVAILABLE", message: "The restaurant service is temporarily unable to reach its database. Please retry shortly." } });
+    return;
+  }
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     if (error.code === "P2002") {
       response.status(409).json({ error: { code: "CONFLICT", message: "A record with those details already exists." } });

@@ -11,26 +11,31 @@ function accessSecret() {
   return new TextEncoder().encode(value);
 }
 
-export const authenticate: RequestHandler = async (request, _response, next) => {
-  try {
-    const header = request.header("authorization");
-    if (!header?.startsWith("Bearer ")) throw new HttpError(401, "AUTH_REQUIRED", "Sign in to continue.");
-    const token = header.slice(7);
-    const { jwtVerify } = await loadJose();
-    const { payload } = await jwtVerify(token, accessSecret(), { algorithms: ["HS256"] });
-    if (payload.tokenType !== "access" || !payload.sub) throw new HttpError(401, "INVALID_TOKEN", "Your session has expired. Sign in again.");
+async function authenticateRequest(request: Parameters<RequestHandler>[0]) {
+  const header = request.header("authorization");
+  if (!header?.startsWith("Bearer ")) throw new HttpError(401, "AUTH_REQUIRED", "Sign in to continue.");
 
-    const user = await prisma.user.findUnique({
-      where: { id: payload.sub },
-      select: { id: true, name: true, email: true, role: true },
-    });
-    if (!user || !Object.values(Role).includes(user.role)) throw new HttpError(401, "INVALID_SESSION", "Your session is no longer valid.");
-    request.auth = { userId: user.id, name: user.name, email: user.email, role: user.role };
-    next();
-  } catch (error) {
-    if (error instanceof HttpError) return next(error);
-    return next(new HttpError(401, "INVALID_TOKEN", "Your session has expired. Sign in again."));
+  const token = header.slice(7);
+  const { jwtVerify } = await loadJose();
+  const key = accessSecret();
+  let payload;
+  try {
+    ({ payload } = await jwtVerify(token, key, { algorithms: ["HS256"] }));
+  } catch {
+    throw new HttpError(401, "INVALID_TOKEN", "Your session has expired. Sign in again.");
   }
+
+  if (payload.tokenType !== "access" || !payload.sub) throw new HttpError(401, "INVALID_TOKEN", "Your session has expired. Sign in again.");
+  const user = await prisma.user.findUnique({
+    where: { id: payload.sub },
+    select: { id: true, name: true, email: true, role: true },
+  });
+  if (!user || !Object.values(Role).includes(user.role)) throw new HttpError(401, "INVALID_SESSION", "Your session is no longer valid.");
+  request.auth = { userId: user.id, name: user.name, email: user.email, role: user.role };
+}
+
+export const authenticate: RequestHandler = (request, _response, next) => {
+  void authenticateRequest(request).then(() => next()).catch(next);
 };
 
 export function requireRole(...roles: Role[]): RequestHandler {

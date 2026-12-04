@@ -40,13 +40,24 @@ export function mapOrder(order: Prisma.OrderGetPayload<{ include: { table: true;
   };
 }
 
-async function addQueueDetails<T extends { id: string; mode: OrderMode; status: OrderStatus; createdAt: Date; orderNumber: number }>(orders: T[]) {
-  const onlineIds = orders.filter((order) => order.mode === "ONLINE" && ACTIVE_QUEUE_STATUSES.includes(order.status));
+async function queuePositions(restaurantIds: string[], orderIds: string[]) {
   const positions = new Map<string, number>();
-  await Promise.all(onlineIds.map(async (order) => {
-    const ahead = await prisma.order.count({ where: { restaurantId: (order as T & { restaurantId?: string }).restaurantId, mode: "ONLINE", status: { in: ACTIVE_QUEUE_STATUSES }, OR: [{ createdAt: { lt: order.createdAt } }, { createdAt: order.createdAt, orderNumber: { lt: order.orderNumber } }] } });
-    positions.set(order.id, ahead + 1);
-  }));
+  if (!restaurantIds.length || !orderIds.length) return positions;
+
+  type QueuePositionRow = { id: string; position: bigint };
+  const rows = await prisma.$queryRaw<QueuePositionRow[]>(Prisma.sql`
+    WITH active_queue AS (
+      SELECT "id",
+        ROW_NUMBER() OVER (PARTITION BY "restaurantId" ORDER BY "createdAt" ASC, "orderNumber" ASC) AS position
+      FROM "Order"
+      WHERE "restaurantId" IN (${Prisma.join(restaurantIds.map((id) => Prisma.sql`${id}::uuid`))})
+        AND "mode" = 'ONLINE'::"OrderMode"
+        AND "status" IN (${Prisma.join(ACTIVE_QUEUE_STATUSES.map((status) => Prisma.sql`${status}::"OrderStatus"`))})
+    )
+    SELECT "id", position FROM active_queue
+    WHERE "id" IN (${Prisma.join(orderIds.map((id) => Prisma.sql`${id}::uuid`))})
+  `);
+  for (const row of rows) positions.set(row.id, Number(row.position));
   return positions;
 }
 
@@ -120,7 +131,8 @@ export async function listOrders(actor: Actor, options: { restaurantId?: string;
       prisma.order.findMany({ where, orderBy: [{ createdAt: "desc" }, { orderNumber: "desc" }], skip: options.skip, take: options.limit, include: { table: true, restaurant: { select: { slug: true } }, reservation: true, items: { include: { menuItem: { include: { category: true } } } } } }),
     prisma.order.count({ where }),
   ]);
-  const positions = await addQueueDetails(rows);
+  const activeOnline = rows.filter((row) => row.restaurantId && row.mode === "ONLINE" && ACTIVE_QUEUE_STATUSES.includes(row.status));
+  const positions = await queuePositions(activeOnline.map((row) => row.restaurantId!), activeOnline.map((row) => row.id));
   const formatted = rows.map((row) => ({ ...mapOrder(row), queuePosition: positions.get(row.id), estimatedMinutes: positions.get(row.id) ? positions.get(row.id)! * 15 : undefined }));
   return { orders: formatted, pagination: { page: options.page, limit: options.limit, total, pages: Math.ceil(total / options.limit) } };
 }
@@ -214,9 +226,10 @@ export async function onlineQueue(actor: Actor, restaurantKey: string) {
   if (!restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
   const where: Prisma.OrderWhereInput = { restaurantId: restaurant.id, mode: "ONLINE", status: { in: ACTIVE_QUEUE_STATUSES }, ...(actor.role === Role.CUSTOMER ? { userId: actor.userId } : {}) };
   const rows = await prisma.order.findMany({ where, orderBy: [{ createdAt: "asc" }, { orderNumber: "asc" }], include: { table: true, restaurant: { select: { slug: true } }, reservation: true, items: { include: { menuItem: { include: { category: true } } } } } });
+  const positions = actor.role === Role.CUSTOMER ? await queuePositions([restaurant.id], rows.map((row) => row.id)) : new Map<string, number>();
   const queue: Array<ReturnType<typeof mapOrder> & { queuePosition: number; estimatedMinutes: number }> = [];
   for (const [index, row] of rows.entries()) {
-    const position = actor.role === Role.CUSTOMER ? await prisma.order.count({ where: { restaurantId: restaurant.id, mode: "ONLINE", status: { in: ACTIVE_QUEUE_STATUSES }, OR: [{ createdAt: { lt: row.createdAt } }, { createdAt: row.createdAt, orderNumber: { lt: row.orderNumber } }] } }) + 1 : index + 1;
+    const position = actor.role === Role.CUSTOMER ? positions.get(row.id) ?? index + 1 : index + 1;
     queue.push({ ...mapOrder(row), restaurantId: restaurant.slug, queuePosition: position, estimatedMinutes: position * 15 });
   }
   return queue;
