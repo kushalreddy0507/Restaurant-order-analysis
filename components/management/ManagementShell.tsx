@@ -30,6 +30,7 @@ export function ManagementShell({ children, restaurant, orderType, activeSection
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const canManageStudio = role === "ADMIN" || role === "MANAGER";
+  const roleLabel = `${role[0]}${role.slice(1).toLowerCase()}`;
   const navActive = activeSection === "reservation" ? "menu" : activeSection;
   const modeLabel = orderType === "DINE_IN" ? "Dine-in" : `Online · ${orderType === "TAKEAWAY" ? "Takeaway" : "Delivery"}`;
   const navigate = (section: AppSection) => {
@@ -50,7 +51,11 @@ export function ManagementShell({ children, restaurant, orderType, activeSection
           </button>
           <div className="mg-location"><div className="mg-location-details"><MapPin size={15} /><span>{restaurant.name}</span><i>·</i><span>{restaurant.city}</span><button onClick={leaveRestaurant}>Change</button></div><span className="mg-service-chip"><span className="mg-live-dot" />{modeLabel}</span></div>
         </div>
-        <div className="mg-top-actions flex items-center gap-2"><button className="mg-header-cart inline-flex items-center gap-2 rounded-lg border bg-white px-3 py-2 text-xs" onClick={() => navigate("orders")} aria-label={`Open cart, ${cartCount} items`}><ShoppingCart size={18} /><span>Cart</span><b>{cartCount}</b></button><button className="mg-profile" title={userName} aria-label={`Signed in as ${userName}`}>{userName.slice(0, 1).toUpperCase()}</button><button className="mg-signout" onClick={onLogout} aria-label="Sign out" title="Sign out"><LogOut size={15} /></button></div>
+        <div className="mg-top-actions flex items-center gap-2">
+          <button type="button" className="mg-header-cart inline-flex items-center gap-2 rounded-lg border bg-white px-3 py-2 text-xs" onClick={() => navigate("orders")} aria-label={`Open cart, ${cartCount} items`}><ShoppingCart size={18} /><span>Cart</span><b>{cartCount}</b></button>
+          <span className="mg-account" title={userName}><span className="mg-account-avatar" aria-hidden="true">{userName.slice(0, 1).toUpperCase()}</span><span className="sr-only">Signed in as {userName}, </span>{roleLabel}</span>
+          <button type="button" className="mg-signout mg-signout-labelled" onClick={onLogout}><LogOut size={15} aria-hidden="true" /> Sign out</button>
+        </div>
         <button className="mg-mobile-nav-toggle flex w-full items-center justify-between rounded-lg border bg-white px-3 py-2 text-[10px] md:hidden" onClick={() => setMobileNavOpen((open) => !open)} aria-expanded={mobileNavOpen} aria-controls="mg-main-navigation"><span>{mobileNavOpen ? <X size={17} /> : <Menu size={17} />}</span>{mobileNavOpen ? "Close" : "Menu"}</button>
       </header>
       {canManageStudio ? <div className="px-4 py-2 md:hidden"><button type="button" className="mg-btn mg-btn-primary" onClick={() => navigate("studio-analytics")} aria-pressed={navActive === "studio-analytics"}><BarChart3 size={16} /> Revenue &amp; Analytics</button></div> : null}

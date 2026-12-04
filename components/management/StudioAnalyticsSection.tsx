@@ -5,11 +5,10 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Too
 import { BarChart3, CalendarDays, CircleDollarSign, LoaderCircle, RefreshCw, ShoppingBag, TrendingUp } from "lucide-react";
 import { apiClient, apiErrorMessage } from "@/lib/management/api-client";
 import { currency } from "@/lib/management/analytics";
+import { initialStudioReportSettings, type StudioReportFilters, type StudioReportSettings } from "@/lib/management/studio-report";
 import { MetricCard, Panel, PanelHeading, StatusPill } from "./ManagementShared";
 
 export type ItemMetric = { itemId: string; name: string; category: string; outlet: string; quantity: number; revenue: number };
-type CategoryMetric = "quantity" | "revenue";
-type RevenueInterval = "daily" | "monthly";
 export type StudioData = {
   summary: { totalRevenue: number; totalOrders: number; paidOrderCount: number; averageOrderValue: number };
   dailyRevenue: Array<{ date: string; revenue: number; orderCount: number; salesRank: number }>;
@@ -24,53 +23,59 @@ export type StudioData = {
   topCustomers: Array<{ customerId: string; name: string; phone: string | null; email: string | null; orderCount: number; totalSpend: number }>;
   outletComparison: Array<{ restaurantId: string; slug: string; restaurant: string; orderCount: number; revenue: number; revenueShare: number; orderShare: number }>;
 };
-export type StudioAnalyticsSource = (filters: { outletId: string; from: string; to: string }) => Promise<StudioData>;
+export type StudioAnalyticsSource = (filters: StudioReportFilters) => Promise<StudioData>;
+type ReportSnapshot = { filters: StudioReportFilters; data: StudioData };
+type ReportResult = { request: string; snapshot: ReportSnapshot | null; error: string };
 
 const loadLiveAnalytics: StudioAnalyticsSource = async ({ outletId, from, to }) => {
   const { data } = await apiClient.get<StudioData>("/analytics/studio", { params: { ...(outletId ? { restaurant_id: outletId } : {}), from, to, limit: 10 } });
   return data;
 };
 
-function dateValue(date: Date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function initialDates() {
-  const to = new Date();
-  const from = new Date(to);
-  from.setDate(from.getDate() - 89);
-  return { from: dateValue(from), to: dateValue(to) };
-}
-
 const chartStyle = { backgroundColor: "var(--white)", borderRadius: 10, border: "1px solid var(--champagne)", color: "var(--ink)" };
 const axisStyle = { fontSize: 10, fill: "var(--sage-text)" };
 const dayFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 const monthFormat = new Intl.DateTimeFormat("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
+const reportDateFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const quantityFormat = new Intl.NumberFormat("en-IN");
 
-export function StudioAnalyticsSection({ loadAnalytics = loadLiveAnalytics }: { loadAnalytics?: StudioAnalyticsSource }) {
-  const [outletId, setOutletId] = useState("");
-  const [range, setRange] = useState(initialDates);
-  const [revenueInterval, setRevenueInterval] = useState<RevenueInterval>("daily");
-  const [categoryMetric, setCategoryMetric] = useState<CategoryMetric>("quantity");
-  const [data, setData] = useState<StudioData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+export function StudioAnalyticsSection({ loadAnalytics = loadLiveAnalytics, settings }: {
+  loadAnalytics?: StudioAnalyticsSource;
+  settings?: { value: StudioReportSettings; onChange: (settings: StudioReportSettings) => void };
+}) {
+  const [defaultSettings, setDefaultSettings] = useState(initialStudioReportSettings);
+  const reportSettings = settings?.value ?? defaultSettings;
+  const setSettings = settings?.onChange ?? setDefaultSettings;
+  const { outletId, from, to, revenueInterval, categoryMetric } = reportSettings;
+  const [result, setResult] = useState<ReportResult>({ request: "", snapshot: null, error: "" });
   const [refreshVersion, setRefreshVersion] = useState(0);
+  const invalidRange = !from || !to || from > to;
+  const request = JSON.stringify([outletId, from, to, refreshVersion]);
+  const loading = !invalidRange && result.request !== request;
+  const error = !invalidRange && result.request === request ? result.error : "";
+  const snapshot = result.snapshot;
+  const data = snapshot?.data;
 
   useEffect(() => {
+    if (invalidRange) return;
     let active = true;
-    setLoading(true);
-    setError("");
-    loadAnalytics({ outletId, from: range.from, to: range.to })
-      .then((result) => { if (active) setData(result); })
-      .catch((reason) => { if (active) setError(apiErrorMessage(reason, "Restaurant Studio analytics could not be loaded.")); })
-      .finally(() => { if (active) setLoading(false); });
+    const filters = { outletId, from, to };
+    loadAnalytics(filters)
+      .then((data) => { if (active) setResult({ request, snapshot: { filters, data }, error: "" }); })
+      .catch((reason) => {
+        if (active) setResult((previous) => ({ ...previous, request, error: apiErrorMessage(reason, "Try again in a moment.") }));
+      });
     return () => { active = false; };
-  }, [loadAnalytics, outletId, range.from, range.to, refreshVersion]);
+  }, [loadAnalytics, outletId, from, to, invalidRange, request]);
+
+  function refresh() {
+    setRefreshVersion((version) => version + 1);
+  }
+
+  function changeFilters(changes: Partial<StudioReportFilters>) {
+    setSettings({ ...reportSettings, ...changes });
+    refresh();
+  }
 
   const topRevenueItems = useMemo(() => data?.revenueByItem.slice(0, 10) ?? [], [data]);
   const bestItem = data?.topItems[0];
@@ -81,24 +86,37 @@ export function StudioAnalyticsSection({ loadAnalytics = loadLiveAnalytics }: { 
   const revenueTrend = revenueByDay ? data?.dailyRevenue : data?.monthlyRevenue;
   const categoryLabel = categoryMetric === "quantity" ? "Units sold" : "Revenue";
   const formatCategoryValue = categoryMetric === "quantity" ? quantityFormat.format : currency;
+  const appliedOutlet = snapshot?.filters.outletId
+    ? snapshot.data.outletComparison.find((outlet) => outlet.slug === snapshot.filters.outletId)?.restaurant ?? snapshot.filters.outletId
+    : "All outlets";
 
   return <div className="mg-content-page mg-dashboard-page">
-    <div className="mg-page-heading">
-      <div><h1>Revenue &amp; Analytics</h1><p>Paid revenue, orders, customers, and menu performance across all outlets.</p></div>
-      <button className="mg-btn mg-btn-ghost" onClick={() => setRefreshVersion((version) => version + 1)} disabled={loading}><RefreshCw size={14} /> Refresh</button>
+    <div className="mg-page-heading mg-report-heading">
+      <div><h1>Revenue &amp; Analytics</h1><p>Track paid sales, orders, and menu performance.</p></div>
+      {error ? null : <button className="mg-btn mg-btn-ghost" type="button" onClick={refresh} disabled={loading || invalidRange}><RefreshCw size={14} /> Refresh</button>}
     </div>
 
     <div className="mg-dashboard-filters">
-      <label><span>Outlet</span><select value={outletId} onChange={(event) => setOutletId(event.target.value)}><option value="">Restaurant Studio (All outlets)</option>{data?.outletComparison.map((outlet) => <option key={outlet.restaurantId} value={outlet.slug}>{outlet.restaurant}</option>)}</select></label>
-      <div><CalendarDays size={16} /><span>Date range</span><input type="date" value={range.from} max={range.to} onChange={(event) => setRange((current) => ({ ...current, from: event.target.value }))} aria-label="Start date" /><span>to</span><input type="date" value={range.to} min={range.from} onChange={(event) => setRange((current) => ({ ...current, to: event.target.value }))} aria-label="End date" /></div>
-      {loading ? <span className="mg-filter-caption" role="status"><LoaderCircle size={14} /> Updating analytics…</span> : <span className="mg-filter-caption">Revenue includes fully paid orders only</span>}
+      <label><span>Outlet</span><select value={outletId} onChange={(event) => changeFilters({ outletId: event.target.value })}><option value="">Restaurant Studio (All outlets)</option>{data?.outletComparison.map((outlet) => <option key={outlet.restaurantId} value={outlet.slug}>{outlet.restaurant}</option>)}</select></label>
+      <fieldset className="mg-report-dates">
+        <legend className="sr-only">Report dates</legend>
+        <CalendarDays size={16} aria-hidden="true" />
+        <label><span>Start date</span><input type="date" value={from} max={to || undefined} onChange={(event) => changeFilters({ from: event.target.value })} aria-invalid={invalidRange} aria-describedby={invalidRange ? "studio-report-date-error" : undefined} /></label>
+        <label><span>End date</span><input type="date" value={to} min={from || undefined} onChange={(event) => changeFilters({ to: event.target.value })} aria-invalid={invalidRange} aria-describedby={invalidRange ? "studio-report-date-error" : undefined} /></label>
+      </fieldset>
+      <span className="mg-filter-caption">Revenue includes fully paid orders only.</span>
     </div>
-    {error ? <div className="mg-filter-caption" role="alert">{error}</div> : null}
+    {invalidRange ? <p id="studio-report-date-error" className="mg-auth-notice error" role="alert">Choose a start date on or before the end date.</p> : null}
+    {error ? <div className="mg-report-error"><div role="alert"><strong>{snapshot ? "Update failed. Showing the previous report." : "We couldn’t load this report."}</strong><p>{error}</p></div><button type="button" className="mg-btn mg-btn-ghost" onClick={refresh}>Retry</button></div> : null}
+    {(snapshot || loading) ? <div className="mg-report-scope">
+      {snapshot ? <p><strong>Applied report</strong><span>{appliedOutlet} · {reportDateFormat.format(new Date(snapshot.filters.from))} – {reportDateFormat.format(new Date(snapshot.filters.to))}</span></p> : null}
+      {loading ? <span className="mg-report-status" role="status"><LoaderCircle size={14} /> {snapshot ? "Updating report…" : "Loading report…"}</span> : null}
+    </div> : null}
 
-    {data ? <>
+    {data ? <section className="mg-content-page mg-report-results" aria-label="Report results" aria-busy={loading}>
       <div className="mg-metric-grid">
         <MetricCard label="Total paid revenue" value={currency(data.summary.totalRevenue)} note={`${data.summary.paidOrderCount.toLocaleString("en-IN")} fully paid orders`} icon={<CircleDollarSign size={19} />} />
-        <MetricCard label="Total orders" value={data.summary.totalOrders.toLocaleString("en-IN")} note="Across selected outlets and dates" icon={<ShoppingBag size={19} />} tone="amber" />
+        <MetricCard label="Total orders" value={data.summary.totalOrders.toLocaleString("en-IN")} note="Non-cancelled orders" icon={<ShoppingBag size={19} />} tone="amber" />
         <MetricCard label="Average order value" value={currency(data.summary.averageOrderValue)} note="Paid revenue ÷ paid orders" icon={<TrendingUp size={19} />} tone="blue" />
         <MetricCard label="Best-selling item" value={bestItem?.name ?? "—"} note={bestItem ? `${bestItem.quantity.toLocaleString("en-IN")} units sold` : "No paid item sales"} icon={<BarChart3 size={19} />} tone="green" />
       </div>
@@ -117,7 +135,7 @@ export function StudioAnalyticsSection({ loadAnalytics = loadLiveAnalytics }: { 
       <div className="mg-chart-grid">
         <Panel className="mg-chart-panel">
           <PanelHeading title="Paid revenue trend" hint="Sales in INR" action={
-            <select className="mg-simple-select" aria-label="Revenue interval" value={revenueInterval} onChange={(event) => setRevenueInterval(event.target.value as RevenueInterval)}>
+            <select className="mg-simple-select" aria-label="Revenue interval" value={revenueInterval} onChange={(event) => setSettings({ ...reportSettings, revenueInterval: event.target.value as StudioReportSettings["revenueInterval"] })}>
               <option value="daily">Daily</option>
               <option value="monthly">Monthly</option>
             </select>
@@ -137,7 +155,7 @@ export function StudioAnalyticsSection({ loadAnalytics = loadLiveAnalytics }: { 
         </Panel>
         <Panel className="mg-chart-panel">
           <PanelHeading title="Category popularity" hint="Menu items from fully paid orders" action={
-            <select className="mg-simple-select" aria-label="Category ranking metric" value={categoryMetric} onChange={(event) => setCategoryMetric(event.target.value as CategoryMetric)}>
+            <select className="mg-simple-select" aria-label="Category ranking metric" value={categoryMetric} onChange={(event) => setSettings({ ...reportSettings, categoryMetric: event.target.value as StudioReportSettings["categoryMetric"] })}>
               <option value="quantity">Units sold</option>
               <option value="revenue">Revenue</option>
             </select>
@@ -189,6 +207,6 @@ export function StudioAnalyticsSection({ loadAnalytics = loadLiveAnalytics }: { 
       <Panel className="mg-inventory-panel"><PanelHeading title="Monthly revenue" hint="Paid order totals by calendar month" />
         <div className="mg-table-scroll"><table className="mg-data-table"><thead><tr><th>Month</th><th>Paid revenue</th><th>Paid orders</th><th>Average order value</th></tr></thead><tbody>{data.monthlyRevenue.map((month) => <tr key={month.month}><td><strong>{month.month}</strong></td><td>{currency(month.revenue)}</td><td>{month.orderCount}</td><td>{month.averageOrderValue === undefined ? "—" : currency(month.averageOrderValue)}</td></tr>)}</tbody></table></div>
       </Panel>
-    </> : loading ? <Panel><div className="mg-loading" role="status"><LoaderCircle size={18} /> Loading outlet analytics…</div></Panel> : <Panel><div className="mg-empty"><strong>Analytics could not be loaded.</strong></div></Panel>}
+    </section> : loading ? <div className="mg-metric-grid" aria-hidden="true">{[1, 2, 3, 4].map((item) => <div className="mg-metric-card mg-metric-skeleton" key={item}><span className="skeleton" /><span className="skeleton" /><span className="skeleton" /></div>)}</div> : null}
   </div>;
 }

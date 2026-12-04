@@ -7,6 +7,7 @@ import { currency } from "@/lib/management/analytics";
 import { ORDER_STATUS_LABEL, ORDER_TYPE_LABEL, type Order, type Restaurant } from "@/lib/management/model";
 import { Panel, PanelHeading } from "./ManagementShared";
 import { OrderPayments, type PaymentSource } from "./OrderPayments";
+import { LedgerCell, LedgerTable } from "./LedgerTable";
 
 const MANAGER_ORDER_PAGE_SIZE = 20;
 type Outlet = Pick<Restaurant, "id" | "name">;
@@ -68,14 +69,20 @@ export function ManagerOrderLedger({ source = liveOrders }: { source?: ManagerOr
   }, [outletId, page, source, revision]);
 
   return <div className="mg-content-page">
-    <div className="mg-page-heading"><h2>Orders &amp; Payments</h2>{source === liveOrders ? <Link className="mg-btn mg-btn-ghost" href="/management">Open ordering</Link> : null}</div>
+    <div className="mg-page-heading"><h1>Orders &amp; Payments</h1>{source === liveOrders ? <Link className="mg-btn mg-btn-ghost" href="/management">Open ordering</Link> : null}</div>
     {outletsLoading ? <p role="status">Loading outlets…</p> : outlets.length ? <label className="flex items-center gap-2">Outlet<select className="mg-simple-select" value={outletId} onChange={(event) => { setLoading(true); setOrders([]); setOutletId(event.target.value); setPage(1); }}>{outlets.map((outlet) => <option value={outlet.id} key={outlet.id}>{outlet.name}</option>)}</select></label> : !error ? <p>Add an outlet in Manage Studio to start reviewing its orders.</p> : null}
     {error ? <div><p role="alert">{error}</p><button type="button" className="mg-btn mg-btn-ghost" onClick={() => setRevision((value) => value + 1)}>Retry</button></div> : null}
     {outletId ? <>
       <Panel><PanelHeading title="Orders" />
-        {loading ? <p className="px-5 pb-5" role="status">Loading orders…</p> : orders.length ? <div className="mg-table-scroll"><table className="mg-data-table"><thead><tr><th>Order</th><th>Customer</th><th>Type</th><th>Status</th><th>Total</th></tr></thead><tbody>
-          {orders.map((order) => <tr key={order.id}><td>#{order.orderNumber}</td><td>{order.customerName}</td><td>{ORDER_TYPE_LABEL[order.type]}</td><td>{ORDER_STATUS_LABEL[order.status] ?? order.status}</td><td>{currency(order.items.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0))}</td></tr>)}
-        </tbody></table></div> : !error ? <p className="px-5 pb-5">No orders at this outlet yet.</p> : null}
+        {loading ? <p className="px-5 pb-5" role="status">Loading orders…</p> : orders.length ? <LedgerTable label="Orders" columns={["Order", "Customer", "Type", "Status", "Total"]}>
+          {orders.map((order) => <tr key={order.id} role="row">
+            <LedgerCell label="Order"><strong>#{order.orderNumber}</strong></LedgerCell>
+            <LedgerCell label="Customer">{order.customerName}</LedgerCell>
+            <LedgerCell label="Type">{ORDER_TYPE_LABEL[order.type]}</LedgerCell>
+            <LedgerCell label="Status">{ORDER_STATUS_LABEL[order.status] ?? order.status}</LedgerCell>
+            <LedgerCell label="Total">{currency(order.items.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0))}</LedgerCell>
+          </tr>)}
+        </LedgerTable> : !error ? <p className="px-5 pb-5">No orders at this outlet yet.</p> : null}
         {pages > 1 ? <nav className="flex items-center justify-between gap-2 p-4" aria-label="Orders pagination"><button type="button" className="mg-btn mg-btn-ghost" disabled={loading || page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {pages}</span><button type="button" className="mg-btn mg-btn-ghost" disabled={loading || page >= pages} onClick={() => setPage(page + 1)}>Next</button></nav> : null}
       </Panel>
       <OrderPayments key={outletId} restaurantId={outletId} orders={loading ? [] : orders} canManage revision={revision} source={source.payments} />

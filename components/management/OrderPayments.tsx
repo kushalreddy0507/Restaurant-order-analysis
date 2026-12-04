@@ -5,6 +5,7 @@ import { currency } from "@/lib/management/analytics";
 import { apiClient, apiErrorMessage } from "@/lib/management/api-client";
 import type { Order } from "@/lib/management/model";
 import { Panel, PanelHeading, StatusPill } from "./ManagementShared";
+import { LedgerCell, LedgerTable } from "./LedgerTable";
 
 export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED";
 export type Payment = { id: string; amount: number; method: "CASH" | "CARD" | "UPI"; status: PaymentStatus; order: { orderNumber: number } };
@@ -95,11 +96,15 @@ export function OrderPayments({ restaurantId, orders, canManage, revision, sourc
     <PanelHeading title="Payments" hint="Payment method and settlement status for orders at this outlet." action={canManage && payableOrders.length > 0 && !recording ? <button type="button" className="mg-btn mg-btn-ghost" onClick={() => setRecording(true)}>Record payment</button> : undefined} />
     {recording ? <PaymentEntry orders={payableOrders} source={source} onSave={() => { setRecording(false); setPage(1); setReload((value) => value + 1); }} onClose={() => setRecording(false)} /> : null}
     {error ? <p className="px-4 pb-3" role="alert">{error}</p> : null}
-    {loading ? <p className="px-4 pb-4" role="status">Loading payments…</p> : payments.length ? <div className="mg-table-scroll">
-      <table className="mg-data-table"><thead><tr><th>Order</th><th>Method</th><th>Amount</th><th>Status</th>{canManage ? <th>Update</th> : null}</tr></thead>
-        <tbody>{payments.map((payment) => <tr key={payment.id}><td><strong>#{payment.order.orderNumber}</strong></td><td>{payment.method}</td><td>{currency(payment.amount)}</td><td><StatusPill tone={payment.status === "PAID" ? "green" : payment.status === "FAILED" ? "red" : "amber"}>{statuses[payment.status]}</StatusPill></td>{canManage ? <td><select aria-label={`Payment status for order ${payment.order.orderNumber}`} value={payment.status} disabled={Boolean(savingId)} onChange={(event) => void update(payment.id, event.target.value as PaymentStatus)}>{(Object.keys(statuses) as PaymentStatus[]).map((status) => <option key={status} value={status}>{statuses[status]}</option>)}</select></td> : null}</tr>)}</tbody>
-      </table>
-    </div> : !error ? <div className="mg-empty"><strong>No payment records for this outlet yet</strong></div> : null}
+    {loading ? <p className="px-4 pb-4" role="status">Loading payments…</p> : payments.length ? <LedgerTable label="Payments" columns={canManage ? ["Order", "Method", "Amount", "Status", "Update status"] : ["Order", "Method", "Amount", "Status"]}>
+      {payments.map((payment) => <tr key={payment.id} role="row">
+        <LedgerCell label="Order"><strong>#{payment.order.orderNumber}</strong></LedgerCell>
+        <LedgerCell label="Method">{payment.method}</LedgerCell>
+        <LedgerCell label="Amount">{currency(payment.amount)}</LedgerCell>
+        <LedgerCell label="Status"><StatusPill tone={payment.status === "PAID" ? "green" : payment.status === "FAILED" ? "red" : "amber"}>{statuses[payment.status]}</StatusPill></LedgerCell>
+        {canManage ? <LedgerCell label="Update status" action><select className="mg-input mg-payment-status-select" aria-label={`Payment status for order ${payment.order.orderNumber}, ${payment.method}, ${currency(payment.amount)}`} value={payment.status} disabled={Boolean(savingId)} onChange={(event) => void update(payment.id, event.target.value as PaymentStatus)}>{(Object.keys(statuses) as PaymentStatus[]).map((status) => <option key={status} value={status}>{statuses[status]}</option>)}</select></LedgerCell> : null}
+      </tr>)}
+    </LedgerTable> : !error ? <div className="mg-empty"><strong>No payment records for this outlet yet</strong></div> : null}
     {pages > 1 ? <nav className="flex items-center justify-between gap-2 px-4 py-3" aria-label="Payments pagination"><button type="button" className="mg-btn mg-btn-ghost" disabled={loading || Boolean(savingId) || page === 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {pages}</span><button type="button" className="mg-btn mg-btn-ghost" disabled={loading || Boolean(savingId) || page >= pages} onClick={() => setPage(page + 1)}>Next</button></nav> : null}
   </Panel>;
 }

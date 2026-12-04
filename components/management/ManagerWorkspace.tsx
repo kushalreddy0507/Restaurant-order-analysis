@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/components/auth/AuthContext";
 import type { ManagerDemoSources } from "@/lib/management/manager-demo";
+import { initialStudioReportSettings } from "@/lib/management/studio-report";
 
 const Analytics = dynamic(() => import("./StudioAnalyticsSection").then((module) => module.StudioAnalyticsSection), { loading: () => <p role="status">Loading analytics…</p> });
 const Directory = dynamic(() => import("./StudioWorkspace").then((module) => module.StudioDirectory), { loading: () => <p role="status">Loading Manage Studio…</p> });
@@ -20,11 +21,15 @@ type ManagerSection = (typeof sections)[number]["id"];
 
 export function ManagerWorkspace({ canDelete, demo, onExit }: { canDelete: boolean; demo?: ManagerDemoSources; onExit?: () => void }) {
   const [section, setSection] = useState<ManagerSection>("analytics");
-  return <main className="mg-main mx-auto w-full"><div className="mg-content-page">
-    <div className="mg-page-heading"><div><h1>{demo ? "Manager demo" : "Manager workspace"}</h1>{demo ? <p>Sample data. Changes stay in this demo session.</p> : null}</div>{demo ? <button type="button" className="mg-btn mg-btn-ghost" onClick={onExit}>Exit demo</button> : <Link className="mg-btn mg-btn-ghost" href="/management">Customer view</Link>}</div>
-    <nav className="flex flex-wrap gap-2" aria-label="Manager tools">{sections.map((item) => <button key={item.id} type="button" className={`mg-btn ${section === item.id ? "mg-btn-primary" : "mg-btn-ghost"}`} aria-pressed={section === item.id} onClick={() => setSection(item.id)}>{item.label}</button>)}</nav>
-    {section === "analytics" ? <Analytics loadAnalytics={demo?.analytics} /> : null}
-    {section === "directory" ? <Directory canDelete={canDelete} source={demo?.directory} /> : null}
+  const [reportSettings, setReportSettings] = useState(initialStudioReportSettings);
+  return <main className="mg-main mg-manager-workspace mx-auto w-full"><div className="mg-content-page">
+    <header className="mg-manager-bar">
+      {demo ? <div><span className="mg-demo-badge">Sample data</span><p>Demo changes reset when you exit.</p></div> : <strong>Manager workspace</strong>}
+      {demo ? <button type="button" className="mg-btn mg-btn-ghost" onClick={onExit}>Exit demo</button> : <Link className="mg-btn mg-btn-ghost" href="/management">Customer view</Link>}
+    </header>
+    <nav className="mg-manager-tools" aria-label="Manager tools">{sections.map((item) => <button key={item.id} type="button" className={`mg-btn ${section === item.id ? "mg-btn-primary" : "mg-btn-ghost"}`} aria-pressed={section === item.id} onClick={() => setSection(item.id)}>{item.label}</button>)}</nav>
+    {section === "analytics" ? <Analytics loadAnalytics={demo?.analytics} settings={{ value: reportSettings, onChange: setReportSettings }} /> : null}
+    {section === "directory" ? <div className="mg-content-page"><div className="mg-page-heading"><h1>Manage Studio</h1></div><Directory canDelete={canDelete} source={demo?.directory} /></div> : null}
     {section === "orders" ? <Orders source={demo?.orders} /> : null}
   </div></main>;
 }
