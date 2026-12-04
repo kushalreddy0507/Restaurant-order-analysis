@@ -3,16 +3,14 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireRole, requireUser } from "@/lib/session";
 import { api } from "@/lib/api";
+import { getCategories, invalidateMenuData } from "@/lib/menu-data";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   return api(async () => {
     await requireUser();
-    const categories = await prisma.category.findMany({
-      orderBy: { name: "asc" },
-      include: { _count: { select: { items: true } } },
-    });
+    const categories = await getCategories();
     return NextResponse.json({ categories });
   });
 }
@@ -41,6 +39,7 @@ export async function POST(request: Request) {
         description: parsed.data.description || null,
       },
     });
+    invalidateMenuData();
     return NextResponse.json({ category }, { status: 201 });
   });
 }

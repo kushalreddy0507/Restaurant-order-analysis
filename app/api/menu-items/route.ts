@@ -3,6 +3,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireRole, requireUser } from "@/lib/session";
 import { api } from "@/lib/api";
+import { invalidateAnalytics } from "@/lib/analytics";
+import { getMenuItems, invalidateMenuData } from "@/lib/menu-data";
 
 export const dynamic = "force-dynamic";
 
@@ -13,16 +15,7 @@ export async function GET(request: Request) {
     const search = (searchParams.get("search") ?? "").trim();
     const categoryId = searchParams.get("categoryId") ?? undefined;
 
-    const items = await prisma.menuItem.findMany({
-      where: {
-        ...(categoryId ? { categoryId } : {}),
-        ...(search
-          ? { name: { contains: search, mode: "insensitive" as const } }
-          : {}),
-      },
-      orderBy: [{ category: { name: "asc" } }, { name: "asc" }],
-      include: { category: { select: { id: true, name: true } } },
-    });
+    const items = await getMenuItems(categoryId ?? "", search);
 
     return NextResponse.json({ items });
   });
@@ -64,6 +57,8 @@ export async function POST(request: Request) {
       },
       include: { category: { select: { id: true, name: true } } },
     });
+    invalidateAnalytics();
+    invalidateMenuData();
     return NextResponse.json({ item }, { status: 201 });
   });
 }

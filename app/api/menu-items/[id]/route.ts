@@ -3,6 +3,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/session";
 import { api } from "@/lib/api";
+import { invalidateAnalytics } from "@/lib/analytics";
+import { invalidateMenuData } from "@/lib/menu-data";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +47,8 @@ export async function PATCH(request: Request, { params }: Params) {
       data: parsed.data,
       include: { category: { select: { id: true, name: true } } },
     });
+    invalidateAnalytics();
+    invalidateMenuData();
     return NextResponse.json({ item });
   });
 }
@@ -61,6 +65,8 @@ export async function DELETE(_request: Request, { params }: Params) {
         where: { id },
         data: { isActive: false },
       });
+      invalidateAnalytics();
+      invalidateMenuData();
       return NextResponse.json({
         item,
         retired: true,
@@ -69,6 +75,8 @@ export async function DELETE(_request: Request, { params }: Params) {
     }
 
     await prisma.menuItem.delete({ where: { id } });
+    invalidateAnalytics();
+    invalidateMenuData();
     return NextResponse.json({ ok: true, retired: false });
   });
 }

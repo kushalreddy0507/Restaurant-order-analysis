@@ -1,3 +1,4 @@
+import { revalidateTag, unstable_cache } from "next/cache";
 import { prisma } from "./prisma";
 
 /* ------------------------------------------------------------------ */
@@ -88,7 +89,7 @@ function periodStart(days: number) {
   return start;
 }
 
-export async function getAnalytics(days = 30): Promise<Analytics> {
+export const getAnalytics = unstable_cache(async (days = 30): Promise<Analytics> => {
   const start = periodStart(days);
   const end = new Date();
   end.setUTCHours(23, 59, 59, 999);
@@ -357,4 +358,8 @@ export async function getAnalytics(days = 30): Promise<Analytics> {
       createdAt: r.createdAt.toISOString(),
     })),
   };
+}, ["analytics"], { revalidate: 15, tags: ["analytics"] });
+
+export function invalidateAnalytics() {
+  revalidateTag("analytics");
 }

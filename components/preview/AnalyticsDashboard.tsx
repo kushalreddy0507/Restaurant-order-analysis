@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   ArrowDownRight,
   ArrowRight,
@@ -15,18 +16,15 @@ import {
   ShoppingBag,
   Utensils,
 } from "lucide-react";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+const chartLoading = () => <div className="skeleton h-full w-full rounded-lg" />;
+const SalesTrendChart = dynamic(
+  () => import("./PreviewCharts").then((module) => module.SalesTrendChart),
+  { ssr: false, loading: chartLoading },
+);
+const CategoryShareChart = dynamic(
+  () => import("./PreviewCharts").then((module) => module.CategoryShareChart),
+  { ssr: false, loading: chartLoading },
+);
 
 const categoryOptions = ["All categories", "Italian", "Asian", "American", "Mexican"];
 const categoryData = [
@@ -158,16 +156,7 @@ export function AnalyticsDashboard() {
             <div className="flex items-center gap-1.5 text-[10px] text-sage-text"><span className="h-2 w-2 rounded-full bg-emerald-light" /> This period</div>
           </div>
           <div className="mt-4 h-[250px] w-full sm:h-[285px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={trend} margin={{ top: 8, right: 5, left: -17, bottom: 0 }}>
-                <defs><linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--emerald)" stopOpacity={0.2} /><stop offset="95%" stopColor="var(--emerald)" stopOpacity={0.01} /></linearGradient></defs>
-                <CartesianGrid stroke="var(--ivory)" vertical={false} />
-                <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: "var(--sage-text)", fontSize: 10 }} interval="preserveStartEnd" minTickGap={28} />
-                <YAxis tickLine={false} axisLine={false} tick={{ fill: "var(--sage-text)", fontSize: 10 }} tickFormatter={(value) => `₹${Math.round(value / 1000)}k`} />
-                <Tooltip formatter={(value) => [money(Number(value)), "Net sales"]} contentStyle={{ borderRadius: 12, border: "1px solid var(--cream)", boxShadow: "var(--shadow-md)", fontSize: 12 }} />
-                <Area type="monotone" dataKey="revenue" stroke="var(--emerald)" strokeWidth={2.5} fill="url(#salesFill)" activeDot={{ r: 4, fill: "var(--sage-text)", stroke: "var(--white)", strokeWidth: 2 }} />
-              </AreaChart>
-            </ResponsiveContainer>
+            <SalesTrendChart data={trend} />
           </div>
           <div className="mt-1 flex items-center justify-between border-t border-line pt-3 text-[10px]">
             <span className="text-sage-text">Average daily sales</span>
@@ -181,14 +170,7 @@ export function AnalyticsDashboard() {
             <p className="mt-1 text-[11px] text-sage-text">How each menu category contributes</p>
           </div>
           <div className="relative mx-auto mt-2 h-[205px] max-w-[260px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={categoryData} dataKey="value" nameKey="name" innerRadius={61} outerRadius={83} paddingAngle={4} stroke="none">
-                  {categoryData.map((entry) => <Cell key={entry.name} fill={entry.color} />)}
-                </Pie>
-                <Tooltip formatter={(value) => [`${value}%`, "Sales share"]} contentStyle={{ borderRadius: 10, border: "1px solid var(--cream)", fontSize: 11 }} />
-              </PieChart>
-            </ResponsiveContainer>
+            <CategoryShareChart data={categoryData} />
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-1">
               <span className="text-[23px] font-semibold tracking-tight text-ink">4</span>
               <span className="text-[9px] uppercase tracking-[0.12em] text-sage-text">categories</span>

@@ -4,6 +4,8 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { api } from "@/lib/api";
+import { invalidateAnalytics } from "@/lib/analytics";
+import { getOrders, invalidateOrders } from "@/lib/order-data";
 
 export const dynamic = "force-dynamic";
 
@@ -24,34 +26,7 @@ export async function GET(request: Request) {
     const type = searchParams.get("type");
     const search = (searchParams.get("search") ?? "").trim();
 
-    const where: Prisma.OrderWhereInput = {};
-    if (status && STATUSES.includes(status as (typeof STATUSES)[number])) {
-      where.status = status as (typeof STATUSES)[number];
-    }
-    if (type && TYPES.includes(type as (typeof TYPES)[number])) {
-      where.type = type as (typeof TYPES)[number];
-    }
-    if (search) {
-      const asNumber = Number(search.replace(/^#/, ""));
-      where.OR = [
-        ...(Number.isFinite(asNumber) && asNumber > 0
-          ? [{ orderNumber: asNumber }]
-          : []),
-        { customerName: { contains: search, mode: "insensitive" as const } },
-      ];
-    }
-
-    const orders = await prisma.order.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      take: 60,
-      include: {
-        table: { select: { label: true } },
-        items: {
-          include: { menuItem: { select: { name: true } } },
-        },
-      },
-    });
+    const orders = await getOrders(status ?? "", type ?? "", search);
 
     return NextResponse.json({
       orders: orders.map((o) => ({
@@ -142,6 +117,9 @@ export async function POST(request: Request) {
         items: { include: { menuItem: { select: { name: true } } } },
       },
     });
+
+    invalidateAnalytics();
+    invalidateOrders();
 
     return NextResponse.json(
       {
