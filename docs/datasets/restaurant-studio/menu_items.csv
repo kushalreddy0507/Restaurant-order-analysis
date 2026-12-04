@@ -1,0 +1,481 @@
+﻿item_id,item_name,category,sub_category,diet_type,is_alcoholic,price_inr,food_cost_inr,prep_time_min
+ITM0001,Aloo Tikki Burger,Snacks,Burgers,Veg,No,230,49.79,16
+ITM0002,Paneer Tikka Burger,Snacks,Burgers,Veg,No,415,104.92,25
+ITM0003,Smoky Mushroom Swiss Burger,Snacks,Burgers,Veg,No,355,74.69,27
+ITM0004,Mumbai Masala Veg Burger,Snacks,Burgers,Veg,No,205,58.39,26
+ITM0005,Crispy Corn Cheese Burger,Snacks,Burgers,Veg,No,320,105.77,11
+ITM0006,Margherita Pizza,Snacks,Pizza,Veg,No,330,97.18,18
+ITM0007,Garden Pesto Pizza,Snacks,Pizza,Veg,No,255,87.17,7
+ITM0008,Tandoori Paneer Pizza,Snacks,Pizza,Veg,No,165,42.08,8
+ITM0009,Roasted Pepper and Olive Pizza,Snacks,Pizza,Veg,No,615,214.72,27
+ITM0010,Corn Jalapeño Pizza,Snacks,Pizza,Veg,No,245,60.14,7
+ITM0011,Peri Peri Fries,Snacks,Fries and Sides,Veg,No,440,90.58,19
+ITM0012,Truffle Parmesan Fries,Snacks,Fries and Sides,Veg,No,145,46.02,8
+ITM0013,Loaded Masala Potato Wedges,Snacks,Fries and Sides,Veg,No,495,109.37,28
+ITM0014,Cheese Jalapeño Poppers,Snacks,Fries and Sides,Veg,No,440,108.07,5
+ITM0015,Crispy Onion Rings,Snacks,Fries and Sides,Veg,No,355,81.36,14
+ITM0016,Chicken Mayo Sandwich,Snacks,"Sandwiches, Wraps, Momos and Chaat",Non-Veg,No,360,115.56,22
+ITM0017,Tandoori Chicken Wrap,Snacks,"Sandwiches, Wraps, Momos and Chaat",Non-Veg,No,385,121.14,24
+ITM0018,Chicken Cheese Momos,Snacks,"Sandwiches, Wraps, Momos and Chaat",Non-Veg,No,225,59.67,28
+ITM0019,Kurkure Chicken Momos,Snacks,"Sandwiches, Wraps, Momos and Chaat",Non-Veg,No,170,41.32,13
+ITM0020,Chicken Tikka Frankie,Snacks,"Sandwiches, Wraps, Momos and Chaat",Non-Veg,No,575,115.67,22
+ITM0021,Tandoori Malai Broccoli,Starters,Tandoori and Kebabs,Veg,No,505,103.64,13
+ITM0022,Achari Paneer Tikka,Starters,Tandoori and Kebabs,Veg,No,550,151.81,35
+ITM0023,Stuffed Tandoori Mushroom,Starters,Tandoori and Kebabs,Veg,No,420,128.66,19
+ITM0024,Dahi Ke Kebab,Starters,Tandoori and Kebabs,Veg,No,450,142.53,26
+ITM0025,Tandoori Soya Chaap,Starters,Tandoori and Kebabs,Veg,No,620,208.89,9
+ITM0026,Murgh Angara Tikka,Starters,Tandoori and Kebabs,Non-Veg,No,460,143.19,29
+ITM0027,Lamb Seekh Kebab,Starters,Tandoori and Kebabs,Non-Veg,No,695,177.26,12
+ITM0028,Ajwaini Fish Tikka,Starters,Tandoori and Kebabs,Non-Veg,No,545,156.08,22
+ITM0029,Chicken Malai Kebab,Starters,Tandoori and Kebabs,Non-Veg,No,410,140.89,23
+ITM0030,Tandoori Prawn Skewers,Starters,Tandoori and Kebabs,Non-Veg,No,305,73.69,35
+ITM0031,Crispy Chilli Lotus Stem,Starters,Chinese Starters,Veg,No,185,55.87,25
+ITM0032,Honey Chilli Potato,Starters,Chinese Starters,Veg,No,445,134.48,25
+ITM0033,Gochujang Cauliflower Bites,Starters,Chinese Starters,Veg,No,675,198.92,11
+ITM0034,Vegetable Spring Rolls,Starters,Chinese Starters,Veg,No,280,66.53,24
+ITM0035,Chilli Paneer Dry,Starters,Chinese Starters,Veg,No,485,164.29,10
+ITM0036,Roast Chicken Clear Soup,Starters,Soups and Salads,Non-Veg,No,705,146.32,31
+ITM0037,Lemon Coriander Prawn Soup,Starters,Soups and Salads,Non-Veg,No,445,128.60,11
+ITM0038,Chicken Caesar Starter Salad,Starters,Soups and Salads,Non-Veg,No,360,97.89,8
+ITM0039,Pepper Crab Soup,Starters,Soups and Salads,Non-Veg,No,685,222.47,11
+ITM0040,Smoked Chicken and Corn Soup,Starters,Soups and Salads,Non-Veg,No,540,110.58,21
+ITM0041,Paneer Lababdar,Main Course,Indian Gravies,Veg,No,860,223.36,15
+ITM0042,Dal Makhani,Main Course,Indian Gravies,Veg,No,875,205.53,35
+ITM0043,Methi Malai Matar,Main Course,Indian Gravies,Veg,No,470,138.91,35
+ITM0044,Kadai Vegetable Curry,Main Course,Indian Gravies,Veg,No,605,183.30,30
+ITM0045,Mushroom Do Pyaza,Main Course,Indian Gravies,Veg,No,705,146.50,31
+ITM0046,Butter Chicken,Main Course,Indian Gravies,Non-Veg,No,675,213.51,33
+ITM0047,Mutton Rogan Josh,Main Course,Indian Gravies,Non-Veg,No,600,146.88,41
+ITM0048,Chicken Chettinad Curry,Main Course,Indian Gravies,Non-Veg,No,540,122.29,38
+ITM0049,Kadai Prawn Masala,Main Course,Indian Gravies,Non-Veg,No,855,190.68,24
+ITM0050,Lamb Saagwala,Main Course,Indian Gravies,Non-Veg,No,860,295.31,36
+ITM0051,Hyderabadi Vegetable Dum Biryani,Main Course,Biryani and Rice,Veg,No,955,324.96,15
+ITM0052,Mushroom Pepper Pulao,Main Course,Biryani and Rice,Veg,No,380,99.61,38
+ITM0053,Paneer Tikka Rice Bowl,Main Course,Biryani and Rice,Veg,No,950,277.12,31
+ITM0054,Lemon Rice with Papad,Main Course,Biryani and Rice,Veg,No,635,169.83,34
+ITM0055,Subz Handi Pulao,Main Course,Biryani and Rice,Veg,No,290,96.07,19
+ITM0056,Chicken Hakka Noodles,Main Course,"Noodles, Pasta and Breads",Non-Veg,No,495,136.45,38
+ITM0057,Prawn Chilli Garlic Noodles,Main Course,"Noodles, Pasta and Breads",Non-Veg,No,630,167.24,22
+ITM0058,Chicken Alfredo Pasta,Main Course,"Noodles, Pasta and Breads",Non-Veg,No,590,177.94,21
+ITM0059,Lamb Keema Naan Plate,Main Course,"Noodles, Pasta and Breads",Non-Veg,No,950,244.16,39
+ITM0060,Egg Fried Rice with Chicken,Main Course,"Noodles, Pasta and Breads",Non-Veg,No,315,79.25,26
+ITM0061,Poha with Peanuts,Breakfast,Indian Breakfast,Veg,No,360,94.07,16
+ITM0062,Aloo Paratha with Curd,Breakfast,Indian Breakfast,Veg,No,370,100.22,16
+ITM0063,Masala Upma,Breakfast,Indian Breakfast,Veg,No,275,55.87,18
+ITM0064,Chole Kulche Breakfast Plate,Breakfast,Indian Breakfast,Veg,No,405,117.94,8
+ITM0065,Moong Dal Chilla,Breakfast,Indian Breakfast,Veg,No,460,144.24,6
+ITM0066,Two Egg Masala Omelette,Breakfast,Western Breakfast,Egg,No,295,96.60,10
+ITM0067,Farmhouse Scrambled Eggs on Toast,Breakfast,Western Breakfast,Egg,No,460,153.25,16
+ITM0068,Eggs Benedict with Spinach,Breakfast,Western Breakfast,Egg,No,240,76.19,11
+ITM0069,Cheese and Herb Frittata,Breakfast,Western Breakfast,Egg,No,225,68.82,7
+ITM0070,Sunny Side Eggs with Sourdough,Breakfast,Western Breakfast,Egg,No,285,91.97,22
+ITM0071,Chicken Sausage Breakfast Plate,Breakfast,Breakfast Grill,Non-Veg,No,225,69.12,15
+ITM0072,Keema Pav Morning Plate,Breakfast,Breakfast Grill,Non-Veg,No,250,86.58,22
+ITM0073,Smoked Salmon Bagel,Breakfast,Breakfast Grill,Non-Veg,No,225,64.68,20
+ITM0074,Chicken Ham and Cheese Toast,Breakfast,Breakfast Grill,Non-Veg,No,415,126.67,6
+ITM0075,Pepper Chicken Breakfast Wrap,Breakfast,Breakfast Grill,Non-Veg,No,225,66.31,15
+ITM0076,Banana Jaggery Pancakes,Breakfast,Pancakes and Waffles,Egg,No,165,38.30,6
+ITM0077,Belgian Waffle with Berries,Breakfast,Pancakes and Waffles,Egg,No,270,74.07,18
+ITM0078,Cinnamon French Toast,Breakfast,Pancakes and Waffles,Egg,No,165,34.04,23
+ITM0079,Blueberry Ricotta Pancakes,Breakfast,Pancakes and Waffles,Egg,No,405,141.46,21
+ITM0080,Masala Cheese Toastie,Breakfast,Pancakes and Waffles,Egg,No,240,80.82,17
+ITM0081,Mysore Masala Dosa,South Indian,Dosa,Veg,No,130,32.83,13
+ITM0082,Ghee Podi Dosa,South Indian,Dosa,Veg,No,395,102.88,23
+ITM0083,Rava Onion Dosa,South Indian,Dosa,Veg,No,285,95.31,11
+ITM0084,Set Dosa with Vegetable Saagu,South Indian,Dosa,Veg,No,300,84.54,14
+ITM0085,Neer Dosa with Coconut Chutney,South Indian,Dosa,Veg,No,390,102.65,13
+ITM0086,Thatte Idli with Sambar,South Indian,Idli and Vada,Veg,No,245,50.31,19
+ITM0087,Medu Vada Pair,South Indian,Idli and Vada,Veg,No,180,40.88,14
+ITM0088,Podi Idli Toss,South Indian,Idli and Vada,Veg,No,340,89.67,19
+ITM0089,Ragi Idli Plate,South Indian,Idli and Vada,Veg,No,115,25.86,12
+ITM0090,Mini Ghee Idli Bowl,South Indian,Idli and Vada,Veg,No,185,49.24,21
+ITM0091,Onion Tomato Uttapam,South Indian,Uttapam and Rice Meals,Veg,No,250,76.55,10
+ITM0092,Pesarattu with Ginger Chutney,South Indian,Uttapam and Rice Meals,Veg,No,170,55.78,10
+ITM0093,Bisibele Bath Meal,South Indian,Uttapam and Rice Meals,Veg,No,325,88.14,19
+ITM0094,Curd Rice with Mango Pickle,South Indian,Uttapam and Rice Meals,Veg,No,300,92.03,18
+ITM0095,Vegetable Sambar Rice,South Indian,Uttapam and Rice Meals,Veg,No,125,35.50,22
+ITM0096,Chicken Keema Dosa,South Indian,Dosa and Rice Meals,Non-Veg,No,140,42.47,12
+ITM0097,Egg Kal Dosa,South Indian,Dosa and Rice Meals,Egg,No,295,71.54,15
+ITM0098,Mutton Pepper Dosa,South Indian,Dosa and Rice Meals,Non-Veg,No,210,69.90,24
+ITM0099,Coastal Fish Curry Rice,South Indian,Dosa and Rice Meals,Non-Veg,No,190,47.07,11
+ITM0100,Chicken Ghee Roast with Neer Dosa,South Indian,Dosa and Rice Meals,Non-Veg,No,230,49.62,12
+ITM0101,Saffron Paneer Seekh,Mughlai,Kebabs,Veg,No,625,138.40,21
+ITM0102,Hara Bhara Kebab,Mughlai,Kebabs,Veg,No,910,193.49,46
+ITM0103,Tandoori Bharwan Aloo,Mughlai,Kebabs,Veg,No,590,152.10,35
+ITM0104,Mushroom Galouti Kebab,Mughlai,Kebabs,Veg,No,770,185.98,19
+ITM0105,Soya Chapli Kebab,Mughlai,Kebabs,Veg,No,850,293.40,18
+ITM0106,Lucknowi Galouti Kebab,Mughlai,Kebabs,Non-Veg,No,560,171.70,48
+ITM0107,Dum ka Murgh Tikka,Mughlai,Kebabs,Non-Veg,No,865,228.23,48
+ITM0108,Mutton Boti Kebab,Mughlai,Kebabs,Non-Veg,No,445,113.50,42
+ITM0109,Chicken Reshmi Seekh,Mughlai,Kebabs,Non-Veg,No,325,75.23,22
+ITM0110,Tandoori Lamb Chops,Mughlai,Kebabs,Non-Veg,No,590,147.16,45
+ITM0111,Paneer Pasanda,Mughlai,Curries and Korma,Veg,No,690,217.81,29
+ITM0112,Navratan Korma,Mughlai,Curries and Korma,Veg,No,580,189.72,31
+ITM0113,Subz Shahi Korma,Mughlai,Curries and Korma,Veg,No,490,126.08,23
+ITM0114,Dum Aloo Awadhi,Mughlai,Curries and Korma,Veg,No,430,90.69,33
+ITM0115,Badami Kofta Curry,Mughlai,Curries and Korma,Veg,No,790,253.58,22
+ITM0116,Lucknowi Mutton Dum Biryani,Mughlai,Biryani and Dum,Non-Veg,No,775,171.12,32
+ITM0117,Awadhi Chicken Biryani,Mughlai,Biryani and Dum,Non-Veg,No,880,226.74,19
+ITM0118,Murgh Musallam Half,Mughlai,Biryani and Dum,Non-Veg,No,1015,220.65,28
+ITM0119,Nalli Nihari with Kulcha,Mughlai,Biryani and Dum,Non-Veg,No,735,161.09,20
+ITM0120,Mutton Yakhni Pulao,Mughlai,Biryani and Dum,Non-Veg,No,770,255.23,38
+ITM0121,Burrata Margherita Pizza,Italian,Pizza and Antipasti,Veg,No,580,197.11,12
+ITM0122,Wild Mushroom Truffle Pizza,Italian,Pizza and Antipasti,Veg,No,510,146.51,22
+ITM0123,Pesto Zucchini Flatbread,Italian,Pizza and Antipasti,Veg,No,890,286.05,12
+ITM0124,Roasted Pumpkin Arancini,Italian,Pizza and Antipasti,Veg,No,670,150.80,36
+ITM0125,Tomato Basil Bruschetta,Italian,Pizza and Antipasti,Veg,No,635,152.45,30
+ITM0126,Spinach Ricotta Ravioli,Italian,Pasta and Risotto,Veg,No,265,53.93,21
+ITM0127,Penne Arrabbiata,Italian,Pasta and Risotto,Veg,No,525,161.65,20
+ITM0128,Wild Mushroom Risotto,Italian,Pasta and Risotto,Veg,No,460,109.25,40
+ITM0129,Four Cheese Gnocchi,Italian,Pasta and Risotto,Veg,No,890,276.89,39
+ITM0130,Pesto Cavatappi,Italian,Pasta and Risotto,Veg,No,315,93.35,17
+ITM0131,Pepperoni Napoli Pizza,Italian,Pizza and Pasta,Non-Veg,No,260,81.27,40
+ITM0132,Chicken Pesto Pizza,Italian,Pizza and Pasta,Non-Veg,No,385,116.10,37
+ITM0133,Spaghetti with Lamb Ragu,Italian,Pizza and Pasta,Non-Veg,No,860,255.79,18
+ITM0134,Chicken Parmigiana Pasta,Italian,Pizza and Pasta,Non-Veg,No,790,223.33,21
+ITM0135,Prawn Aglio e Olio,Italian,Pizza and Pasta,Non-Veg,No,360,103.25,33
+ITM0136,Herb Roast Chicken with Polenta,Italian,Grills and Mains,Non-Veg,No,505,153.06,28
+ITM0137,Seared Sea Bass Piccata,Italian,Grills and Mains,Non-Veg,No,275,80.19,29
+ITM0138,Lamb Osso Buco,Italian,Grills and Mains,Non-Veg,No,665,156.76,13
+ITM0139,Chicken Lasagna al Forno,Italian,Grills and Mains,Non-Veg,No,300,77.36,36
+ITM0140,Bacon and Pea Carbonara,Italian,Grills and Mains,Non-Veg,No,750,240.99,19
+ITM0141,Charred Cauliflower Tacos,Mexican,Tacos,Veg,No,540,129.45,30
+ITM0142,Paneer Tinga Tacos,Mexican,Tacos,Veg,No,655,219.32,22
+ITM0143,Black Bean and Corn Tacos,Mexican,Tacos,Veg,No,680,140.17,20
+ITM0144,Sweet Potato Mole Tacos,Mexican,Tacos,Veg,No,570,168.21,15
+ITM0145,Crispy Avocado Tacos,Mexican,Tacos,Veg,No,635,147.48,15
+ITM0146,Smoky Bean Burrito Bowl,Mexican,Burritos and Bowls,Veg,No,630,196.20,21
+ITM0147,Grilled Veggie Burrito,Mexican,Burritos and Bowls,Veg,No,525,173.64,17
+ITM0148,Cilantro Lime Tofu Bowl,Mexican,Burritos and Bowls,Veg,No,510,115.76,23
+ITM0149,Mushroom Fajita Bowl,Mexican,Burritos and Bowls,Veg,No,255,77.76,20
+ITM0150,Three Bean Enchilada Bowl,Mexican,Burritos and Bowls,Veg,No,245,62.16,18
+ITM0151,Chipotle Chicken Tacos,Mexican,Tacos and Quesadillas,Non-Veg,No,335,91.26,27
+ITM0152,Baja Fish Tacos,Mexican,Tacos and Quesadillas,Non-Veg,No,510,114.30,10
+ITM0153,Beef Barbacoa Quesadilla,Mexican,Tacos and Quesadillas,Non-Veg,No,430,149.21,19
+ITM0154,Chicken Tinga Quesadilla,Mexican,Tacos and Quesadillas,Non-Veg,No,425,129.97,11
+ITM0155,Prawn Elote Tacos,Mexican,Tacos and Quesadillas,Non-Veg,No,335,69.88,12
+ITM0156,Pulled Pork Burrito,Mexican,Burritos and Fajitas,Non-Veg,No,635,139.68,34
+ITM0157,Chicken Fajita Burrito,Mexican,Burritos and Fajitas,Non-Veg,No,415,139.35,23
+ITM0158,Beef Birria Rice Bowl,Mexican,Burritos and Fajitas,Non-Veg,No,610,206.98,24
+ITM0159,Grilled Prawn Fajita Plate,Mexican,Burritos and Fajitas,Non-Veg,No,340,87.43,17
+ITM0160,Smoked Chicken Enchiladas,Mexican,Burritos and Fajitas,Non-Veg,No,330,93.14,29
+ITM0161,Green Curry with Tofu,Asian - Thai,Curry and Soup,Veg,No,635,190.14,20
+ITM0162,Massaman Vegetable Curry,Asian - Thai,Curry and Soup,Veg,No,405,109.53,24
+ITM0163,Tom Kha Mushroom Soup,Asian - Thai,Curry and Soup,Veg,No,610,152.96,25
+ITM0164,Panang Pumpkin Curry,Asian - Thai,Curry and Soup,Veg,No,340,116.99,30
+ITM0165,Thai Basil Tofu Curry,Asian - Thai,Curry and Soup,Veg,No,320,67.93,20
+ITM0166,Pad Thai with Tofu,Asian - Thai,Noodles and Rice,Veg,No,765,247.45,18
+ITM0167,Drunken Basil Noodles,Asian - Thai,Noodles and Rice,Veg,No,525,153.08,36
+ITM0168,Pineapple Fried Rice,Asian - Thai,Noodles and Rice,Veg,No,470,106.82,24
+ITM0169,Vegetable Pad See Ew,Asian - Thai,Noodles and Rice,Veg,No,545,130.69,19
+ITM0170,Coconut Jasmine Rice Bowl,Asian - Thai,Noodles and Rice,Veg,No,490,119.76,16
+ITM0171,Thai Red Curry with Chicken,Asian - Thai,Curry and Grill,Non-Veg,No,515,153.08,15
+ITM0172,Massaman Lamb Curry,Asian - Thai,Curry and Grill,Non-Veg,No,755,250.50,32
+ITM0173,Grilled Lemongrass Chicken,Asian - Thai,Curry and Grill,Non-Veg,No,545,176.90,24
+ITM0174,Basil Chilli Beef Stir Fry,Asian - Thai,Curry and Grill,Non-Veg,No,605,150.91,29
+ITM0175,Chicken Satay with Peanut Sauce,Asian - Thai,Curry and Grill,Non-Veg,No,445,141.44,38
+ITM0176,Prawn Pad Thai,Asian - Thai,Wok and Seafood,Non-Veg,No,330,73.06,33
+ITM0177,Steamed Fish with Lime and Chilli,Asian - Thai,Wok and Seafood,Non-Veg,No,725,194.42,20
+ITM0178,Crab Fried Rice,Asian - Thai,Wok and Seafood,Non-Veg,No,755,176.82,18
+ITM0179,Wok Tossed Chicken Cashew,Asian - Thai,Wok and Seafood,Non-Veg,No,560,183.89,38
+ITM0180,Seafood Tom Yum Noodles,Asian - Thai,Wok and Seafood,Non-Veg,No,430,111.89,28
+ITM0181,Avocado Cucumber Maki,Asian - Japanese & Sushi,Sushi,Veg,No,560,180.36,19
+ITM0182,Crispy Tofu Dragon Roll,Asian - Japanese & Sushi,Sushi,Veg,No,530,155.30,15
+ITM0183,Pickled Daikon Futomaki,Asian - Japanese & Sushi,Sushi,Veg,No,815,254.48,30
+ITM0184,Inari Sushi Trio,Asian - Japanese & Sushi,Sushi,Veg,No,830,210.67,41
+ITM0185,Tempura Asparagus Uramaki,Asian - Japanese & Sushi,Sushi,Veg,No,675,232.57,32
+ITM0186,Miso Butter Corn Ramen,Asian - Japanese & Sushi,Ramen and Donburi,Veg,No,960,273.08,38
+ITM0187,Tofu Teriyaki Donburi,Asian - Japanese & Sushi,Ramen and Donburi,Veg,No,635,134.83,33
+ITM0188,Mushroom Shoyu Ramen,Asian - Japanese & Sushi,Ramen and Donburi,Veg,No,1000,212.69,19
+ITM0189,Katsu Cauliflower Rice Bowl,Asian - Japanese & Sushi,Ramen and Donburi,Veg,No,965,246.46,36
+ITM0190,Yasai Tempura Udon,Asian - Japanese & Sushi,Ramen and Donburi,Veg,No,665,217.70,17
+ITM0191,Salmon Aburi Nigiri Set,Asian - Japanese & Sushi,Sushi and Sashimi,Non-Veg,No,1040,362.75,17
+ITM0192,Tuna Tataki Roll,Asian - Japanese & Sushi,Sushi and Sashimi,Non-Veg,No,725,186.15,38
+ITM0193,Ebi Tempura Maki,Asian - Japanese & Sushi,Sushi and Sashimi,Non-Veg,No,345,102.12,21
+ITM0194,Yellowtail Sashimi Plate,Asian - Japanese & Sushi,Sushi and Sashimi,Non-Veg,No,970,200.84,24
+ITM0195,Spicy Crab California Roll,Asian - Japanese & Sushi,Sushi and Sashimi,Non-Veg,No,400,105.42,27
+ITM0196,Tonkotsu Pork Ramen,Asian - Japanese & Sushi,Ramen and Tempura,Non-Veg,No,1045,267.91,42
+ITM0197,Chicken Katsu Donburi,Asian - Japanese & Sushi,Ramen and Tempura,Non-Veg,No,300,71.83,26
+ITM0198,Miso Glazed Salmon Bento,Asian - Japanese & Sushi,Ramen and Tempura,Non-Veg,No,865,233.79,22
+ITM0199,Chicken Karaage Udon,Asian - Japanese & Sushi,Ramen and Tempura,Non-Veg,No,430,132.17,35
+ITM0200,Prawn Tempura Soba,Asian - Japanese & Sushi,Ramen and Tempura,Non-Veg,No,430,123.36,29
+ITM0201,Gochujang Tofu Bulgogi,Asian - Korean,BBQ and Tofu,Veg,No,550,174.59,35
+ITM0202,Crispy Korean Cauliflower,Asian - Korean,BBQ and Tofu,Veg,No,445,97.96,15
+ITM0203,Kimchi Fried Rice with Tofu,Asian - Korean,BBQ and Tofu,Veg,No,280,59.66,13
+ITM0204,Doenjang Vegetable Stew,Asian - Korean,BBQ and Tofu,Veg,No,405,126.51,30
+ITM0205,Sesame Mushroom Japchae,Asian - Korean,BBQ and Tofu,Veg,No,390,78.62,22
+ITM0206,Vegetable Bibimbap,Asian - Korean,Rice and Noodles,Veg,No,720,208.43,27
+ITM0207,Vegan Kimchi Noodle Bowl,Asian - Korean,Rice and Noodles,Veg,No,865,233.01,39
+ITM0208,Japchae with Spinach,Asian - Korean,Rice and Noodles,Veg,No,320,91.19,38
+ITM0209,Chilli Garlic Tofu Ramyeon,Asian - Korean,Rice and Noodles,Veg,No,365,97.26,29
+ITM0210,Scallion Pancake with Soy Dip,Asian - Korean,Rice and Noodles,Veg,No,575,162.74,16
+ITM0211,Bulgogi Beef Short Rib,Asian - Korean,Korean BBQ,Non-Veg,No,335,103.13,24
+ITM0212,Spicy Pork Belly BBQ,Asian - Korean,Korean BBQ,Non-Veg,No,875,258.18,38
+ITM0213,Korean Soy Garlic Chicken,Asian - Korean,Korean BBQ,Non-Veg,No,410,90.89,32
+ITM0214,Charcoal Grilled Galbi,Asian - Korean,Korean BBQ,Non-Veg,No,420,85.52,29
+ITM0215,Gochujang Chicken Thighs,Asian - Korean,Korean BBQ,Non-Veg,No,735,250.55,20
+ITM0216,Yangnyeom Fried Chicken,Asian - Korean,Fried Chicken and Stews,Non-Veg,No,390,105.29,17
+ITM0217,Korean Fried Chicken Wings,Asian - Korean,Fried Chicken and Stews,Non-Veg,No,490,165.10,19
+ITM0218,Kimchi Jjigae with Pork,Asian - Korean,Fried Chicken and Stews,Non-Veg,No,800,229.54,25
+ITM0219,Beef Bulgogi Bibimbap,Asian - Korean,Fried Chicken and Stews,Non-Veg,No,545,152.30,32
+ITM0220,Seafood Sundubu Jjigae,Asian - Korean,Fried Chicken and Stews,Non-Veg,No,435,146.59,28
+ITM0221,Edamame Truffle Dumplings,Asian - Dimsum,Vegetable Dim Sum,Veg,No,615,134.95,8
+ITM0222,Crystal Spinach Har Gow,Asian - Dimsum,Vegetable Dim Sum,Veg,No,225,65.29,8
+ITM0223,Wild Mushroom Siu Mai,Asian - Dimsum,Vegetable Dim Sum,Veg,No,565,135.78,10
+ITM0224,Corn and Water Chestnut Dumplings,Asian - Dimsum,Vegetable Dim Sum,Veg,No,285,83.51,23
+ITM0225,Chilli Oil Vegetable Bao,Asian - Dimsum,Vegetable Dim Sum,Veg,No,305,105.36,18
+ITM0226,Crispy Tofu Bao,Asian - Dimsum,Bao and Dumplings,Veg,No,260,56.01,16
+ITM0227,Lotus Root Potstickers,Asian - Dimsum,Bao and Dumplings,Veg,No,605,180.29,15
+ITM0228,Cabbage Glass Noodle Gyoza,Asian - Dimsum,Bao and Dumplings,Veg,No,645,166.74,26
+ITM0229,Smoked Aubergine Wontons,Asian - Dimsum,Bao and Dumplings,Veg,No,580,131.14,28
+ITM0230,Chive and Paneer Potstickers,Asian - Dimsum,Bao and Dumplings,Veg,No,545,137.28,26
+ITM0231,Chicken Sui Mai Basket,Asian - Dimsum,Chicken and Prawn Dim Sum,Non-Veg,No,380,77.49,20
+ITM0232,Prawn Har Gow,Asian - Dimsum,Chicken and Prawn Dim Sum,Non-Veg,No,610,132.20,17
+ITM0233,Char Siu Pork Bao,Asian - Dimsum,Chicken and Prawn Dim Sum,Non-Veg,No,230,61.64,21
+ITM0234,Chicken Chilli Oil Dumplings,Asian - Dimsum,Chicken and Prawn Dim Sum,Non-Veg,No,325,85.18,9
+ITM0235,Lobster Crystal Dumplings,Asian - Dimsum,Chicken and Prawn Dim Sum,Non-Veg,No,270,55.70,22
+ITM0236,Chicken Wonton Soup,Asian - Dimsum,Wontons and Soup,Non-Veg,No,635,163.54,16
+ITM0237,Prawn and Chive Gyoza,Asian - Dimsum,Wontons and Soup,Non-Veg,No,655,189.47,23
+ITM0238,Duck Pancake Rolls,Asian - Dimsum,Wontons and Soup,Non-Veg,No,380,125.07,28
+ITM0239,Pork Xiao Long Bao,Asian - Dimsum,Wontons and Soup,Non-Veg,No,450,90.09,10
+ITM0240,Chicken Noodle Broth Bowl,Asian - Dimsum,Wontons and Soup,Non-Veg,No,350,86.81,27
+ITM0241,Grilled Cottage Cheese Steak,Continental,Vegetable Grills and Sides,Veg,No,490,168.64,50
+ITM0242,Portobello Mushroom Plate,Continental,Vegetable Grills and Sides,Veg,No,380,109.91,15
+ITM0243,Charred Cauliflower Steak,Continental,Vegetable Grills and Sides,Veg,No,800,161.82,47
+ITM0244,Vegetable Ratatouille Bake,Continental,Vegetable Grills and Sides,Veg,No,600,182.71,27
+ITM0245,Herb Polenta with Wild Mushrooms,Continental,Vegetable Grills and Sides,Veg,No,795,169.09,16
+ITM0246,Spinach and Corn Au Gratin,Continental,Pasta and Bakes,Veg,No,1125,356.46,25
+ITM0247,Wild Mushroom Shepherdless Pie,Continental,Pasta and Bakes,Veg,No,1020,244.86,30
+ITM0248,Roasted Vegetable Lasagna,Continental,Pasta and Bakes,Veg,No,745,252.65,37
+ITM0249,Mac and Cheese with Truffle,Continental,Pasta and Bakes,Veg,No,1180,259.39,20
+ITM0250,Baked Aubergine Parmigiana,Continental,Pasta and Bakes,Veg,No,865,250.32,33
+ITM0251,Angus Ribeye Steak 250g,Continental,Steaks and Grills,Non-Veg,No,835,226.27,44
+ITM0252,Grilled Chicken Breast with Jus,Continental,Steaks and Grills,Non-Veg,No,550,158.73,27
+ITM0253,Lamb Rack with Rosemary,Continental,Steaks and Grills,Non-Veg,No,1125,270.54,36
+ITM0254,Pepper Crusted Beef Tenderloin,Continental,Steaks and Grills,Non-Veg,No,990,222.77,26
+ITM0255,Grilled Pork Chop with Apple Jus,Continental,Steaks and Grills,Non-Veg,No,320,76.38,27
+ITM0256,Slow Roast Chicken with Potatoes,Continental,Roasts and Mains,Non-Veg,No,1095,280.62,16
+ITM0257,Herb Crusted Salmon Fillet,Continental,Roasts and Mains,Non-Veg,No,535,111.50,17
+ITM0258,Beef Short Rib with Mash,Continental,Roasts and Mains,Non-Veg,No,595,168.65,46
+ITM0259,Roast Duck with Orange Glaze,Continental,Roasts and Mains,Non-Veg,No,515,135.34,43
+ITM0260,Grilled Prawn Thermidor,Continental,Roasts and Mains,Non-Veg,No,1025,238.94,36
+ITM0261,Coconut Vegetable Stew,Seafood,Coastal Vegetable and Seaweed,Veg,No,800,250.03,28
+ITM0262,Seaweed and Tofu Salad Bowl,Seafood,Coastal Vegetable and Seaweed,Veg,No,1320,367.37,46
+ITM0263,Mangalorean Vegetable Gassi,Seafood,Coastal Vegetable and Seaweed,Veg,No,1115,248.60,40
+ITM0264,Crispy Lotus Stem with Coastal Spice,Seafood,Coastal Vegetable and Seaweed,Veg,No,685,198.54,21
+ITM0265,Tofu Moilee with Appam,Seafood,Coastal Vegetable and Seaweed,Veg,No,1245,426.25,24
+ITM0266,Tandoori Salmon Tikka,Seafood,Fish and Prawns,Non-Veg,No,460,128.24,27
+ITM0267,Goan Prawn Balchao,Seafood,Fish and Prawns,Non-Veg,No,1395,388.92,26
+ITM0268,Koliwada Fish Fry,Seafood,Fish and Prawns,Non-Veg,No,1445,393.37,34
+ITM0269,Grilled Sea Bass with Lemon Butter,Seafood,Fish and Prawns,Non-Veg,No,1110,309.00,26
+ITM0270,Prawn Ghee Roast,Seafood,Fish and Prawns,Non-Veg,No,1320,376.32,46
+ITM0271,Butter Pepper Crab Half,Seafood,Crab and Shellfish,Non-Veg,No,310,78.60,29
+ITM0272,Lobster Thermidor,Seafood,Crab and Shellfish,Non-Veg,No,1355,442.84,19
+ITM0273,Chilli Garlic Calamari,Seafood,Crab and Shellfish,Non-Veg,No,1120,331.29,25
+ITM0274,Crispy Soft Shell Crab,Seafood,Crab and Shellfish,Non-Veg,No,975,292.05,21
+ITM0275,Clam and Coconut Sukka,Seafood,Crab and Shellfish,Non-Veg,No,1225,308.89,25
+ITM0276,Kerala Fish Moilee,Seafood,Seafood Curries,Non-Veg,No,1300,386.76,13
+ITM0277,Bengali Mustard Hilsa Curry,Seafood,Seafood Curries,Non-Veg,No,455,108.55,42
+ITM0278,Coastal Prawn Biryani,Seafood,Seafood Curries,Non-Veg,No,1090,328.43,46
+ITM0279,Malabar Crab Curry,Seafood,Seafood Curries,Non-Veg,No,330,91.92,14
+ITM0280,Goan Fish Recheado Plate,Seafood,Seafood Curries,Non-Veg,No,430,118.86,34
+ITM0281,Garden Mezze Sharing Board,Sharing Platters,Vegetarian Platters,Veg,No,1480,326.48,29
+ITM0282,Paneer Tikka and Kebab Platter,Sharing Platters,Vegetarian Platters,Veg,No,1255,397.44,20
+ITM0283,Tandoori Vegetable Sizzler Board,Sharing Platters,Vegetarian Platters,Veg,No,1055,253.57,34
+ITM0284,Asian Veg Dumpling Feast,Sharing Platters,Vegetarian Platters,Veg,No,995,307.97,18
+ITM0285,Mediterranean Halloumi Platter,Sharing Platters,Vegetarian Platters,Veg,No,1465,410.46,44
+ITM0286,Mixed Chicken Tikka Platter,Sharing Platters,Grill Platters,Non-Veg,No,1575,395.62,35
+ITM0287,Lamb Seekh and Chops Board,Sharing Platters,Grill Platters,Non-Veg,No,1415,321.51,38
+ITM0288,Smoky BBQ Wings Sharing Tray,Sharing Platters,Grill Platters,Non-Veg,No,1630,541.41,27
+ITM0289,Charcoal Chicken Feast for Two,Sharing Platters,Grill Platters,Non-Veg,No,1430,388.48,24
+ITM0290,Mughlai Kebab Family Platter,Sharing Platters,Grill Platters,Non-Veg,No,595,176.21,41
+ITM0291,Studio Slider Flight with Fries,Sharing Platters,Pub and Grill Platters,Non-Veg,No,1075,225.11,31
+ITM0292,Beer Battered Fish Sharing Board,Sharing Platters,Pub and Grill Platters,Non-Veg,No,1565,488.74,32
+ITM0293,Sausage and Pretzel Board,Sharing Platters,Pub and Grill Platters,Non-Veg,No,1295,444.90,37
+ITM0294,Chicken Wings and Nachos Tray,Sharing Platters,Pub and Grill Platters,Non-Veg,No,1040,309.61,39
+ITM0295,Steak Bites Pub Platter,Sharing Platters,Pub and Grill Platters,Non-Veg,No,1225,300.04,33
+ITM0296,Coastal Prawn and Calamari Board,Sharing Platters,Seafood Platters,Non-Veg,No,1180,360.22,24
+ITM0297,Crab Claw Sharing Platter,Sharing Platters,Seafood Platters,Non-Veg,No,1475,503.31,31
+ITM0298,Mixed Grill with Salmon and Prawns,Sharing Platters,Seafood Platters,Non-Veg,No,810,221.80,39
+ITM0299,Shellfish Boil for Two,Sharing Platters,Seafood Platters,Non-Veg,No,1530,313.53,39
+ITM0300,Tandoori Seafood Sampler,Sharing Platters,Seafood Platters,Non-Veg,No,1485,516.85,33
+ITM0301,Kale and Quinoa Citrus Salad,Salads & Healthy,Leafy Salads and Grains,Veg,No,590,195.37,15
+ITM0302,Beetroot Labneh Salad,Salads & Healthy,Leafy Salads and Grains,Veg,No,550,137.06,6
+ITM0303,Millet and Roasted Vegetable Bowl,Salads & Healthy,Leafy Salads and Grains,Veg,No,590,179.82,17
+ITM0304,Avocado Chickpea Power Salad,Salads & Healthy,Leafy Salads and Grains,Veg,No,600,169.96,14
+ITM0305,Sprout and Pomegranate Chaat Bowl,Salads & Healthy,Leafy Salads and Grains,Veg,No,675,156.33,11
+ITM0306,Tofu Edamame Protein Bowl,Salads & Healthy,Plant Protein Bowls,Veg,No,565,173.65,10
+ITM0307,Paneer Tikka Green Bowl,Salads & Healthy,Plant Protein Bowls,Veg,No,490,140.95,14
+ITM0308,Lentil and Sweet Potato Nourish Bowl,Salads & Healthy,Plant Protein Bowls,Veg,No,385,123.21,28
+ITM0309,Tempeh Brown Rice Bowl,Salads & Healthy,Plant Protein Bowls,Veg,No,350,119.53,7
+ITM0310,Hummus Falafel Garden Salad,Salads & Healthy,Plant Protein Bowls,Veg,No,385,119.39,8
+ITM0311,Grilled Chicken Caesar Salad,Salads & Healthy,Chicken and Egg Salads,Non-Veg,No,550,156.19,14
+ITM0312,Peri Peri Chicken Quinoa Bowl,Salads & Healthy,Chicken and Egg Salads,Non-Veg,No,585,158.44,17
+ITM0313,Egg and Avocado Protein Salad,Salads & Healthy,Chicken and Egg Salads,Non-Veg,No,315,108.88,6
+ITM0314,Tandoori Chicken Millet Bowl,Salads & Healthy,Chicken and Egg Salads,Non-Veg,No,610,134.07,11
+ITM0315,Turkey and Spinach Cobb Salad,Salads & Healthy,Chicken and Egg Salads,Non-Veg,No,440,141.82,22
+ITM0316,Seared Salmon Greens Bowl,Salads & Healthy,Fish and Protein Salads,Non-Veg,No,500,141.25,9
+ITM0317,Tuna Nicoise Salad,Salads & Healthy,Fish and Protein Salads,Non-Veg,No,670,186.83,23
+ITM0318,Prawn Avocado Citrus Salad,Salads & Healthy,Fish and Protein Salads,Non-Veg,No,400,83.45,14
+ITM0319,Grilled Fish and Barley Bowl,Salads & Healthy,Fish and Protein Salads,Non-Veg,No,460,123.15,19
+ITM0320,Smoked Chicken Kale Salad,Salads & Healthy,Fish and Protein Salads,Non-Veg,No,620,193.44,7
+ITM0321,Mini Paneer Butter Masala with Rice,Kids Menu,Mini Meals,Veg,No,295,102.29,23
+ITM0322,Little Garden Veggie Bowl,Kids Menu,Mini Meals,Veg,No,145,47.34,15
+ITM0323,Mild Dal Khichdi Cup,Kids Menu,Mini Meals,Veg,No,315,82.94,13
+ITM0324,Cheese Corn Quesadilla Bites,Kids Menu,Mini Meals,Veg,No,230,60.40,11
+ITM0325,Mini Idli with Ghee Podi,Kids Menu,Mini Meals,Veg,No,360,95.14,23
+ITM0326,Kids Margherita Pizza,Kids Menu,Pasta and Pizza,Veg,No,220,59.35,17
+ITM0327,Creamy Mac and Cheese Cup,Kids Menu,Pasta and Pizza,Veg,No,235,69.37,19
+ITM0328,Butter Tomato Penne,Kids Menu,Pasta and Pizza,Veg,No,260,79.84,13
+ITM0329,Mini Cheese Dosa Roll,Kids Menu,Pasta and Pizza,Veg,No,380,114.04,9
+ITM0330,Potato Smiley and Veg Sliders,Kids Menu,Pasta and Pizza,Veg,No,335,92.79,16
+ITM0331,Crispy Chicken Popcorn Cup,Kids Menu,Chicken and Egg Favorites,Non-Veg,No,360,86.27,9
+ITM0332,Mini Chicken Cheese Burger,Kids Menu,Chicken and Egg Favorites,Non-Veg,No,390,82.58,22
+ITM0333,Chicken Tenders with Mash,Kids Menu,Chicken and Egg Favorites,Non-Veg,No,280,88.61,11
+ITM0334,Mild Butter Chicken with Rice,Kids Menu,Chicken and Egg Favorites,Non-Veg,No,305,86.22,15
+ITM0335,Egg Mayo Finger Sandwiches,Kids Menu,Chicken and Egg Favorites,Egg,No,190,53.10,15
+ITM0336,Mini Veg Momos with Sesame Dip,Kids Menu,Snacks and Desserts,Veg,No,210,49.59,13
+ITM0337,Cheese Garlic Bread Fingers,Kids Menu,Snacks and Desserts,Veg,No,370,129.03,10
+ITM0338,Strawberry Yogurt Parfait,Kids Menu,Snacks and Desserts,Veg,No,325,86.00,7
+ITM0339,Chocolate Banana Pancake Bites,Kids Menu,Snacks and Desserts,Veg,No,295,77.63,25
+ITM0340,Kids Mango Sorbet Cup,Kids Menu,Snacks and Desserts,Veg,No,285,99.21,15
+ITM0341,Sourdough Country Loaf,Bakery,Breads and Puffs,Veg,No,245,79.04,4
+ITM0342,Paneer Puff Pastry,Bakery,Breads and Puffs,Veg,No,145,39.22,19
+ITM0343,Spinach Feta Croissant,Bakery,Breads and Puffs,Veg,No,100,28.84,5
+ITM0344,Masala Khari Biscuits,Bakery,Breads and Puffs,Veg,No,185,59.99,24
+ITM0345,Garlic Herb Focaccia Slice,Bakery,Breads and Puffs,Veg,No,185,57.23,23
+ITM0346,Classic New York Cheesecake Slice,Bakery,Cakes and Tarts,Egg,No,105,36.35,21
+ITM0347,Dark Chocolate Fudge Cake,Bakery,Cakes and Tarts,Egg,No,390,133.39,13
+ITM0348,Lemon Meringue Tart,Bakery,Cakes and Tarts,Egg,No,360,111.88,24
+ITM0349,Red Velvet Cream Cake,Bakery,Cakes and Tarts,Egg,No,220,56.38,10
+ITM0350,Pistachio Opera Pastry,Bakery,Cakes and Tarts,Egg,No,310,65.92,22
+ITM0351,Chicken Kheema Puff,Bakery,Savoury Bakes,Non-Veg,No,95,21.19,14
+ITM0352,Chicken Sausage Roll,Bakery,Savoury Bakes,Non-Veg,No,320,103.78,20
+ITM0353,Pepperoni Cheese Croissant,Bakery,Savoury Bakes,Non-Veg,No,270,66.27,21
+ITM0354,Mutton Keema Bun,Bakery,Savoury Bakes,Non-Veg,No,315,104.56,7
+ITM0355,Smoked Chicken Danish,Bakery,Savoury Bakes,Non-Veg,No,175,46.89,16
+ITM0356,Almond Financier,Bakery,Pastries and Cookies,Egg,No,200,40.71,18
+ITM0357,Brown Butter Chocolate Cookie,Bakery,Pastries and Cookies,Egg,No,310,85.28,21
+ITM0358,Vanilla Bean Éclair,Bakery,Pastries and Cookies,Egg,No,270,70.55,13
+ITM0359,Raspberry Choux Puff,Bakery,Pastries and Cookies,Egg,No,375,93.68,21
+ITM0360,Salted Caramel Macaron Box,Bakery,Pastries and Cookies,Egg,No,270,69.30,4
+ITM0361,Alphonso Mango Kulfi,Ice Cream,Scoops and Kulfi,Veg,No,175,35.41,8
+ITM0362,Tender Coconut Ice Cream,Ice Cream,Scoops and Kulfi,Veg,No,180,61.60,2
+ITM0363,Kesar Pista Kulfi Stick,Ice Cream,Scoops and Kulfi,Veg,No,230,65.45,6
+ITM0364,Roasted Strawberry Sorbet Scoop,Ice Cream,Scoops and Kulfi,Veg,No,245,69.26,2
+ITM0365,Dark Chocolate Vegan Scoop,Ice Cream,Scoops and Kulfi,Veg,No,135,39.43,3
+ITM0366,Nimbu Mint Sorbet,Ice Cream,Sorbet and Sundae,Veg,No,235,67.55,5
+ITM0367,Guava Chilli Sorbet Cup,Ice Cream,Sorbet and Sundae,Veg,No,135,42.53,5
+ITM0368,Vegan Chocolate Fudge Sundae,Ice Cream,Sorbet and Sundae,Veg,No,175,53.56,5
+ITM0369,Berry Coconut Nice Cream,Ice Cream,Sorbet and Sundae,Veg,No,300,100.06,6
+ITM0370,Mango Passionfruit Sorbet Flight,Ice Cream,Sorbet and Sundae,Veg,No,115,38.80,3
+ITM0371,Madagascar Vanilla Gelato,Ice Cream,Gelato and Custard,Egg,No,225,75.44,7
+ITM0372,Pistachio Sicilian Gelato,Ice Cream,Gelato and Custard,Egg,No,185,63.68,8
+ITM0373,Salted Caramel Custard Scoop,Ice Cream,Gelato and Custard,Egg,No,180,62.06,7
+ITM0374,Belgian Chocolate Gelato,Ice Cream,Gelato and Custard,Egg,No,270,62.32,2
+ITM0375,Coffee Bean Frozen Custard,Ice Cream,Gelato and Custard,Egg,No,200,61.47,8
+ITM0376,Rum Raisin Gelato Cup,Ice Cream,Frozen Desserts,Egg,No,290,99.63,3
+ITM0377,Brownie Batter Ice Cream,Ice Cream,Frozen Desserts,Egg,No,265,54.67,3
+ITM0378,Black Forest Sundae,Ice Cream,Frozen Desserts,Egg,No,295,70.30,5
+ITM0379,Hazelnut Praline Gelato,Ice Cream,Frozen Desserts,Egg,No,270,68.19,6
+ITM0380,Classic Coupe Danish,Ice Cream,Frozen Desserts,Egg,No,255,70.14,8
+ITM0381,Gulab Jamun with Rabri,Desserts,Indian Sweets,Veg,No,400,103.35,5
+ITM0382,Baked Rasmalai Cheesecake,Desserts,Indian Sweets,Veg,No,325,86.37,19
+ITM0383,Pistachio Phirni Pot,Desserts,Indian Sweets,Veg,No,385,122.55,7
+ITM0384,Jaggery Coconut Payasam,Desserts,Indian Sweets,Veg,No,210,65.77,8
+ITM0385,Mango Shrikhand Tart,Desserts,Indian Sweets,Veg,No,300,70.80,18
+ITM0386,Sticky Toffee Pudding,Desserts,Puddings and Cakes,Egg,No,395,82.40,12
+ITM0387,Classic Tiramisu Cup,Desserts,Puddings and Cakes,Egg,No,150,47.48,6
+ITM0388,Baked New York Cheesecake,Desserts,Puddings and Cakes,Egg,No,345,86.10,16
+ITM0389,Warm Chocolate Fondant,Desserts,Puddings and Cakes,Egg,No,200,66.31,10
+ITM0390,Crème Brûlée with Berries,Desserts,Puddings and Cakes,Egg,No,140,48.43,14
+ITM0391,Vegan Dark Chocolate Tart,Desserts,Chocolate and Pastry,Veg,No,420,126.89,8
+ITM0392,Coconut Jaggery Brownie,Desserts,Chocolate and Pastry,Veg,No,190,55.71,9
+ITM0393,Flourless Almond Chocolate Cake,Desserts,Chocolate and Pastry,Veg,No,335,75.80,20
+ITM0394,Caramelized Banana Tart,Desserts,Chocolate and Pastry,Veg,No,445,145.12,11
+ITM0395,Raspberry Chocolate Mousse,Desserts,Chocolate and Pastry,Veg,No,375,122.02,18
+ITM0396,Apple Cinnamon Crumble,Desserts,Baked Desserts,Egg,No,255,58.54,19
+ITM0397,Lemon Curd Meringue Pie,Desserts,Baked Desserts,Egg,No,145,33.86,8
+ITM0398,Pecan Maple Tart,Desserts,Baked Desserts,Egg,No,165,49.57,18
+ITM0399,Carrot Walnut Cake Slice,Desserts,Baked Desserts,Egg,No,480,147.52,8
+ITM0400,Classic Bread and Butter Pudding,Desserts,Baked Desserts,Egg,No,185,37.52,9
+ITM0401,South Indian Filter Coffee,Beverages,Coffee and Tea,Veg,No,215,69.09,4
+ITM0402,Single Origin Pour Over,Beverages,Coffee and Tea,Veg,No,200,45.32,5
+ITM0403,Iced Vietnamese Coffee,Beverages,Coffee and Tea,Veg,No,350,79.59,7
+ITM0404,Masala Chai Kulhad,Beverages,Coffee and Tea,Veg,No,165,40.60,13
+ITM0405,Kashmiri Kahwa Pot,Beverages,Coffee and Tea,Veg,No,360,86.88,11
+ITM0406,Saffron Pistachio Hot Chocolate,Beverages,Hot Drinks,Veg,No,105,34.58,14
+ITM0407,Ginger Lemongrass Infusion,Beverages,Hot Drinks,Veg,No,120,41.45,12
+ITM0408,Turmeric Almond Latte,Beverages,Hot Drinks,Veg,No,335,98.01,5
+ITM0409,Espresso Tonic,Beverages,Hot Drinks,Veg,No,105,32.80,9
+ITM0410,Classic Cappuccino,Beverages,Hot Drinks,Veg,No,250,53.93,13
+ITM0411,Mango Lassi Shake,Beverages,"Shakes, Juices and Mocktails",Veg,No,130,28.79,3
+ITM0412,Cold Brew Coffee Shake,Beverages,"Shakes, Juices and Mocktails",Veg,No,195,67.59,11
+ITM0413,Watermelon Basil Cooler,Beverages,"Shakes, Juices and Mocktails",Veg,No,125,25.87,5
+ITM0414,Fresh Sweet Lime Juice,Beverages,"Shakes, Juices and Mocktails",Veg,No,140,38.29,8
+ITM0415,Kokum Ginger Fizz,Beverages,"Shakes, Juices and Mocktails",Veg,No,225,75.93,2
+ITM0416,Slow Simmered Chicken Bone Broth,Beverages,Traditional Health Drinks,Non-Veg,No,205,63.93,7
+ITM0417,Pepper Mutton Bone Broth Cup,Beverages,Traditional Health Drinks,Non-Veg,No,210,47.59,14
+ITM0418,Coastal Fish Collagen Broth,Beverages,Traditional Health Drinks,Non-Veg,No,80,26.55,2
+ITM0419,Vietnamese Egg Coffee,Beverages,Traditional Health Drinks,Egg,No,290,96.57,11
+ITM0420,Cardamom Eggnog Shake,Beverages,Traditional Health Drinks,Egg,No,140,34.24,8
+ITM0421,Warm Bavarian Pretzel with Mustard,Brewery Food,Pretzels and Pub Snacks,Veg,No,670,178.66,21
+ITM0422,Beer Battered Onion Rings,Brewery Food,Pretzels and Pub Snacks,Veg,No,450,95.16,24
+ITM0423,Loaded Pub Nachos,Brewery Food,Pretzels and Pub Snacks,Veg,No,275,73.26,22
+ITM0424,Smoked Cheddar Croquettes,Brewery Food,Pretzels and Pub Snacks,Veg,No,215,73.82,6
+ITM0425,Chilli Cheese Garlic Toast,Brewery Food,Pretzels and Pub Snacks,Veg,No,305,68.60,19
+ITM0426,Buffalo Chicken Wings,Brewery Food,Sliders and Wings,Non-Veg,No,285,95.66,22
+ITM0427,Classic Chicken Sliders,Brewery Food,Sliders and Wings,Non-Veg,No,205,43.51,15
+ITM0428,BBQ Pork Belly Sliders,Brewery Food,Sliders and Wings,Non-Veg,No,385,126.75,13
+ITM0429,Crispy Chicken Tenders Basket,Brewery Food,Sliders and Wings,Non-Veg,No,415,97.22,17
+ITM0430,Nashville Hot Wings,Brewery Food,Sliders and Wings,Non-Veg,No,310,68.28,22
+ITM0431,Bratwurst with Sauerkraut,Brewery Food,Sausages and Beer Snacks,Non-Veg,No,275,72.93,19
+ITM0432,Chorizo Cheese Queso Skillet,Brewery Food,Sausages and Beer Snacks,Non-Veg,No,660,137.39,10
+ITM0433,Pepperoni Flatbread,Brewery Food,Sausages and Beer Snacks,Non-Veg,No,270,86.91,17
+ITM0434,Chicken Sausage and Mash,Brewery Food,Sausages and Beer Snacks,Non-Veg,No,350,89.74,16
+ITM0435,Bacon Wrapped Jalapeños,Brewery Food,Sausages and Beer Snacks,Non-Veg,No,500,131.29,22
+ITM0436,Paneer Popcorn with Ranch,Brewery Food,Vegetarian Pub Bites,Veg,No,475,110.84,24
+ITM0437,Crispy Pickle Chips,Brewery Food,Vegetarian Pub Bites,Veg,No,420,136.27,15
+ITM0438,Masala Peanut Bowl,Brewery Food,Vegetarian Pub Bites,Veg,No,325,65.25,24
+ITM0439,Mushroom Swiss Sliders,Brewery Food,Vegetarian Pub Bites,Veg,No,540,179.83,9
+ITM0440,Chilli Garlic Edamame,Brewery Food,Vegetarian Pub Bites,Veg,No,625,214.91,20
+ITM0441,Studio House Lager 330ml,Brewery,Craft Lager,Veg,Yes,230,40.18,6
+ITM0442,Riverside Helles Lager 330ml,Brewery,Craft Lager,Veg,Yes,590,112.72,2
+ITM0443,Central Pilsner 330ml,Brewery,Craft Lager,Veg,Yes,400,76.16,4
+ITM0444,Garden Session Lager 330ml,Brewery,Craft Lager,Veg,Yes,630,76.34,3
+ITM0445,Express Light Lager 330ml,Brewery,Craft Lager,Veg,Yes,700,135.74,4
+ITM0446,Mango Wheat Ale 330ml,Brewery,Craft Ale,Veg,Yes,410,65.58,5
+ITM0447,Citrus Pale Ale 330ml,Brewery,Craft Ale,Veg,Yes,395,45.55,7
+ITM0448,Kokum Saison 330ml,Brewery,Craft Ale,Veg,Yes,590,80.80,5
+ITM0449,Citra Hazy IPA 330ml,Brewery,Craft Ale,Veg,Yes,975,160.47,6
+ITM0450,Coastal Amber Ale 330ml,Brewery,Craft Ale,Veg,Yes,870,120.18,5
+ITM0451,Malabar Coffee Stout 330ml,Brewery,Stout and Wheat Beer,Veg,Yes,1050,115.46,5
+ITM0452,Cocoa Oatmeal Stout 330ml,Brewery,Stout and Wheat Beer,Veg,Yes,535,73.50,2
+ITM0453,Belgian Witbier 330ml,Brewery,Stout and Wheat Beer,Veg,Yes,515,85.34,6
+ITM0454,Monsoon Dark Lager 330ml,Brewery,Stout and Wheat Beer,Veg,Yes,310,49.32,1
+ITM0455,Smoked Porter 330ml,Brewery,Stout and Wheat Beer,Veg,Yes,640,70.29,4
+ITM0456,Craft Beer Tasting Flight 4x120ml,Brewery,"Flights, Pitchers and Growlers",Veg,Yes,970,164.21,4
+ITM0457,House Lager Pitcher 1.5L,Brewery,"Flights, Pitchers and Growlers",Veg,Yes,805,135.76,3
+ITM0458,Pale Ale Pitcher 1.5L,Brewery,"Flights, Pitchers and Growlers",Veg,Yes,420,52.73,2
+ITM0459,Mixed Brewery Growler 1L,Brewery,"Flights, Pitchers and Growlers",Veg,Yes,1015,192.51,2
+ITM0460,Seasonal Taproom Flight 5x100ml,Brewery,"Flights, Pitchers and Growlers",Veg,Yes,690,71.19,1
+ITM0461,Single Malt Whisky 30ml,Bar,Whisky and Rum,Veg,Yes,740,83.49,12
+ITM0462,Blended Scotch Whisky 30ml,Bar,Whisky and Rum,Veg,Yes,1020,203.76,1
+ITM0463,Aged Indian Rum 30ml,Bar,Whisky and Rum,Veg,Yes,350,66.90,8
+ITM0464,Dark Rum Old Fashioned,Bar,Whisky and Rum,Veg,Yes,270,47.90,8
+ITM0465,Smoky Whisky Highball,Bar,Whisky and Rum,Veg,Yes,750,75.36,2
+ITM0466,Premium Vodka 30ml,Bar,"Vodka, Gin and Tequila",Veg,Yes,810,121.51,1
+ITM0467,London Dry Gin and Tonic,Bar,"Vodka, Gin and Tequila",Veg,Yes,190,37.79,4
+ITM0468,Reposado Tequila 30ml,Bar,"Vodka, Gin and Tequila",Veg,Yes,1145,130.54,11
+ITM0469,Mezcal Paloma,Bar,"Vodka, Gin and Tequila",Veg,Yes,240,41.09,7
+ITM0470,Cucumber Gin Martini,Bar,"Vodka, Gin and Tequila",Veg,Yes,1055,158.51,10
+ITM0471,House Cabernet Sauvignon 150ml,Bar,Wine and Sparkling,Veg,Yes,740,81.36,11
+ITM0472,Indian Chenin Blanc 150ml,Bar,Wine and Sparkling,Veg,Yes,600,117.43,5
+ITM0473,Rosé by the Glass 150ml,Bar,Wine and Sparkling,Veg,Yes,1170,206.95,5
+ITM0474,Sparkling Brut 150ml,Bar,Wine and Sparkling,Veg,Yes,200,32.65,12
+ITM0475,Mulled Red Wine Cup,Bar,Wine and Sparkling,Veg,Yes,1365,265.02,11
+ITM0476,Whisky Sour with Egg White,Bar,Cocktails and Shots,Egg,Yes,1450,195.45,10
+ITM0477,Pisco Sour with Egg White,Bar,Cocktails and Shots,Egg,Yes,1295,254.66,1
+ITM0478,Classic Ramos Gin Fizz,Bar,Cocktails and Shots,Egg,Yes,1085,135.43,3
+ITM0479,Amaretto Flip,Bar,Cocktails and Shots,Egg,Yes,1415,154.69,5
+ITM0480,Clover Club Cocktail,Bar,Cocktails and Shots,Egg,Yes,395,57.14,1

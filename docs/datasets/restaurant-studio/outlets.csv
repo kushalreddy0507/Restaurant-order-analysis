@@ -1,0 +1,5 @@
+﻿outlet_id,outlet_name,outlet_type,has_bar,seating_capacity,traffic_factor
+OUT001,Studio Central,Bar,Yes,160,1.45
+OUT002,Studio Riverside,Bar,Yes,128,1.28
+OUT003,Studio Garden,Non-Bar,No,92,0.91
+OUT004,Studio Express,Non-Bar,No,48,0.68
