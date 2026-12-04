@@ -26,14 +26,6 @@ function dateBoundary(value: string, exclusiveEnd = false) {
   return new Date(localDate.getTime() - restaurantOffsetMinutes() * 60_000);
 }
 
-function localDay(value: Date) {
-  return new Date(value.getTime() + restaurantOffsetMinutes() * 60_000).toISOString().slice(0, 10);
-}
-
-function localHour(value: Date) {
-  return new Date(value.getTime() + restaurantOffsetMinutes() * 60_000).getUTCHours();
-}
-
 async function filters(request: Request) {
   const restaurantKey = String(request.query.restaurantId ?? "");
   const restaurant = restaurantKey ? await resolveRestaurant(restaurantKey) : null;
@@ -46,105 +38,144 @@ async function filters(request: Request) {
   const mode = String(request.query.mode ?? "ALL");
   if (!["ALL", "DINE_IN", "ONLINE"].includes(mode)) throw new HttpError(400, "ORDER_MODE_INVALID", "Mode must be ALL, DINE_IN, or ONLINE.");
   const where: Prisma.OrderWhereInput = { status: { not: "CANCELLED" }, createdAt: { gte: fromValue, lt: toExclusive }, ...(restaurant ? { restaurantId: restaurant.id } : {}), ...(mode === "DINE_IN" ? { mode: "DINE_IN" } : mode === "ONLINE" ? { mode: "ONLINE" } : {}) };
-  return { restaurant, fromValue, toExclusive, where };
-}
-
-async function orderRows(where: Prisma.OrderWhereInput) {
-  return prisma.order.findMany({ where, select: { id: true, createdAt: true, status: true, mode: true, type: true, items: { select: { quantity: true, refundedQuantity: true, unitPrice: true, unitCost: true, menuItemId: true, menuItem: { select: { name: true, category: { select: { name: true } } } } } } } });
+  const sqlConditions = [
+    Prisma.sql`o."status" <> 'CANCELLED'::"OrderStatus"`,
+    Prisma.sql`o."createdAt" >= ${fromValue}`,
+    Prisma.sql`o."createdAt" < ${toExclusive}`,
+  ];
+  if (restaurant) sqlConditions.push(Prisma.sql`o."restaurantId" = ${restaurant.id}::uuid`);
+  if (mode === "DINE_IN" || mode === "ONLINE") sqlConditions.push(Prisma.sql`o."mode" = ${mode}::"OrderMode"`);
+  return { restaurant, where, sqlWhere: Prisma.join(sqlConditions, " AND ") };
 }
 
 analyticsRoutes.get("/summary", asyncHandler(async (request, response) => {
-  const { where } = await filters(request);
-  const orders = await orderRows(where);
-  const totalRevenue = orders.reduce((sum, order) => sum + order.items.reduce((value, item) => value + item.quantity * Number(item.unitPrice), 0), 0);
-  const refunds = orders.reduce((sum, order) => sum + order.items.reduce((value, item) => value + item.refundedQuantity * Number(item.unitPrice), 0), 0);
-  const refundCount = await prisma.refund.count({ where: { status: "APPROVED", order: { ...where } } });
-  const hourCounts = new Map<number, number>();
-  for (const order of orders) hourCounts.set(localHour(order.createdAt), (hourCounts.get(localHour(order.createdAt)) ?? 0) + 1);
-  const peakHour = [...hourCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  const totalSold = orders.reduce((sum, order) => sum + order.items.reduce((value, item) => value + Math.max(0, item.quantity - item.refundedQuantity), 0), 0);
-  const refundUnits = orders.reduce((sum, order) => sum + order.items.reduce((value, item) => value + item.refundedQuantity, 0), 0);
-  response.json({ totalRevenue: round(totalRevenue), refundAmount: round(refunds), refundCount, refundUnits, totalSold, peakHour, netRevenue: round(totalRevenue - refunds), orderCount: orders.length, averageOrderValue: orders.length ? round((totalRevenue - refunds) / orders.length) : 0 });
+  const { where, sqlWhere } = await filters(request);
+  const offsetMinutes = restaurantOffsetMinutes();
+  const [totalsRows, peakRows, refundCount] = await Promise.all([
+    prisma.$queryRaw<Array<{ totalRevenue: Prisma.Decimal; refundAmount: Prisma.Decimal; totalSold: bigint; refundUnits: bigint; orderCount: bigint }>>(Prisma.sql`
+      SELECT
+        COALESCE(SUM(oi."quantity" * oi."unitPrice"), 0) AS "totalRevenue",
+        COALESCE(SUM(oi."refundedQuantity" * oi."unitPrice"), 0) AS "refundAmount",
+        COALESCE(SUM(GREATEST(0, oi."quantity" - oi."refundedQuantity")), 0)::bigint AS "totalSold",
+        COALESCE(SUM(oi."refundedQuantity"), 0)::bigint AS "refundUnits",
+        COUNT(DISTINCT o."id")::bigint AS "orderCount"
+      FROM "Order" AS o
+      LEFT JOIN "OrderItem" AS oi ON oi."orderId" = o."id"
+      WHERE ${sqlWhere}
+    `),
+    prisma.$queryRaw<Array<{ hour: number }>>(Prisma.sql`
+      SELECT EXTRACT(HOUR FROM ((o."createdAt" AT TIME ZONE 'UTC') + (${offsetMinutes} * INTERVAL '1 minute')))::int AS "hour"
+      FROM "Order" AS o
+      WHERE ${sqlWhere}
+      GROUP BY "hour"
+      ORDER BY COUNT(*) DESC, "hour" ASC
+      LIMIT 1
+    `),
+    prisma.refund.count({ where: { status: "APPROVED", order: { ...where } } }),
+  ]);
+  const totals = totalsRows[0];
+  const totalRevenue = Number(totals?.totalRevenue ?? 0);
+  const refunds = Number(totals?.refundAmount ?? 0);
+  const orderCount = Number(totals?.orderCount ?? 0n);
+  response.json({ totalRevenue: round(totalRevenue), refundAmount: round(refunds), refundCount, refundUnits: Number(totals?.refundUnits ?? 0n), totalSold: Number(totals?.totalSold ?? 0n), peakHour: peakRows[0]?.hour ?? null, netRevenue: round(totalRevenue - refunds), orderCount, averageOrderValue: orderCount ? round((totalRevenue - refunds) / orderCount) : 0 });
 }));
 
 analyticsRoutes.get("/revenue-by-item", asyncHandler(async (request, response) => {
-  const { where } = await filters(request);
-  const orders = await orderRows(where);
-  response.json({ items: aggregateItems(orders).sort((a, b) => b.revenue - a.revenue) });
+  const { sqlWhere } = await filters(request);
+  response.json({ items: (await aggregateItems(sqlWhere)).sort((a, b) => b.revenue - a.revenue) });
 }));
 
 analyticsRoutes.get("/top-items", asyncHandler(async (request, response) => {
-  const { where } = await filters(request);
-  const orders = await orderRows(where);
-  const items = aggregateItems(orders).map((item) => ({ ...item, quantity: Math.max(0, item.quantity - item.refundedQuantity) }));
+  const { sqlWhere } = await filters(request);
+  const items = (await aggregateItems(sqlWhere)).map((item) => ({ ...item, quantity: Math.max(0, item.quantity - item.refundedQuantity) }));
   response.json({ items: items.sort((a, b) => b.quantity - a.quantity).slice(0, 10) });
 }));
 
 analyticsRoutes.get("/refunds-by-item", asyncHandler(async (request, response) => {
-  const { where } = await filters(request);
-  const map = new Map<string, { itemId: string; name: string; refundAmount: number; refundedQuantity: number; refundCount: number }>();
-  const refunds = await prisma.refundItem.findMany({
-    where: { refund: { status: "APPROVED", order: where } },
-    select: { quantity: true, amount: true, orderItem: { select: { menuItemId: true, menuItem: { select: { name: true } } } } },
-  });
-  for (const refund of refunds) {
-    const itemId = refund.orderItem.menuItemId;
-    const row = map.get(itemId) ?? { itemId, name: refund.orderItem.menuItem.name, refundAmount: 0, refundedQuantity: 0, refundCount: 0 };
-    row.refundAmount += Number(refund.amount);
-    row.refundedQuantity += refund.quantity;
-    row.refundCount += 1;
-    map.set(itemId, row);
-  }
-  response.json({ items: [...map.values()].map((row) => ({ ...row, refundAmount: round(row.refundAmount) })).sort((a, b) => b.refundAmount - a.refundAmount) });
+  const { sqlWhere } = await filters(request);
+  const rows = await prisma.$queryRaw<Array<{ itemId: string; name: string; refundAmount: Prisma.Decimal; refundedQuantity: bigint; refundCount: bigint }>>(Prisma.sql`
+    SELECT mi."id" AS "itemId", mi."name",
+      COALESCE(SUM(ri."amount"), 0) AS "refundAmount",
+      COALESCE(SUM(ri."quantity"), 0)::bigint AS "refundedQuantity",
+      COUNT(ri."id")::bigint AS "refundCount"
+    FROM "RefundItem" AS ri
+    INNER JOIN "Refund" AS r ON r."id" = ri."refundId"
+    INNER JOIN "Order" AS o ON o."id" = r."orderId"
+    INNER JOIN "OrderItem" AS oi ON oi."id" = ri."orderItemId"
+    INNER JOIN "MenuItem" AS mi ON mi."id" = oi."menuItemId"
+    WHERE r."status" = 'APPROVED'::"RefundStatus" AND ${sqlWhere}
+    GROUP BY mi."id", mi."name"
+    ORDER BY SUM(ri."amount") DESC
+  `);
+  response.json({ items: rows.map((row) => ({ itemId: row.itemId, name: row.name, refundAmount: round(Number(row.refundAmount)), refundedQuantity: Number(row.refundedQuantity), refundCount: Number(row.refundCount) })) });
 }));
 
 analyticsRoutes.get("/revenue-timeline", asyncHandler(async (request, response) => {
-  const { where } = await filters(request);
-  const orders = await orderRows(where);
-  const timeline = new Map<string, { date: string; revenue: number; refunds: number; orders: number }>();
-  for (const order of orders) {
-    const date = localDay(order.createdAt);
-    const point = timeline.get(date) ?? { date, revenue: 0, refunds: 0, orders: 0 };
-    point.orders += 1;
-    for (const item of order.items) { point.revenue += item.quantity * Number(item.unitPrice); point.refunds += item.refundedQuantity * Number(item.unitPrice); }
-    timeline.set(date, point);
-  }
-  response.json({ timeline: [...timeline.values()].sort((a, b) => a.date.localeCompare(b.date)).map((point) => ({ ...point, revenue: round(point.revenue), refunds: round(point.refunds), netRevenue: round(point.revenue - point.refunds) })) });
+  const { sqlWhere } = await filters(request);
+  const offsetMinutes = restaurantOffsetMinutes();
+  const rows = await prisma.$queryRaw<Array<{ date: string; revenue: Prisma.Decimal; refunds: Prisma.Decimal; orders: bigint }>>(Prisma.sql`
+    SELECT TO_CHAR((o."createdAt" AT TIME ZONE 'UTC') + (${offsetMinutes} * INTERVAL '1 minute'), 'YYYY-MM-DD') AS "date",
+      COALESCE(SUM(oi."quantity" * oi."unitPrice"), 0) AS "revenue",
+      COALESCE(SUM(oi."refundedQuantity" * oi."unitPrice"), 0) AS "refunds",
+      COUNT(DISTINCT o."id")::bigint AS "orders"
+    FROM "Order" AS o
+    LEFT JOIN "OrderItem" AS oi ON oi."orderId" = o."id"
+    WHERE ${sqlWhere}
+    GROUP BY "date"
+    ORDER BY "date" ASC
+  `);
+  response.json({ timeline: rows.map((point) => { const revenue = Number(point.revenue); const refunds = Number(point.refunds); return { date: point.date, revenue: round(revenue), refunds: round(refunds), orders: Number(point.orders), netRevenue: round(revenue - refunds) }; }) });
 }));
 
 analyticsRoutes.get("/stock", asyncHandler(async (request, response) => {
   const { restaurant, where } = await filters(request);
-  const items = await prisma.menuItem.findMany({ where: restaurant ? { restaurantId: restaurant.id } : {}, include: { category: { select: { name: true } }, stockLogs: { where: { kind: "PURCHASE" }, select: { delta: true } } }, orderBy: { name: "asc" } });
-  const sales = await prisma.orderItem.findMany({
-    where: { menuItemId: { in: items.map((item) => item.id) }, order: where },
-    select: { menuItemId: true, quantity: true, refundedQuantity: true, unitCost: true },
-  });
+  const items = await prisma.menuItem.findMany({ where: restaurant ? { restaurantId: restaurant.id } : {}, select: { id: true, name: true, openingStock: true, stockQuantity: true, lowStockAt: true, cost: true, category: { select: { name: true } } }, orderBy: { name: "asc" } });
+  const itemIds = items.map((item) => item.id);
+  const [sales, purchases] = await Promise.all([
+    itemIds.length ? prisma.orderItem.groupBy({ by: ["menuItemId", "unitCost"], where: { menuItemId: { in: itemIds }, order: where }, _sum: { quantity: true, refundedQuantity: true } }) : Promise.resolve([]),
+    itemIds.length ? prisma.stockLog.groupBy({ by: ["menuItemId"], where: { menuItemId: { in: itemIds }, kind: "PURCHASE", delta: { gt: 0 } }, _sum: { delta: true } }) : Promise.resolve([]),
+  ]);
   const usage = new Map<string, { grossSold: number; refunded: number; amountSpent: number }>();
   for (const line of sales) {
+    const quantity = line._sum.quantity ?? 0;
+    const refundedQuantity = line._sum.refundedQuantity ?? 0;
     const row = usage.get(line.menuItemId) ?? { grossSold: 0, refunded: 0, amountSpent: 0 };
-    const used = Math.max(0, line.quantity - line.refundedQuantity);
-    row.grossSold += line.quantity;
-    row.refunded += line.refundedQuantity;
-    row.amountSpent += used * Number(line.unitCost);
+    row.grossSold += quantity;
+    row.refunded += refundedQuantity;
+    row.amountSpent += Math.max(0, quantity - refundedQuantity) * Number(line.unitCost);
     usage.set(line.menuItemId, row);
   }
+  const purchaseByItem = new Map(purchases.map((row) => [row.menuItemId, row._sum.delta ?? 0]));
   const out = items.map((item) => {
     const soldRows = usage.get(item.id) ?? { grossSold: 0, refunded: 0, amountSpent: 0 };
     const grossSold = soldRows.grossSold;
     const refunded = soldRows.refunded;
-    const purchased = item.openingStock + item.stockLogs.reduce((sum, log) => sum + Math.max(0, log.delta), 0);
+    const purchased = item.openingStock + (purchaseByItem.get(item.id) ?? 0);
     return { itemId: item.id, name: item.name, category: item.category.name, openingStock: item.openingStock, sold: Math.max(0, grossSold - refunded), remaining: item.stockQuantity, amountSpent: round(soldRows.amountSpent), stockPurchaseValue: round(purchased * Number(item.cost)), lowStock: item.stockQuantity <= item.lowStockAt };
   });
   response.json({ items: out });
 }));
 
-function round(value: number) { return Math.round(value * 100) / 100; }
-
-function aggregateItems(orders: Awaited<ReturnType<typeof orderRows>>) {
-  const map = new Map<string, { itemId: string; name: string; category: string; quantity: number; refundedQuantity: number; revenue: number; netRevenue: number; cost: number }>();
-  for (const order of orders) for (const line of order.items) {
-    const row = map.get(line.menuItemId) ?? { itemId: line.menuItemId, name: line.menuItem.name, category: line.menuItem.category.name, quantity: 0, refundedQuantity: 0, revenue: 0, netRevenue: 0, cost: 0 };
-    row.quantity += line.quantity; row.refundedQuantity += line.refundedQuantity; row.revenue += line.quantity * Number(line.unitPrice); row.netRevenue += (line.quantity - line.refundedQuantity) * Number(line.unitPrice); row.cost += (line.quantity - line.refundedQuantity) * Number(line.unitCost); map.set(line.menuItemId, row);
-  }
-  return [...map.values()].map((row) => ({ ...row, revenue: round(row.revenue), netRevenue: round(row.netRevenue), cost: round(row.cost), refundAmount: round(row.revenue - row.netRevenue) }));
+async function aggregateItems(sqlWhere: Prisma.Sql) {
+  const rows = await prisma.$queryRaw<Array<{ itemId: string; name: string; category: string; quantity: bigint; refundedQuantity: bigint; revenue: Prisma.Decimal; netRevenue: Prisma.Decimal; cost: Prisma.Decimal }>>(Prisma.sql`
+    SELECT mi."id" AS "itemId", mi."name", c."name" AS "category",
+      COALESCE(SUM(oi."quantity"), 0)::bigint AS "quantity",
+      COALESCE(SUM(oi."refundedQuantity"), 0)::bigint AS "refundedQuantity",
+      COALESCE(SUM(oi."quantity" * oi."unitPrice"), 0) AS "revenue",
+      COALESCE(SUM((oi."quantity" - oi."refundedQuantity") * oi."unitPrice"), 0) AS "netRevenue",
+      COALESCE(SUM((oi."quantity" - oi."refundedQuantity") * oi."unitCost"), 0) AS "cost"
+    FROM "Order" AS o
+    INNER JOIN "OrderItem" AS oi ON oi."orderId" = o."id"
+    INNER JOIN "MenuItem" AS mi ON mi."id" = oi."menuItemId"
+    INNER JOIN "Category" AS c ON c."id" = mi."categoryId"
+    WHERE ${sqlWhere}
+    GROUP BY mi."id", mi."name", c."name"
+  `);
+  return rows.map((row) => {
+    const revenue = Number(row.revenue);
+    const netRevenue = Number(row.netRevenue);
+    return { itemId: row.itemId, name: row.name, category: row.category, quantity: Number(row.quantity), refundedQuantity: Number(row.refundedQuantity), revenue: round(revenue), netRevenue: round(netRevenue), cost: round(Number(row.cost)), refundAmount: round(revenue - netRevenue) };
+  });
 }
+
+function round(value: number) { return Math.round(value * 100) / 100; }
