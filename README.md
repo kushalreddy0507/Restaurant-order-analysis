@@ -11,7 +11,7 @@ or the whole group.
 | Frontend | React 19, Next.js 15, TypeScript, Tailwind CSS, Recharts |
 | REST backend | Node.js 20+, Express, TypeScript, Zod validation |
 | Database | PostgreSQL 14+ with Prisma for transactions and parameterized SQL analytics |
-| Hosting | Vercel web and Express services |
+| Hosting | Separate Vercel Next.js web and Express API projects |
 
 Every dashboard aggregate is calculated in PostgreSQL. The API serializes SQL results for the
 React views; it does not calculate analytics in application code.
@@ -95,20 +95,19 @@ Set `RESTAURANT_UTC_OFFSET` if outlet sales days use a timezone other than `+05:
 
 ## Deploy to Vercel
 
-The root [`vercel.json`](vercel.json) declares two services in the same deployment: the Next.js
-web app and the Express API. Requests under `/api/v1/` route to Express; other paths route to
-Next.js. The browser uses this same-origin API path by default.
+The web Vercel project uses the repository root. The API Vercel project uses `backend/` as its
+root. The Next.js app proxies `/api/v1/*` to the API project so browser requests stay same-origin.
+The API origin defaults to `https://restaurant-order-analysis-api.vercel.app`; set
+`RESTAURANT_API_ORIGIN` in the web project's environment if that project URL changes.
 
-Configure `DATABASE_URL` and a random `AUTH_SECRET` (at least 32 characters) for the Vercel
-Production environment. If the frontend already has `NEXT_PUBLIC_API_BASE_URL`, clear it so the
-browser uses the same-origin `/api/v1` service route. `FRONTEND_URL` may be set to the public
-site URL for password-reset links and cross-origin tooling.
+Configure `DATABASE_URL` and a random `AUTH_SECRET` (at least 32 characters) in the API project's
+Production environment. Set `FRONTEND_URL` to the public web URL for password-reset links and
+cross-origin tooling. Clear any `NEXT_PUBLIC_API_BASE_URL` override so the browser uses the
+same-origin proxy.
 
-On a Production build, `backend/scripts/deploy-migrations.cjs` applies migrations. If it finds
-the existing application schema without migration history, it safely baselines the three
-previous migrations before applying the Restaurant Studio customer/payment migration. A fresh
-database receives the complete migration history. Preview builds do not migrate the production
-database.
+The API project's Production build command runs `npm run db:generate && npm run db:migrate && npm run build`.
+This applies pending migrations once before the build; the build itself only generates the client
+and compiles the API. Do not add a second migration call to the build script.
 
 To create production demo accounts and sample data, run the seed with production-only password
 environment variables set (`SEED_ADMIN_PASSWORD`, `SEED_MANAGER_PASSWORD`,
