@@ -10,6 +10,18 @@ export const restaurantRoutes = Router();
 export const menuRoutes = Router();
 export const favouriteRoutes = Router();
 
+const restaurantSchema = z.object({
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(60),
+  name: z.string().trim().min(2).max(100),
+  city: z.string().trim().min(2).max(80),
+  location: z.string().trim().max(160).optional(),
+  phone: z.string().trim().min(7).max(24).optional(),
+  hasBar: z.boolean().default(false),
+  description: z.string().trim().max(300).default(""),
+  mark: z.string().trim().max(8).default(""),
+  tone: z.string().trim().max(24).default("sage"),
+});
+
 const favSchema = z.object({ restaurantId: z.string().min(1), menuItemId: z.string().uuid() });
 
 export async function resolveRestaurant(restaurantKey: string) {
@@ -19,8 +31,8 @@ export async function resolveRestaurant(restaurantKey: string) {
   return null;
 }
 
-function restaurantCard(restaurant: { id: string; slug: string; name: string; city: string; hasBar: boolean; description: string; mark: string; tone: string }) {
-  return { id: restaurant.slug, name: restaurant.name, city: restaurant.city, hasBar: restaurant.hasBar, description: restaurant.description, mark: restaurant.mark, tone: restaurant.tone };
+function restaurantCard(restaurant: { id: string; slug: string; name: string; city: string; location: string | null; phone: string | null; hasBar: boolean; description: string; mark: string; tone: string }) {
+  return { id: restaurant.slug, name: restaurant.name, city: restaurant.city, location: restaurant.location ?? restaurant.city, phone: restaurant.phone, hasBar: restaurant.hasBar, description: restaurant.description, mark: restaurant.mark, tone: restaurant.tone };
 }
 
 restaurantRoutes.use(authenticate);
@@ -32,6 +44,27 @@ restaurantRoutes.get("/", asyncHandler(async (request, response) => {
     prisma.restaurant.count({ where }),
   ]);
   response.json({ restaurants: rows.map(restaurantCard), pagination: pageMeta(page, limit, total) });
+}));
+
+restaurantRoutes.post("/", requireRole(Role.ADMIN, Role.MANAGER), validateBody(restaurantSchema), asyncHandler(async (request, response) => {
+  const restaurant = await prisma.restaurant.create({ data: request.body });
+  response.status(201).json({ restaurant: restaurantCard(restaurant) });
+}));
+
+restaurantRoutes.patch("/:restaurantId", requireRole(Role.ADMIN, Role.MANAGER), validateBody(restaurantSchema.partial().refine((value) => Object.keys(value).length > 0)), asyncHandler(async (request, response) => {
+  const existing = await resolveRestaurant(request.params.restaurantId);
+  if (!existing) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
+  const restaurant = await prisma.restaurant.update({ where: { id: existing.id }, data: request.body });
+  response.json({ restaurant: restaurantCard(restaurant) });
+}));
+
+restaurantRoutes.delete("/:restaurantId", requireRole(Role.ADMIN), asyncHandler(async (request, response) => {
+  const existing = await resolveRestaurant(request.params.restaurantId);
+  if (!existing) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
+  const orders = await prisma.order.count({ where: { restaurantId: existing.id } });
+  if (orders) throw new HttpError(409, "RESTAURANT_HAS_ORDERS", "An outlet with order history cannot be deleted.");
+  await prisma.restaurant.delete({ where: { id: existing.id } });
+  response.json({ ok: true });
 }));
 
 restaurantRoutes.get("/:restaurantId/menu", asyncHandler(async (request, response) => {

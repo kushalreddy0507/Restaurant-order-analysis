@@ -5,15 +5,9 @@ import type { Role, User } from "@prisma/client";
 import { HttpError } from "../lib/errors";
 import { loadJose } from "../lib/jose-loader";
 import { prisma } from "../lib/prisma";
+import { jwtSecret } from "../lib/jwt-secret";
 
 const DUMMY_HASH = "$2b$12$jn9qer9fFGn.J2V.P3KdOe7Y0bmkBo9FHxdBOS0lFiGOlKfHyv5Wi";
-
-function secret(name: "JWT_ACCESS_SECRET" | "JWT_REFRESH_SECRET") {
-  const value = process.env[name];
-  if (value && /^(replace|change|your-)/i.test(value)) throw new Error("JWT signing secrets must be distinct random values.");
-  if (!value || value.length < 32) throw new Error(`${name} must contain at least 32 characters.`);
-  return new TextEncoder().encode(value);
-}
 
 export const tokenDigest = (token: string) => createHash("sha256").update(token).digest("hex");
 export const hashPassword = (password: string) => bcrypt.hash(password, 12);
@@ -26,7 +20,7 @@ async function createAccessToken(user: Pick<User, "id" | "name" | "email" | "rol
   const { SignJWT } = await loadJose();
   return new SignJWT({ name: user.name, email: user.email, role: user.role, tokenType: "access" })
     .setProtectedHeader({ alg: "HS256" }).setSubject(user.id).setIssuedAt()
-    .setExpirationTime(process.env.ACCESS_TOKEN_TTL || "15m").sign(secret("JWT_ACCESS_SECRET"));
+    .setExpirationTime(process.env.ACCESS_TOKEN_TTL || "15m").sign(jwtSecret("JWT_ACCESS_SECRET"));
 }
 
 async function createRefreshToken(user: Pick<User, "id" | "name" | "email" | "role">) {
@@ -34,7 +28,7 @@ async function createRefreshToken(user: Pick<User, "id" | "name" | "email" | "ro
   const days = Math.max(1, Number(process.env.REFRESH_TOKEN_DAYS || 7));
   const token = await new SignJWT({ tokenType: "refresh" })
     .setProtectedHeader({ alg: "HS256" }).setSubject(user.id).setJti(randomUUID()).setIssuedAt()
-    .setExpirationTime(`${days}d`).sign(secret("JWT_REFRESH_SECRET"));
+    .setExpirationTime(`${days}d`).sign(jwtSecret("JWT_REFRESH_SECRET"));
   await prisma.refreshToken.create({ data: { tokenHash: tokenDigest(token), userId: user.id, expiresAt: new Date(Date.now() + days * 24 * 60 * 60 * 1000) } });
   return token;
 }
@@ -64,7 +58,7 @@ export async function rotateRefreshToken(token: string) {
   let userId: string;
   try {
     const { jwtVerify } = await loadJose();
-    const { payload } = await jwtVerify(token, secret("JWT_REFRESH_SECRET"), { algorithms: ["HS256"] });
+    const { payload } = await jwtVerify(token, jwtSecret("JWT_REFRESH_SECRET"), { algorithms: ["HS256"] });
     if (payload.tokenType !== "refresh" || !payload.sub) throw new Error("wrong token type");
     userId = payload.sub;
   } catch {
@@ -84,7 +78,7 @@ export async function rotateRefreshToken(token: string) {
   const { SignJWT } = await loadJose();
   const nextToken = await new SignJWT({ tokenType: "refresh" })
     .setProtectedHeader({ alg: "HS256" }).setSubject(userId).setJti(randomUUID()).setIssuedAt()
-    .setExpirationTime(`${days}d`).sign(secret("JWT_REFRESH_SECRET"));
+    .setExpirationTime(`${days}d`).sign(jwtSecret("JWT_REFRESH_SECRET"));
   const nextAccess = await createAccessToken(existing.user);
   const now = new Date();
   await prisma.$transaction(async (tx) => {

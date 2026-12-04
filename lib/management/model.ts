@@ -92,6 +92,7 @@ export type AppSection =
   | "my-favourites"
   | "orders"
   | "dashboard"
+  | "studio-analytics"
   | "reservation";
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {

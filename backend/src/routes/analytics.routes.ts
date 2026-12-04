@@ -7,7 +7,7 @@ import { prisma } from "../lib/prisma";
 import { resolveRestaurant } from "./restaurant.routes";
 
 export const analyticsRoutes = Router();
-analyticsRoutes.use(authenticate, requireRole(Role.ADMIN));
+analyticsRoutes.use(authenticate, requireRole(Role.ADMIN, Role.MANAGER));
 
 function restaurantOffsetMinutes() {
   const match = /^([+-])([0-9]{2}):([0-9]{2})$/.exec(process.env.RESTAURANT_UTC_OFFSET ?? "+05:30");
@@ -42,6 +42,7 @@ async function filters(request: Request) {
     Prisma.sql`o."status" <> 'CANCELLED'::"OrderStatus"`,
     Prisma.sql`o."createdAt" >= ${fromValue}`,
     Prisma.sql`o."createdAt" < ${toExclusive}`,
+    Prisma.sql`COALESCE((SELECT SUM(p."amount") FROM "Payment" AS p WHERE p."orderId" = o."id" AND p."status" = 'PAID'::"PaymentStatus"), 0) >= o."totalAmount"`,
   ];
   if (restaurant) sqlConditions.push(Prisma.sql`o."restaurantId" = ${restaurant.id}::uuid`);
   if (mode === "DINE_IN" || mode === "ONLINE") sqlConditions.push(Prisma.sql`o."mode" = ${mode}::"OrderMode"`);

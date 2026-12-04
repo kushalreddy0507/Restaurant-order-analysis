@@ -3,13 +3,7 @@ import type { RequestHandler } from "express";
 import { HttpError } from "../lib/errors";
 import { loadJose } from "../lib/jose-loader";
 import { prisma } from "../lib/prisma";
-
-function accessSecret() {
-  const value = process.env.JWT_ACCESS_SECRET;
-  if (value && /^(replace|change|your-)/i.test(value)) throw new Error("JWT_ACCESS_SECRET must be a random secret.");
-  if (!value || value.length < 32) throw new Error("JWT_ACCESS_SECRET must contain at least 32 characters.");
-  return new TextEncoder().encode(value);
-}
+import { jwtSecret } from "../lib/jwt-secret";
 
 async function authenticateRequest(request: Parameters<RequestHandler>[0]) {
   const header = request.header("authorization");
@@ -17,7 +11,7 @@ async function authenticateRequest(request: Parameters<RequestHandler>[0]) {
 
   const token = header.slice(7);
   const { jwtVerify } = await loadJose();
-  const key = accessSecret();
+  const key = jwtSecret("JWT_ACCESS_SECRET");
   let payload;
   try {
     ({ payload } = await jwtVerify(token, key, { algorithms: ["HS256"] }));

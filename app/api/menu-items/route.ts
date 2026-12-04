@@ -22,6 +22,7 @@ export async function GET(request: Request) {
 }
 
 const createSchema = z.object({
+  restaurantId: z.string().min(1).optional(),
   name: z.string().trim().min(2).max(80),
   description: z.string().trim().max(300).optional().or(z.literal("")),
   categoryId: z.string().uuid(),
@@ -46,8 +47,13 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    const restaurant = parsed.data.restaurantId
+      ? await prisma.restaurant.findFirst({ where: { OR: [{ slug: parsed.data.restaurantId }, ...( /^[0-9a-f-]{36}$/i.test(parsed.data.restaurantId) ? [{ id: parsed.data.restaurantId }] : [])] } })
+      : await prisma.restaurant.findFirst({ orderBy: [{ createdAt: "asc" }, { name: "asc" }] });
+    if (!restaurant) return NextResponse.json({ error: "Select a valid restaurant outlet." }, { status: 400 });
     const item = await prisma.menuItem.create({
       data: {
+        restaurantId: restaurant.id,
         name: parsed.data.name,
         description: parsed.data.description || null,
         categoryId: parsed.data.categoryId,

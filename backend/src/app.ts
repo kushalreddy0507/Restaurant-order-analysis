@@ -15,17 +15,22 @@ import { tableRoutes, reservationRoutes } from "./routes/reservation.routes";
 import { orderRoutes, refundRoutes } from "./routes/order.routes";
 import { adminRoutes } from "./routes/admin.routes";
 import { analyticsRoutes } from "./routes/analytics.routes";
+import { studioAnalyticsRoutes } from "./routes/studio-analytics.routes";
+import { categoryRoutes } from "./routes/category.routes";
+import { customerRoutes } from "./routes/customer.routes";
+import { paymentRoutes } from "./routes/payment.routes";
 import { eventsRoutes } from "./routes/events.routes";
 import { asyncHandler, HttpError } from "./lib/errors";
 import { prisma } from "./lib/prisma";
 
 export const app = express();
-const frontendUrl = process.env.FRONTEND_URL || "http://127.0.0.1:3000";
+const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+const allowedOrigins = new Set([frontendUrl, "http://localhost:3000", "http://127.0.0.1:3000"]);
 
 app.disable("x-powered-by");
 app.set("trust proxy", process.env.TRUST_PROXY === "true" ? 1 : false);
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-app.use(cors({ origin: frontendUrl, credentials: true, methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"], allowedHeaders: ["Authorization", "Content-Type"] }));
+app.use(cors({ origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)), credentials: true, methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"], allowedHeaders: ["Authorization", "Content-Type"] }));
 app.use(compression({ threshold: 1024 }));
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
@@ -44,7 +49,10 @@ app.get("/api-docs/openapi.json", (_request, response) => response.json(openApiD
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false, message: { error: { code: "RATE_LIMITED", message: "Too many authentication attempts. Try again later." } } });
 const sameOriginAuth: express.RequestHandler = (request, _response, next) => {
   const origin = request.header("origin");
-  if (origin && origin !== frontendUrl) return next(new HttpError(403, "ORIGIN_NOT_ALLOWED", "This request origin is not allowed."));
+  const host = request.header("x-forwarded-host") ?? request.header("host");
+  let sameHost = false;
+  try { sameHost = Boolean(host && origin && new URL(origin).host === host); } catch { /* Invalid Origin values fail the configured-origin check below. */ }
+  if (origin && !allowedOrigins.has(origin) && !sameHost) return next(new HttpError(403, "ORIGIN_NOT_ALLOWED", "This request origin is not allowed."));
   next();
 };
 const api = express.Router();
@@ -57,8 +65,12 @@ api.use("/favourites", favouriteRoutes);
 api.use("/tables", tableRoutes);
 api.use("/reservations", reservationRoutes);
 api.use("/orders", orderRoutes);
+api.use("/payments", paymentRoutes);
+api.use("/categories", categoryRoutes);
+api.use("/customers", customerRoutes);
 api.use("/refunds", refundRoutes);
 api.use("/admin", adminRoutes);
+api.use("/analytics", studioAnalyticsRoutes);
 api.use("/analytics", analyticsRoutes);
 api.use("/events", eventsRoutes);
 app.use("/api/v1", api);

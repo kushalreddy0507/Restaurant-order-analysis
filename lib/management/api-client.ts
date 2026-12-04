@@ -1,4 +1,4 @@
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:4100/api/v1";
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || (process.env.NODE_ENV === "development" ? "http://127.0.0.1:4100/api/v1" : "/api/v1");
 const requestTimeoutMs = 20_000;
 let accessToken: string | null = null;
 let refreshPromise: Promise<string> | null = null;
@@ -12,7 +12,8 @@ export function setAccessToken(token: string | null) {
 }
 
 function requestUrl(path: string, params?: QueryParams) {
-  const base = `${apiBaseUrl.replace(/\/+$/, "")}/`;
+  const origin = typeof window === "undefined" ? "http://127.0.0.1:3000" : window.location.origin;
+  const base = new URL(`${apiBaseUrl.replace(/\/+$/, "")}/`, origin);
   const url = new URL(path.replace(/^\/+/, ""), base);
   for (const [key, value] of Object.entries(params ?? {})) {
     if (value !== undefined && value !== null) url.searchParams.set(key, String(value));

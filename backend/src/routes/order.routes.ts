@@ -10,7 +10,8 @@ export const orderRoutes = Router();
 export const refundRoutes = Router();
 
 const orderSchema = z.object({
-  restaurantId: z.string().min(1), mode: z.enum(["DINE_IN", "ONLINE"]), subtype: z.enum(["TAKEAWAY", "DELIVERY"]).optional(),
+  restaurantId: z.string().min(1), mode: z.enum(["DINE_IN", "ONLINE"]), subtype: z.enum(["TAKEAWAY", "DELIVERY"]).optional(), paymentMethod: z.enum(["CASH", "CARD", "UPI"]).default("CASH"),
+  customerId: z.string().uuid().optional(),
   tableId: z.string().uuid().optional(), reservationId: z.string().uuid().optional(), customerName: z.string().trim().max(80).optional(),
   items: z.array(z.object({ menuItemId: z.string().uuid(), quantity: z.coerce.number().int().min(1).max(100) })).min(1).max(100),
 });

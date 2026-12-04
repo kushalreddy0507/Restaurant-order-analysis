@@ -1,180 +1,215 @@
-# Mise — Restaurant Orders & Menu Performance Analytics
+# Restaurant Studio: Orders and Menu Performance Analytics
 
-A full-stack analytics dashboard for a restaurant: record orders, manage the menu, and turn
-raw sales into decisions — revenue trends, margins, category mix, peak hours and a
-**menu-engineering matrix** that classifies every dish as a ⭐ Star, 🐴 Plowhorse, 🧩 Puzzle
-or 🐕 Dog.
+Restaurant Studio manages four restaurant outlets in one workspace. Staff manage menus,
+customers, orders, and payments. Managers and administrators can view analytics for one outlet
+or the whole group.
 
-Built as a database-systems project: a normalised PostgreSQL schema, a documented set of SQL
-analytics queries, JWT authentication with roles, and a deployable Next.js app.
+## Stack
 
-| | |
+| Layer | Technology |
 | --- | --- |
-| **Frontend** | Next.js 15 (App Router), React 19, Tailwind CSS v4, Recharts |
-| **Backend** | Next.js Route Handlers (REST API), Zod validation |
-| **Database** | PostgreSQL + Prisma ORM (raw SQL for analytics) |
-| **Auth** | JWT (HS256, `jose`) in an httpOnly cookie, bcrypt password hashing, role-based access |
-| **Deploy** | Vercel + Neon Postgres |
+| Frontend | React 19, Next.js 15, TypeScript, Tailwind CSS, Recharts |
+| REST backend | Node.js 20+, Express, TypeScript, Zod validation |
+| Database | PostgreSQL 14+ with Prisma for transactions and parameterized SQL analytics |
+| Hosting | Vercel web and Express services |
 
----
+Every dashboard aggregate is calculated in PostgreSQL. The API serializes SQL results for the
+React views; it does not calculate analytics in application code.
 
 ## Features
 
-- **Dashboard** — revenue, orders, average order value, gross margin, food cost, cancellation
-  rate, revenue trend, category donut, channel split, busiest hours, recent orders.
-- **Orders** — filter/search, build an order from the live menu, pick a table or channel, and
-  move it through `PENDING → PREPARING → SERVED → COMPLETED` (or `CANCELLED`).
-- **Menu** — create, edit, retire and reactivate items; prices, food cost and margin at a glance.
-  Items with sales history are **retired instead of deleted**, so history stays intact.
-- **Menu insights** — popularity vs profitability scatter plot, quadrant counts, and a ranked
-  item table with units, menu mix %, margin %, revenue and profit.
-- **Auth** — login/logout, protected routes via middleware, `ADMIN` / `MANAGER` / `STAFF` roles.
-  Only admins and managers can change the menu.
-- **Public preview** — `/preview` is a sample dashboard (illustrative figures, no database) that
-  shows the intended product to anyone opening the site; its banner links to the real sign-in.
-- **Import center** — `/imports` (and the public `/preview/imports`) accepts a CSV, detects its
-  headers and row count, previews the first rows and suggests a column mapping. Parsing is done
-  server-side in `lib/server/modules/imports`; persistence is the next step.
+- Four seeded outlets and one combined “Restaurant Studio (All)” view.
+- CRUD endpoints for restaurants, menu items, categories, customers, orders, and payments.
+- Orders contain multiple item snapshots and a calculated total. Payments record cash, card, or
+  UPI with pending, paid, failed, or refunded status.
+- SQL analytics for paid revenue, order counts, best-selling and highest-revenue items, rarely
+  ordered items (including zero-sale menu items), weekday/date sales, category popularity,
+  monthly revenue, top customers, and outlet revenue/order shares.
+- Responsive dashboards with outlet and date filters, KPI cards, charts, and ranked tables.
+- Seed script creates 4 outlets, 8 categories, 15 menu items per outlet, 60 customers, and 600
+  sample orders across 90 days. It is idempotent and adds no duplicate sample orders on reruns.
 
----
+## Build stages
 
-## Quick start (local)
+1. **Schema:** `prisma/schema.prisma` defines the normalized relational model and indexes;
+   `prisma/migrations/` contains deployable PostgreSQL migrations. A generated full DDL reference
+   is in [`docs/restaurant-studio-schema.sql`](docs/restaurant-studio-schema.sql).
+2. **Seed data:** `prisma/seed-studio.ts` inserts the four outlets, catalog, demo users, and
+   600 repeatable sample orders and payment records.
+3. **SQL analytics:** the Express analytics routes use parameterized PostgreSQL SQL. The
+   standalone reference queries are in [`docs/analytics-queries.sql`](docs/analytics-queries.sql).
+4. **API:** `backend/src/app.ts` mounts authenticated CRUD and analytics routes under `/api/v1`.
+5. **UI:** `components/management/StudioAnalyticsSection.tsx` provides outlet/date selection,
+   summary cards, charts, comparison, and analytics tables.
 
-**Requirements:** Node.js 20+, PostgreSQL 14+ (or a free Neon database).
+## Local setup
+
+Requirements: Node.js 20+, PostgreSQL 14+, and npm.
 
 ```bash
-# 1. install
-npm install
-
-# 2. configure
-cp .env.example .env
-#   edit .env  →  DATABASE_URL and AUTH_SECRET
-#   generate a secret: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-
-# 3. create tables + demo data (~90 days of orders)
-npm run db:push
-npm run db:seed
-
-# 4. run
-npm run dev
+npm ci
+npm ci --prefix backend
+Copy-Item .env.example .env
 ```
 
-Open <http://localhost:3000> and sign in.
+Set `DATABASE_URL` to the PostgreSQL database and set `AUTH_SECRET` to a random value with at
+least 32 characters. The optional `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` can be separate
+random values; when omitted, the API derives separate signing keys from `AUTH_SECRET`.
 
-### Demo accounts
+For a new empty database, apply the migrations and seed it:
+
+```bash
+npm run db:migrate
+npm run db:seed
+```
+
+If upgrading an older local database created with `prisma db push`, baseline the three existing
+migrations once, then deploy the new migration:
+
+```bash
+npx prisma migrate resolve --applied 202612030000_initial
+npx prisma migrate resolve --applied 202612030001_ordering_roles
+npx prisma migrate resolve --applied 202612030002_ordering_models
+npm run db:migrate
+npm run db:seed
+```
+
+Start the frontend and API in separate terminals from the repository root:
+
+```bash
+npm run dev
+npx tsx backend/src/server.ts
+```
+
+Open <http://localhost:3000>. The local API listens on port 4100. Demo credentials created by the
+seed in development are:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `admin@bistro.dev` | `Admin@123` |
-| Manager | `manager@bistro.dev` | `Manager@123` |
-| Staff | `staff@bistro.dev` | `Staff@123` |
+| Admin | `admin@mise.demo` | `Admin@123` |
+| Manager | `manager@mise.demo` | `Manager@123` |
+| Staff | `staff@mise.demo` | `Staff@123` |
+| Customer | `customer@mise.demo` | `Customer@123` |
 
-> Change or remove these before using the app for anything real.
-
----
+Set `RESTAURANT_UTC_OFFSET` if outlet sales days use a timezone other than `+05:30`.
 
 ## Deploy to Vercel
 
-1. **Create a Postgres database** — [Neon](https://neon.tech) free tier is enough. Copy the
-   pooled connection string (it ends with `?sslmode=require`).
-2. **Push this repo to GitHub**, then import it in Vercel.
-3. **Add environment variables** in Vercel → Project → Settings → Environment Variables:
+The root [`vercel.json`](vercel.json) declares two services in the same deployment: the Next.js
+web app and the Express API. Requests under `/api/v1/` route to Express; other paths route to
+Next.js. The browser uses this same-origin API path by default.
 
-   | Name | Value |
-   | --- | --- |
-   | `DATABASE_URL` | your Neon connection string |
-   | `AUTH_SECRET` | 32+ random characters |
+Configure `DATABASE_URL` and a random `AUTH_SECRET` (at least 32 characters) for the Vercel
+Production environment. If the frontend already has `NEXT_PUBLIC_API_BASE_URL`, clear it so the
+browser uses the same-origin `/api/v1` service route. `FRONTEND_URL` may be set to the public
+site URL for password-reset links and cross-origin tooling.
 
-4. **Deploy.** The build runs `prisma generate && next build` automatically.
-5. **Create the schema and seed data once**, from your machine, pointing at the production DB:
+On a Production build, `backend/scripts/deploy-migrations.cjs` applies migrations. If it finds
+the existing application schema without migration history, it safely baselines the three
+previous migrations before applying the Restaurant Studio customer/payment migration. A fresh
+database receives the complete migration history. Preview builds do not migrate the production
+database.
 
-   ```bash
-   DATABASE_URL="postgresql://…neon.tech/neondb?sslmode=require" npx prisma db push
-   DATABASE_URL="postgresql://…neon.tech/neondb?sslmode=require" npm run db:seed
-   ```
+To create production demo accounts and sample data, run the seed with production-only password
+environment variables set (`SEED_ADMIN_PASSWORD`, `SEED_MANAGER_PASSWORD`,
+`SEED_STAFF_PASSWORD`, and `SEED_CUSTOMER_PASSWORD`). The seed refuses to create demo accounts
+with the development passwords in production.
 
-   Then open the deployed URL and log in with the demo admin account.
+## API
 
-To redeploy after schema changes: `npx prisma db push` against production, then push to GitHub.
+All routes below are under `/api/v1`. Mutations validate input and use parameterized Prisma
+queries. Admins and managers can access studio analytics.
 
----
-
-## Project structure
-
-```
-app/
-  (app)/                  protected area (sidebar shell)
-    dashboard/page.tsx
-    orders/page.tsx
-    menu/page.tsx
-    insights/page.tsx
-  api/
-    auth/login|logout|me  session endpoints
-    analytics             all dashboard aggregates in one call
-    orders                list / create / update status
-    menu-items            CRUD (retire instead of delete)
-    categories, tables
-  login/page.tsx          sign-in screen
-  globals.css             design tokens + base components
-components/               UI, charts, and the four main views
-lib/
-  analytics.ts            SQL analytics queries + menu-engineering logic
-  auth.ts                 JWT sign/verify (edge-safe)
-  session.ts              server-side session helpers
-  prisma.ts               Prisma client singleton
-middleware.ts             route protection
-prisma/
-  schema.prisma           data model
-  seed.ts                 90 days of realistic demo data
-docs/
-  DATA-MODEL.md           ER model, normalisation, metric definitions
-  API.md                  REST API reference
-```
-
----
-
-## How the analytics work
-
-Every number comes from two transactional tables (`Order`, `OrderItem`) joined to the menu
-dimensions, so the dashboard can never drift from the underlying orders.
-
-- `OrderItem` stores **price and cost snapshots** at sale time. Changing a menu price later does
-  not rewrite yesterday's revenue.
-- Revenue counts **`COMPLETED` orders only**; cancellations are reported separately.
-- **Menu mix %** = units sold of an item ÷ total units sold.
-- **Item margin %** = (sell price − food cost) ÷ sell price.
-- The **menu-engineering matrix** splits items at the average menu mix and average margin:
-
-  |                 | High popularity | Low popularity |
-  | --------------- | --------------- | -------------- |
-  | **High margin** | ⭐ Star         | 🧩 Puzzle      |
-  | **Low margin**  | 🐴 Plowhorse    | 🐕 Dog         |
-
-Full schema, keys, indexes and metric definitions: [`docs/DATA-MODEL.md`](docs/DATA-MODEL.md).
-API reference: [`docs/API.md`](docs/API.md).
-
----
-
-## Scripts
-
-| Command | What it does |
+| Route | Purpose |
 | --- | --- |
-| `npm run dev` | start the dev server |
-| `npm run build` | generate Prisma client and build for production |
-| `npm start` | serve the production build |
-| `npm run db:push` | sync `schema.prisma` to the database |
-| `npm run db:seed` | wipe and reseed demo data |
-| `npm run db:studio` | open Prisma Studio to browse tables |
+| `GET /analytics/summary?restaurant_id=&from=&to=` | Paid revenue, order count, and average paid order value |
+| `GET /analytics/studio?restaurant_id=&from=&to=` | One-call dashboard data for all required metrics |
+| `GET /analytics/top-items` | Best-selling items by quantity |
+| `GET /analytics/revenue-by-item` | Menu-item revenue ranking |
+| `GET /analytics/rare-items?limit=10` | Bottom items, including zero paid sales |
+| `GET /analytics/sales-by-day` | Sales by calendar date and weekday; peak date/weekday |
+| `GET /analytics/popular-category` | Category ranking by quantity and revenue |
+| `GET /analytics/revenue-breakdown` | Paid revenue summary plus daily/monthly data |
+| `GET /analytics/top-customers` | Customers ranked by non-cancelled order count and paid spend |
+| `GET /analytics/outlet-comparison` | Four outlets side by side with revenue/order shares |
+| `/restaurants`, `/categories`, `/customers`, `/payments` | Entity CRUD routes |
+| `/orders`, `/admin/menu`, `/restaurants/:id/menu` | Orders and outlet menu management |
 
----
+Omit `restaurant_id` for the combined Restaurant Studio view. Provide it to scope the metrics to
+one outlet. `from` and `to` use `YYYY-MM-DD`; the end date is inclusive in the API. Analytics
+count non-cancelled orders, and include revenue only where PAID payments cover the order total.
+Average order value uses paid revenue divided by fully paid orders.
 
-## Security notes
+## ER diagram
 
-- Passwords are hashed with bcrypt (cost 10); plaintext is never stored.
-- Sessions are signed JWTs in an `httpOnly`, `SameSite=Lax`, `Secure`-in-production cookie,
-  expiring after 8 hours.
-- Login compares against a dummy hash when the email is unknown, so response time does not
-  reveal which accounts exist.
-- Every API route re-checks the session server-side; middleware protection is a UX layer, not
-  the only gate.
-- Menu mutations require `ADMIN` or `MANAGER`.
+```mermaid
+erDiagram
+  RESTAURANT ||--o{ MENU_ITEM : offers
+  CATEGORY ||--o{ MENU_ITEM : classifies
+  RESTAURANT ||--o{ ORDER : receives
+  CUSTOMER ||--o{ ORDER : places
+  ORDER ||--|{ ORDER_ITEM : contains
+  MENU_ITEM ||--o{ ORDER_ITEM : sold_as
+  ORDER ||--o{ PAYMENT : settled_by
+
+  RESTAURANT {
+    uuid restaurant_id PK
+    string name
+    string location
+    string phone
+  }
+  CATEGORY {
+    uuid category_id PK
+    string name UK
+  }
+  MENU_ITEM {
+    uuid item_id PK
+    uuid restaurant_id FK
+    uuid category_id FK
+    string name
+    decimal price
+    boolean is_available
+  }
+  CUSTOMER {
+    uuid customer_id PK
+    string name
+    string phone UK
+    string email UK
+  }
+  ORDER {
+    uuid order_id PK
+    uuid restaurant_id FK
+    uuid customer_id FK
+    timestamp order_date
+    string status
+    decimal total_amount
+  }
+  ORDER_ITEM {
+    uuid order_item_id PK
+    uuid order_id FK
+    uuid item_id FK
+    int quantity
+    decimal unit_price
+  }
+  PAYMENT {
+    uuid payment_id PK
+    uuid order_id FK
+    decimal amount
+    string method
+    string payment_status
+    timestamp payment_date
+  }
+```
+
+The complete existing application schema also includes authentication, reservations, refunds,
+tables, and inventory records. The SQL DDL reference covers those related tables as well.
+
+## Verification commands
+
+```bash
+npx prisma validate
+npm run db:migrate
+npm run db:seed
+npm run build
+npm run build --prefix backend
+```

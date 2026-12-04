@@ -1,6 +1,6 @@
-import { OrderMode, OrderStatus, OrderSubType, OrderType, RefundStatus, Role, StockChangeType, Prisma } from "@prisma/client";
+import { OrderMode, OrderStatus, OrderSubType, OrderType, PaymentMethod, RefundStatus, Role, StockChangeType, Prisma } from "@prisma/client";
 import { HttpError } from "../lib/errors";
-import { canDeductStock, nextOrderStatus, orderSubtotal } from "../lib/domain";
+import { canDeductStock, nextOrderStatus } from "../lib/domain";
 import { prisma } from "../lib/prisma";
 import { publishOrderEvent } from "../lib/events";
 import { resolveRestaurant } from "../routes/restaurant.routes";
@@ -8,11 +8,13 @@ import { resolveRestaurant } from "../routes/restaurant.routes";
 type Actor = { userId: string; role: Role; name: string };
 type CreateOrderInput = {
   restaurantId: string;
+  customerId?: string;
   mode: OrderMode;
   subtype?: OrderSubType;
   tableId?: string;
   reservationId?: string;
   customerName?: string;
+  paymentMethod?: PaymentMethod;
   items: Array<{ menuItemId: string; quantity: number }>;
 };
 
@@ -35,7 +37,7 @@ export function mapOrder(order: Prisma.OrderGetPayload<{ include: { table: true;
     tableLabel: order.table?.label ?? undefined,
     reservationId: order.reservationId ?? undefined,
     bookingCode: order.reservation?.bookingCode,
-    total: orderSubtotal(order.items.map((item) => ({ quantity: item.quantity, unitPrice: Number(item.unitPrice) }))),
+    total: Number(order.totalAmount),
     items: order.items.map((item) => ({ id: item.id, menuItemId: item.menuItemId, name: item.menuItem.name, category: item.menuItem.category.name, quantity: item.quantity, refundedQuantity: item.refundedQuantity, unitPrice: Number(item.unitPrice), unitCost: Number(item.unitCost) })),
   };
 }
@@ -94,18 +96,38 @@ export async function createOrder(actor: Actor, input: CreateOrderInput) {
     }
 
     const legacyType: OrderType = input.mode === "DINE_IN" ? "DINE_IN" : input.subtype === "DELIVERY" ? "DELIVERY" : "TAKEAWAY";
+    const customer = actor.role === Role.CUSTOMER
+      ? await tx.customer.upsert({
+          where: { userId: actor.userId },
+          create: { userId: actor.userId, name: input.customerName?.trim() || actor.name },
+          update: { name: input.customerName?.trim() || actor.name },
+        })
+      : input.customerId
+        ? await tx.customer.findUnique({ where: { id: input.customerId } })
+        : await tx.customer.create({ data: { name: input.customerName?.trim() || "Walk-in guest" } });
+    if (!customer) throw new HttpError(404, "CUSTOMER_NOT_FOUND", "Customer not found.");
+    const customerName = input.customerName?.trim() || customer.name;
+    const orderLines = [...merged].map(([menuItemId, quantity]) => {
+      const item = byId.get(menuItemId)!;
+      return { menuItemId, quantity, unitPrice: item.price, unitCost: item.cost };
+    });
+    const totalCents = orderLines.reduce((sum, item) => sum + Number(item.unitPrice) * 100 * item.quantity, 0);
+    const totalAmount = new Prisma.Decimal((Math.round(totalCents) / 100).toFixed(2));
     const created = await tx.order.create({
       data: {
         restaurantId: restaurant.id,
-        userId: actor.userId,
+        customerId: customer.id,
+        userId: customer.userId,
+        totalAmount,
         type: legacyType,
         mode: input.mode,
         subType: input.subtype,
         status: "PLACED",
         tableId,
         reservationId,
-        customerName: input.customerName?.trim() || actor.name,
-        items: { create: [...merged].map(([menuItemId, quantity]) => { const item = byId.get(menuItemId)!; return { menuItemId, quantity, unitPrice: item.price, unitCost: item.cost }; }) },
+        customerName,
+        items: { create: orderLines },
+        payments: { create: { amount: totalAmount, method: input.paymentMethod ?? PaymentMethod.CASH, status: "PENDING" } },
       },
       include: { table: true, restaurant: { select: { slug: true } }, reservation: true, items: { include: { menuItem: { include: { category: true } } } } },
     });

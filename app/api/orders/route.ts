@@ -54,6 +54,8 @@ export async function GET(request: Request) {
 }
 
 const createSchema = z.object({
+  restaurantId: z.string().min(1).optional(),
+  paymentMethod: z.enum(["CASH", "CARD", "UPI"]).default("CASH"),
   type: z.enum(TYPES),
   tableId: z.string().uuid().nullish(),
   customerName: z.string().trim().max(80).optional().or(z.literal("")),
@@ -70,7 +72,7 @@ const createSchema = z.object({
 
 export async function POST(request: Request) {
   return api(async () => {
-    await requireUser();
+    const user = await requireUser();
     const parsed = createSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json(
@@ -78,10 +80,14 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-    const { items, type, tableId, customerName, status } = parsed.data;
+    const { items, type, tableId, customerName, status, paymentMethod } = parsed.data;
+    const restaurant = parsed.data.restaurantId
+      ? await prisma.restaurant.findFirst({ where: { OR: [{ slug: parsed.data.restaurantId }, ...( /^[0-9a-f-]{36}$/i.test(parsed.data.restaurantId) ? [{ id: parsed.data.restaurantId }] : [])] } })
+      : await prisma.restaurant.findFirst({ orderBy: [{ createdAt: "asc" }, { name: "asc" }] });
+    if (!restaurant) return NextResponse.json({ error: "Select a valid restaurant outlet." }, { status: 400 });
 
     const menuItems = await prisma.menuItem.findMany({
-      where: { id: { in: items.map((i) => i.menuItemId) }, isActive: true },
+      where: { id: { in: items.map((i) => i.menuItemId) }, restaurantId: restaurant.id, isActive: true },
     });
     if (menuItems.length !== new Set(items.map((i) => i.menuItemId)).size) {
       return NextResponse.json(
@@ -92,30 +98,38 @@ export async function POST(request: Request) {
 
     const byId = new Map(menuItems.map((m) => [m.id, m]));
     const orderStatus = status ?? "COMPLETED";
+    const orderLines = items.map((line) => {
+      const item = byId.get(line.menuItemId)!;
+      return { menuItemId: item.id, quantity: line.quantity, unitPrice: item.price, unitCost: item.cost };
+    });
+    const totalCents = orderLines.reduce((sum, line) => sum + Math.round(Number(line.unitPrice) * 100) * line.quantity, 0);
+    const totalAmount = totalCents / 100;
 
-    const order = await prisma.order.create({
-      data: {
-        type,
-        status: orderStatus,
-        tableId: type === "DINE_IN" ? tableId ?? null : null,
-        customerName: customerName || null,
-        completedAt: orderStatus === "COMPLETED" ? new Date() : null,
-        items: {
-          create: items.map((line) => {
-            const item = byId.get(line.menuItemId)!;
-            return {
-              menuItemId: item.id,
-              quantity: line.quantity,
-              unitPrice: item.price,
-              unitCost: item.cost,
-            };
-          }),
+    const order = await prisma.$transaction(async (tx) => {
+      const customer = await tx.customer.upsert({
+          where: { userId: user.id },
+          create: { userId: user.id, name: customerName || user.name, email: user.email },
+          update: { name: customerName || user.name, email: user.email },
+        });
+      return tx.order.create({
+        data: {
+          restaurantId: restaurant.id,
+          customerId: customer.id,
+          userId: user.id,
+          totalAmount,
+          type,
+          status: orderStatus,
+          tableId: type === "DINE_IN" ? tableId ?? null : null,
+          customerName: customerName || user.name,
+          completedAt: orderStatus === "COMPLETED" ? new Date() : null,
+          items: { create: orderLines },
+          payments: { create: { amount: totalAmount, method: paymentMethod, status: orderStatus === "COMPLETED" ? "PAID" : orderStatus === "CANCELLED" ? "FAILED" : "PENDING" } },
         },
-      },
-      include: {
-        table: { select: { label: true } },
-        items: { include: { menuItem: { select: { name: true } } } },
-      },
+        include: {
+          table: { select: { label: true } },
+          items: { include: { menuItem: { select: { name: true } } } },
+        },
+      });
     });
 
     invalidateAnalytics();
@@ -126,10 +140,7 @@ export async function POST(request: Request) {
         order: {
           id: order.id,
           orderNumber: order.orderNumber,
-          total: order.items.reduce(
-            (s, i) => s + i.quantity * Number(i.unitPrice),
-            0
-          ),
+          total: Number(order.totalAmount),
         },
       },
       { status: 201 }

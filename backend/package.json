@@ -5,14 +5,14 @@
   "description": "Express API for Mise Restaurant Ordering & Management",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc -p tsconfig.json",
+    "build": "prisma generate --schema ../prisma/schema.prisma && node scripts/deploy-migrations.cjs && tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "test": "tsx --test test/*.test.ts",
     "test:integration": "tsx --test test/integration.test.ts",
     "db:generate": "prisma generate --schema ../prisma/schema.prisma",
     "db:push": "prisma db push --schema ../prisma/schema.prisma",
     "db:migrate": "prisma migrate deploy --schema ../prisma/schema.prisma",
-    "db:seed": "tsx ../prisma/seed-management.ts",
+    "db:seed": "tsx ../prisma/seed-studio.ts",
     "db:seed:catalog": "tsx src/scripts/seed-catalog.ts"
   },
   "dependencies": {

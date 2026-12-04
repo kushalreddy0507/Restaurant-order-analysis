@@ -16,7 +16,7 @@ const tableSchema = z.object({ restaurantId: z.string().min(1), label: z.string(
 
 adminRoutes.use(authenticate);
 
-adminRoutes.get("/menu-items", requireRole(Role.ADMIN), asyncHandler(async (request, response) => {
+adminRoutes.get("/menu-items", requireRole(Role.ADMIN, Role.MANAGER), asyncHandler(async (request, response) => {
   const { page, limit, skip } = pagination(request, 50, 200);
   const [items, total] = await prisma.$transaction([
     prisma.menuItem.findMany({ orderBy: [{ restaurant: { name: "asc" } }, { category: { name: "asc" } }, { name: "asc" }], skip, take: limit, include: { restaurant: { select: { slug: true, name: true } }, category: { select: { name: true } } } }),
@@ -25,7 +25,7 @@ adminRoutes.get("/menu-items", requireRole(Role.ADMIN), asyncHandler(async (requ
   response.json({ items: items.map((item) => ({ ...item, price: Number(item.price), costPrice: Number(item.cost), cost: undefined, restaurantId: item.restaurant?.slug, restaurantName: item.restaurant?.name, category: item.category.name })), pagination: pageMeta(page, limit, total) });
 }));
 
-adminRoutes.post("/menu-items", requireRole(Role.ADMIN), validateBody(menuSchema), asyncHandler(async (request, response) => {
+adminRoutes.post("/menu-items", requireRole(Role.ADMIN, Role.MANAGER), validateBody(menuSchema), asyncHandler(async (request, response) => {
   const restaurant = await resolveRestaurant(request.body.restaurantId);
   if (!restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
   if (request.body.isAlcoholic && !restaurant.hasBar) throw new HttpError(400, "BAR_NOT_AVAILABLE", "This restaurant does not have a bar.");
@@ -34,7 +34,7 @@ adminRoutes.post("/menu-items", requireRole(Role.ADMIN), validateBody(menuSchema
   response.status(201).json({ item: { ...item, price: Number(item.price), costPrice: Number(item.cost), category: item.category.name } });
 }));
 
-adminRoutes.patch("/menu-items/:id", requireRole(Role.ADMIN), validateBody(menuPatchSchema), asyncHandler(async (request, response) => {
+adminRoutes.patch("/menu-items/:id", requireRole(Role.ADMIN, Role.MANAGER), validateBody(menuPatchSchema), asyncHandler(async (request, response) => {
   const existing = await prisma.menuItem.findUnique({ where: { id: request.params.id }, include: { restaurant: true } });
   if (!existing) throw new HttpError(404, "MENU_ITEM_NOT_FOUND", "Menu item not found.");
   if (request.body.isAlcoholic && !existing.restaurant?.hasBar) throw new HttpError(400, "BAR_NOT_AVAILABLE", "This restaurant does not have a bar.");
@@ -44,12 +44,12 @@ adminRoutes.patch("/menu-items/:id", requireRole(Role.ADMIN), validateBody(menuP
   response.json({ item: { ...item, price: Number(item.price), costPrice: Number(item.cost), category: item.category.name } });
 }));
 
-adminRoutes.delete("/menu-items/:id", requireRole(Role.ADMIN), asyncHandler(async (request, response) => {
+adminRoutes.delete("/menu-items/:id", requireRole(Role.ADMIN, Role.MANAGER), asyncHandler(async (request, response) => {
   await prisma.menuItem.update({ where: { id: request.params.id }, data: { isActive: false } });
   response.json({ ok: true, message: "Menu item archived; historic orders are retained." });
 }));
 
-adminRoutes.patch("/menu-items/:id/stock", requireRole(Role.ADMIN), validateBody(stockSchema), asyncHandler(async (request, response) => {
+adminRoutes.patch("/menu-items/:id/stock", requireRole(Role.ADMIN, Role.MANAGER), validateBody(stockSchema), asyncHandler(async (request, response) => {
   const result = await prisma.$transaction(async (tx) => {
     const item = await tx.menuItem.findUnique({ where: { id: request.params.id } });
     if (!item) throw new HttpError(404, "MENU_ITEM_NOT_FOUND", "Menu item not found.");

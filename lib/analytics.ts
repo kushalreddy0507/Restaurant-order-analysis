@@ -110,6 +110,10 @@ async function computeAnalytics(days: number): Promise<Analytics> {
         JOIN "OrderItem" oi ON oi."orderId" = o.id
         WHERE o.status = 'COMPLETED'
           AND o."createdAt" >= ${start}
+          AND EXISTS (
+            SELECT 1 FROM "Payment" p WHERE p."orderId" = o.id AND p."status" = 'PAID'::"PaymentStatus"
+            GROUP BY p."orderId" HAVING SUM(p."amount") >= o."totalAmount"
+          )
       `,
       prisma.$queryRaw<
         { revenue: number; orders: number }[]
@@ -121,6 +125,10 @@ async function computeAnalytics(days: number): Promise<Analytics> {
         JOIN "OrderItem" oi ON oi."orderId" = o.id
         WHERE o.status = 'COMPLETED'
           AND o."createdAt" >= ${prevStart} AND o."createdAt" < ${start}
+          AND EXISTS (
+            SELECT 1 FROM "Payment" p WHERE p."orderId" = o.id AND p."status" = 'PAID'::"PaymentStatus"
+            GROUP BY p."orderId" HAVING SUM(p."amount") >= o."totalAmount"
+          )
       `,
       prisma.$queryRaw<{ total: number; cancelled: number }[]>`
         SELECT
@@ -137,6 +145,10 @@ async function computeAnalytics(days: number): Promise<Analytics> {
         FROM "Order" o
         JOIN "OrderItem" oi ON oi."orderId" = o.id
         WHERE o.status = 'COMPLETED' AND o."createdAt" >= ${start}
+          AND EXISTS (
+            SELECT 1 FROM "Payment" p WHERE p."orderId" = o.id AND p."status" = 'PAID'::"PaymentStatus"
+            GROUP BY p."orderId" HAVING SUM(p."amount") >= o."totalAmount"
+          )
         GROUP BY 1
         ORDER BY 1
       `,
@@ -152,6 +164,10 @@ async function computeAnalytics(days: number): Promise<Analytics> {
         JOIN "MenuItem" m   ON m.id = oi."menuItemId"
         JOIN "Category" c   ON c.id = m."categoryId"
         WHERE o.status = 'COMPLETED' AND o."createdAt" >= ${start}
+          AND EXISTS (
+            SELECT 1 FROM "Payment" p WHERE p."orderId" = o.id AND p."status" = 'PAID'::"PaymentStatus"
+            GROUP BY p."orderId" HAVING SUM(p."amount") >= o."totalAmount"
+          )
         GROUP BY c.name
         ORDER BY revenue DESC
       `,
@@ -163,6 +179,10 @@ async function computeAnalytics(days: number): Promise<Analytics> {
         FROM "Order" o
         JOIN "OrderItem" oi ON oi."orderId" = o.id
         WHERE o.status = 'COMPLETED' AND o."createdAt" >= ${start}
+          AND EXISTS (
+            SELECT 1 FROM "Payment" p WHERE p."orderId" = o.id AND p."status" = 'PAID'::"PaymentStatus"
+            GROUP BY p."orderId" HAVING SUM(p."amount") >= o."totalAmount"
+          )
         GROUP BY o.type
       `,
       prisma.$queryRaw<
@@ -193,6 +213,10 @@ async function computeAnalytics(days: number): Promise<Analytics> {
         WHERE m."isActive" = true
           AND o.status = 'COMPLETED'
           AND o."createdAt" >= ${start}
+          AND EXISTS (
+            SELECT 1 FROM "Payment" p WHERE p."orderId" = o.id AND p."status" = 'PAID'::"PaymentStatus"
+            GROUP BY p."orderId" HAVING SUM(p."amount") >= o."totalAmount"
+          )
         GROUP BY m.id, m.name, c.name, m.price, m.cost
         ORDER BY revenue DESC
       `,
@@ -203,6 +227,10 @@ async function computeAnalytics(days: number): Promise<Analytics> {
           COUNT(*)::int                         AS orders
         FROM "Order" o
         WHERE o.status = 'COMPLETED' AND o."createdAt" >= ${start}
+          AND EXISTS (
+            SELECT 1 FROM "Payment" p WHERE p."orderId" = o.id AND p."status" = 'PAID'::"PaymentStatus"
+            GROUP BY p."orderId" HAVING SUM(p."amount") >= o."totalAmount"
+          )
         GROUP BY 1, 2
         ORDER BY 1, 2
       `,

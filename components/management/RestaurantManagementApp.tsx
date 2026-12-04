@@ -20,6 +20,9 @@ const STORAGE_KEY = "mise-restaurant-session-v1";
 const DashboardSection = dynamic(() => import("./DashboardSection").then((module) => module.DashboardSection), {
   loading: () => <div className="mg-loading" role="status"><LoaderCircle size={18} /> Loading dashboard…</div>,
 });
+const StudioAnalyticsSection = dynamic(() => import("./StudioAnalyticsSection").then((module) => module.StudioAnalyticsSection), {
+  loading: () => <div className="mg-loading" role="status"><LoaderCircle size={18} /> Loading analytics…</div>,
+});
 
 function initialRange() {
   const end = new Date();
@@ -134,7 +137,7 @@ export default function RestaurantManagementApp() {
       try {
         const { data } = await apiClient.post<{ token: string }>("/events/token", { restaurantId: state.selectedRestaurantId });
         if (stopped) return;
-        const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:4100/api/v1";
+        const base = process.env.NEXT_PUBLIC_API_BASE_URL || (process.env.NODE_ENV === "development" ? "http://127.0.0.1:4100/api/v1" : "/api/v1");
         stream?.close();
         stream = new EventSource(`${base}/events/stream?token=${encodeURIComponent(data.token)}`, { withCredentials: true });
         stream.addEventListener("order", () => { void refreshOrders(state.selectedRestaurantId!); });
@@ -308,7 +311,7 @@ export default function RestaurantManagementApp() {
     } catch (error) { setFeedback(apiErrorMessage(error, "Could not seat this reservation.")); }
   }
 
-  async function placeOrder() {
+  async function placeOrder(paymentMethod: "CASH" | "CARD" | "UPI" = "CASH") {
     if (placingOrder || !state || !restaurant || !state.orderType) return;
     if (state.orderType === "DINE_IN" && !activeReservation) { setSection("reservation"); setFeedback("Reserve a table before placing a dine-in order."); return; }
     const entries = Object.entries(state.cart).filter(([, quantity]) => quantity > 0);
@@ -320,6 +323,7 @@ export default function RestaurantManagementApp() {
         mode: state.orderType === "DINE_IN" ? "DINE_IN" : "ONLINE",
         ...(state.orderType === "DINE_IN" ? {} : { subtype: state.orderType }),
         ...(state.orderType === "DINE_IN" ? { tableId: activeReservation?.tableId, reservationId: activeReservation?.id } : {}),
+        paymentMethod,
         items: entries.map(([menuItemId, quantity]) => ({ menuItemId, quantity })),
       };
       const { data } = await apiClient.post<{ order: Order }>("/orders", body);
@@ -418,8 +422,9 @@ export default function RestaurantManagementApp() {
   return <ManagementShell restaurant={restaurant} orderType={state.orderType} activeSection={section} cartCount={Object.values(state.cart).reduce((sum, count) => sum + count, 0)} role={user!.role} userName={user!.name} onSection={setSection} onChangeRestaurant={changeRestaurant} onLogout={() => void signOut()} reservationLabel={tableReservation}>
     {section === "reservation" ? <BookingSection restaurantId={restaurant.id} tables={tables} reservations={state.reservations} activeReservationId={state.activeReservationId} canManageReservations={isStaff} onReserve={reserveTable} onCancel={cancelReservation} onSeat={seatReservation} onContinue={() => setSection("menu")} /> : null}
     {["menu", "customer-favourites", "specials", "my-favourites"].includes(section) ? <MenuSection items={restaurantItems} view={viewForSection} soldCounts={menuSoldCounts} favourites={state.favourites} onToggleFavourite={(itemId) => void toggleFavourite(itemId)} onAdd={addToCart} hasBar={restaurant.hasBar} cart={state.cart} onRemove={removeFromCart} cartTotal={cartTotal} onCheckout={() => void placeOrder()} checkoutBusy={placingOrder} orderType={state.orderType} hasActiveReservation={Boolean(activeReservation)} customerFavouriteIds={customerFavouriteIds} specialItemIds={visibleSpecialItemIds} /> : null}
-    {section === "orders" ? <OrdersSection restaurantId={restaurant.id} state={state} currentItems={restaurantItems} cartTotal={cartTotal} canManageOrders={isStaff} canRequestRefund={user?.role === "CUSTOMER"} onAdd={addToCart} onRemove={removeFromCart} onCheckout={() => void placeOrder()} checkoutBusy={placingOrder} onAdvance={(id) => void advanceOrder(id)} onCancel={(id) => void cancelOrder(id)} onRequestRefund={(orderId, itemId, reason) => void requestRefund(orderId, itemId, reason)} /> : null}
+    {section === "orders" ? <OrdersSection restaurantId={restaurant.id} state={state} currentItems={restaurantItems} cartTotal={cartTotal} canManageOrders={isStaff} canRequestRefund={user?.role === "CUSTOMER"} onAdd={addToCart} onRemove={removeFromCart} onCheckout={(method) => void placeOrder(method)} checkoutBusy={placingOrder} onAdvance={(id) => void advanceOrder(id)} onCancel={(id) => void cancelOrder(id)} onRequestRefund={(orderId, itemId, reason) => void requestRefund(orderId, itemId, reason)} /> : null}
     {section === "dashboard" && isAdmin ? <RoleRoute allow={["ADMIN"]}><DashboardSection state={state} restaurantId={restaurant.id} range={dashboardRange} onRange={setDashboardRange} onRefund={(itemId) => void refundOneUnit(itemId)} onDownload={downloadDataset} refundRequests={refundRequests} onReviewRefund={(id, status) => void reviewRefund(id, status)} apiData={dashboardData} analyticsLoading={dashboardLoading} analyticsError={dashboardError} /></RoleRoute> : null}
+    {section === "studio-analytics" && (user?.role === "ADMIN" || user?.role === "MANAGER") ? <RoleRoute allow={["ADMIN", "MANAGER"]}><StudioAnalyticsSection restaurants={restaurants} /></RoleRoute> : null}
     {feedback ? <div className="mg-toast"><CircleCheck size={17} /><span>{feedback}</span><button onClick={() => setFeedback("")} aria-label="Dismiss notification">×</button></div> : null}
   </ManagementShell>;
 }
