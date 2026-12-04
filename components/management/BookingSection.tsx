@@ -39,7 +39,7 @@ export function BookingSection({ restaurantId, tables, reservations, activeReser
       .then(({ data }) => { if (current) setAvailable(data.tables); })
       .catch(() => { if (current) { setAvailable([]); setAvailabilityError("We could not check live table availability. Please try again."); } });
     return () => { current = false; };
-  }, [restaurantId, date, time, partySize, editing]);
+  }, [restaurantId, date, time, partySize, editing, reservations]);
 
   useEffect(() => {
     if (!available.some((table) => table.id === selectedTableId)) setSelectedTableId(available[0]?.id ?? "");

@@ -14,7 +14,7 @@ const VIEW_COPY: Record<MenuView, { eyebrow: string; title: string; subtitle: st
   "my-favourites": { eyebrow: "YOUR LITTLE BLACK BOOK", title: "My favourites", subtitle: "All the dishes you saved for next time." },
 };
 
-export function MenuSection({ items, view, soldCounts, favourites, onToggleFavourite, onAdd, hasBar, cart, onRemove, cartTotal, onCheckout, orderType, hasActiveReservation, customerFavouriteIds, specialItemIds }: {
+export function MenuSection({ items, view, soldCounts, favourites, onToggleFavourite, onAdd, hasBar, cart, onRemove, cartTotal, onCheckout, checkoutBusy = false, orderType, hasActiveReservation, customerFavouriteIds, specialItemIds }: {
   items: MenuItem[];
   view: MenuView;
   soldCounts: Map<string, number>;
@@ -26,6 +26,7 @@ export function MenuSection({ items, view, soldCounts, favourites, onToggleFavou
   onRemove: (itemId: string) => void;
   cartTotal: number;
   onCheckout: () => void;
+  checkoutBusy?: boolean;
   orderType: string | null;
   hasActiveReservation: boolean;
   customerFavouriteIds?: string[];
@@ -73,19 +74,20 @@ export function MenuSection({ items, view, soldCounts, favourites, onToggleFavou
           <div className="mg-menu-results-line"><span>{filtered.length} items</span>{hasBar ? <span><Wine size={13} /> Bar dishes are available</span> : <span>Bar items hidden at this restaurant</span>}</div>
           {filtered.length ? <div className="mg-item-grid">{filtered.map((item) => <ItemCard key={item.id} item={item} countSold={view === "customer-favourites" ? soldCounts.get(item.id) ?? 0 : undefined} ribbon={view === "customer-favourites" ? "Customer Favourite" : view === "specials" ? "Chef's Special" : undefined} countInCart={cart[item.id] ?? 0} isFavourite={favourites.includes(item.id)} onToggleFavourite={() => onToggleFavourite(item.id)} onAdd={() => onAdd(item)} onRemove={() => onRemove(item.id)} />)}</div> : <Panel className="mg-empty"><span>{view === "my-favourites" ? "♡" : "⌕"}</span><strong>{view === "my-favourites" ? "No favourites yet" : "No dishes match these filters"}</strong><small>{view === "my-favourites" ? "Tap the heart on any menu item to save it." : "Try a different search or clear one of the filters."}</small></Panel>}
         </div>
-        <CartPanel items={items} cart={cart} onAdd={onAdd} onRemove={onRemove} total={cartTotal} onCheckout={onCheckout} orderType={orderType} hasActiveReservation={hasActiveReservation} />
+        <CartPanel items={items} cart={cart} onAdd={onAdd} onRemove={onRemove} total={cartTotal} onCheckout={onCheckout} checkoutBusy={checkoutBusy} orderType={orderType} hasActiveReservation={hasActiveReservation} />
       </div>
     </div>
   );
 }
 
-export function CartPanel({ items, cart, onAdd, onRemove, total, onCheckout, orderType, hasActiveReservation }: {
+export function CartPanel({ items, cart, onAdd, onRemove, total, onCheckout, checkoutBusy = false, orderType, hasActiveReservation }: {
   items: MenuItem[];
   cart: Record<string, number>;
   onAdd: (item: MenuItem) => void;
   onRemove: (itemId: string) => void;
   total: number;
   onCheckout?: () => void;
+  checkoutBusy?: boolean;
   orderType?: string | null;
   hasActiveReservation?: boolean;
 }) {
@@ -95,7 +97,7 @@ export function CartPanel({ items, cart, onAdd, onRemove, total, onCheckout, ord
     <aside className="mg-cart-panel"><div className="mg-cart-heading"><div><span className="mg-kicker">YOUR SELECTION</span><h2>Current order <span>{cartRows.reduce((sum, row) => sum + row.quantity, 0)}</span></h2></div><span className="mg-cart-bag">⌑</span></div>
       {cartRows.length ? <div className="mg-cart-lines">{cartRows.map(({ item, quantity }) => <div key={item.id} className="mg-cart-line"><span className="mg-cart-emoji">{item.emoji}</span><div className="mg-cart-line-info"><strong>{item.name}</strong><small>₹{item.price} each</small><div className="mg-qty-control"><button onClick={() => onRemove(item.id)} aria-label={`Decrease ${item.name}`}>−</button><span>{quantity}</span><button onClick={() => onAdd(item)} disabled={quantity >= item.stockQuantity} aria-label={`Increase ${item.name}`}>+</button></div></div><b>₹{item.price * quantity}</b></div>)}</div> : <div className="mg-cart-empty"><span>🛍️</span><strong>Your order is waiting</strong><small>Tap “Add” on any dish to start.</small></div>}
       <div className="mg-cart-totals"><div><span>Subtotal</span><span>₹{total.toLocaleString("en-IN")}</span></div><div><span>Taxes</span><span>Included</span></div><div className="mg-cart-total"><strong>Total</strong><strong>₹{total.toLocaleString("en-IN")}</strong></div></div>
-      {onCheckout ? <><button className="mg-btn mg-btn-primary mg-checkout" onClick={onCheckout} disabled={!cartRows.length || requiresReservation}>{requiresReservation ? "Reserve a table first" : "Place my order"}<span>₹{total.toLocaleString("en-IN")}</span></button><small className="mg-cart-note">{orderType === "DINE_IN" ? "Order will be sent to your reserved table." : "Your spot in the kitchen queue is confirmed at checkout."}</small></> : <a className="mg-cart-view-orders" href="#orders">View current order <ArrowRight size={14} /></a>}
+      {onCheckout ? <><button className="mg-btn mg-btn-primary mg-checkout" onClick={onCheckout} disabled={!cartRows.length || requiresReservation || checkoutBusy}>{checkoutBusy ? "Sending your order…" : requiresReservation ? "Reserve a table first" : "Place my order"}<span>₹{total.toLocaleString("en-IN")}</span></button><small className="mg-cart-note">{orderType === "DINE_IN" ? "Order will be sent to your reserved table." : "Your spot in the kitchen queue is confirmed at checkout."}</small></> : <a className="mg-cart-view-orders" href="#orders">View current order <ArrowRight size={14} /></a>}
     </aside>
   );
 }

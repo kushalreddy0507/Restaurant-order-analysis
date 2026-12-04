@@ -26,7 +26,7 @@ function OrderCard({ order, isQueueHead, queuePosition, canManageOrders, canRequ
   </article>;
 }
 
-export function OrdersSection({ restaurantId, state, currentItems, cartTotal, canManageOrders, canRequestRefund, onAdd, onRemove, onCheckout, onAdvance, onCancel, onRequestRefund }: {
+export function OrdersSection({ restaurantId, state, currentItems, cartTotal, canManageOrders, canRequestRefund, onAdd, onRemove, onCheckout, checkoutBusy = false, onAdvance, onCancel, onRequestRefund }: {
   restaurantId: string;
   state: ManagementState;
   currentItems: MenuItem[];
@@ -36,6 +36,7 @@ export function OrdersSection({ restaurantId, state, currentItems, cartTotal, ca
   onAdd: (item: MenuItem) => void;
   onRemove: (itemId: string) => void;
   onCheckout: () => void;
+  checkoutBusy?: boolean;
   onAdvance: (orderId: string) => void;
   onCancel: (orderId: string) => void;
   onRequestRefund: (orderId: string, orderItemId: string, reason: string) => void;
@@ -49,6 +50,6 @@ export function OrdersSection({ restaurantId, state, currentItems, cartTotal, ca
       {state.orderType !== "DINE_IN" && queue.length ? <Panel className="mg-kitchen-queue"><div className="mg-queue-heading"><div><span className="mg-kicker">LIVE KITCHEN QUEUE</span><h2>We’ve got your order.</h2><p>Orders are prepared in the order they arrive.</p></div><span className="mg-queue-count">{Math.max(queue.length, ...queue.map((order) => order.queuePosition ?? 0))}<small>in line</small></span></div><div className="mg-queue-progress">{queue.slice(0, 6).map((order, index) => <div className={`mg-queue-node ${queuePosition(order) === 1 ? "first" : ""}`} key={order.id}><span>{queuePosition(order) === 1 ? <Clock3 size={15} /> : queuePosition(order)}</span><small>{queuePosition(order) === 1 ? "Up next" : `#${order.orderNumber}`}</small></div>)}</div></Panel> : null}
       <Panel><PanelHeading title="Order history" hint="The latest activity at this restaurant." />{orders.length ? <div className="mg-order-list">{orders.map((order) => <OrderCard key={order.id} order={order} isQueueHead={queuePosition(order) === 1} queuePosition={queuePosition(order) || undefined} canManageOrders={canManageOrders} canRequestRefund={canRequestRefund} onAdvance={() => onAdvance(order.id)} onCancel={() => onCancel(order.id)} onRequestRefund={onRequestRefund} />)}</div> : <div className="mg-empty"><span>⌑</span><strong>No orders just yet</strong><small>Explore the menu and place your first order.</small></div>}</Panel>
       {state.orderType !== "DINE_IN" && queue.length ? <Panel className="mg-queue-rule"><Check size={17} /><div><strong>FIFO ordering is on</strong><small>The kitchen can only advance the oldest active online order. Your queue position moves as orders are completed.</small></div></Panel> : null}
-    </div><div className="mg-order-cart-column"><CartPanel items={currentItems} cart={state.cart} onAdd={onAdd} onRemove={onRemove} total={cartTotal} onCheckout={onCheckout} orderType={state.orderType} hasActiveReservation={Boolean(state.activeReservationId)} /><div className="mg-order-help"><span>✦</span><div><strong>Need a hand?</strong><small>Ask our team and we’ll be happy to help.</small></div></div></div></div>
+    </div><div className="mg-order-cart-column"><CartPanel items={currentItems} cart={state.cart} onAdd={onAdd} onRemove={onRemove} total={cartTotal} onCheckout={onCheckout} checkoutBusy={checkoutBusy} orderType={state.orderType} hasActiveReservation={Boolean(state.activeReservationId)} /><div className="mg-order-help"><span>✦</span><div><strong>Need a hand?</strong><small>Ask our team and we’ll be happy to help.</small></div></div></div></div>
   </div>;
 }

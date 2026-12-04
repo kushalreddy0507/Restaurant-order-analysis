@@ -1,22 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CircleCheck, LoaderCircle, RefreshCw } from "lucide-react";
 import type { AppSection, ManagementState, MenuItem, Order, OrderLine, OrderStatus, OrderType, Reservation, RestaurantTable, Restaurant } from "@/lib/management/model";
 import { activeOnlineOrders, dateKey, getCustomerRankings, type DateRange } from "@/lib/management/analytics";
-import { SAMPLE_DATASET_ROWS } from "@/lib/management/sample-data";
 import { apiClient, apiErrorMessage } from "@/lib/management/api-client";
 import { useAuth } from "@/components/auth/AuthContext";
 import { RoleRoute } from "@/components/auth/RoleRoute";
 import { BookingSection } from "./BookingSection";
-import { DashboardSection, type DashboardApiData } from "./DashboardSection";
+import type { DashboardApiData } from "./DashboardSection";
 import { ManagementShell } from "./ManagementShell";
 import { MenuSection } from "./MenuSection";
 import { OrdersSection } from "./OrdersSection";
 import { ModePicker, RestaurantPicker } from "./StartScreens";
 
 const STORAGE_KEY = "mise-restaurant-session-v1";
+const DashboardSection = dynamic(() => import("./DashboardSection").then((module) => module.DashboardSection), {
+  loading: () => <div className="mg-loading" role="status"><LoaderCircle size={18} /> Loading dashboard…</div>,
+});
 
 function initialRange() {
   const end = new Date();
@@ -38,6 +41,10 @@ export default function RestaurantManagementApp() {
   const [dashboardLoading, setDashboardLoading] = useState(false);
   const [dashboardError, setDashboardError] = useState("");
   const [dashboardRefresh, setDashboardRefresh] = useState(0);
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const dashboardRefundsLoaded = useRef(false);
+  const lastDashboardRefresh = useRef(0);
+  const restaurantLoadId = useRef(0);
   const [rankedRestaurantId, setRankedRestaurantId] = useState<string | null>(null);
   const [rankedItems, setRankedItems] = useState<Array<{ id: string; orderCount: number }>>([]);
   const [specialRestaurantId, setSpecialRestaurantId] = useState<string | null>(null);
@@ -54,70 +61,58 @@ export default function RestaurantManagementApp() {
     return data.orders;
   }, [user?.role]);
 
-  const refreshRestaurantData = useCallback(async (restaurantId: string) => {
-    if (!user) return;
-    const orderEndpoint = user.role === "CUSTOMER" ? "/orders/me" : "/orders";
-    const [menuResponse, orderResponse, reservationResponse] = await Promise.all([
-      apiClient.get<{ items: MenuItem[] }>(`/restaurants/${restaurantId}/menu`, { params: { limit: 250 } }),
-      apiClient.get<{ orders: Order[] }>(orderEndpoint, { params: { restaurantId, limit: 100 } }),
-      apiClient.get<{ reservations: Reservation[] }>("/reservations", { params: { restaurantId, limit: 200 } }),
-    ]);
+  const refreshMenuItems = useCallback(async (restaurantId: string) => {
+    const { data } = await apiClient.get<{ items: MenuItem[] }>(`/restaurants/${restaurantId}/menu`, { params: { limit: 250 } });
+    setState((current) => current?.selectedRestaurantId === restaurantId ? {
+      ...current,
+      menuItems: [...current.menuItems.filter((item) => item.restaurantId !== restaurantId), ...data.items],
+    } : current);
+  }, []);
+
+  const refreshOrders = useCallback(async (restaurantId: string) => {
+    const orders = await getOrderList(restaurantId);
     setState((current) => current ? {
       ...current,
-      menuItems: [...current.menuItems.filter((item) => item.restaurantId !== restaurantId), ...menuResponse.data.items],
-      orders: [...current.orders.filter((order) => order.restaurantId !== restaurantId), ...orderResponse.data.orders],
-      reservations: [...current.reservations.filter((reservation) => reservation.restaurantId !== restaurantId), ...reservationResponse.data.reservations],
+      orders: [...current.orders.filter((order) => order.restaurantId !== restaurantId), ...orders],
     } : current);
-    const tableResponse = await apiClient.get<{ tables: RestaurantTable[] }>(`/restaurants/${restaurantId}/tables`);
-    setTables((current) => [...current.filter((table) => table.restaurantId !== restaurantId), ...tableResponse.data.tables.map((table) => ({ ...table, restaurantId }))]);
     setDashboardRefresh((version) => version + 1);
-  }, [user]);
+  }, [getOrderList]);
 
   const loadData = useCallback(async () => {
     setReady(false);
     setLoadError("");
     try {
       const saved = typeof window !== "undefined" ? JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "{}") as { selectedRestaurantId?: string; orderType?: OrderType } : {};
-      const [restaurantResponse, orderResponse, reservationResponse, favouriteResponse] = await Promise.all([
-        apiClient.get<{ restaurants: Restaurant[] }>("/restaurants", { params: { limit: 100 } }),
-        getOrderList(),
-        apiClient.get<{ reservations: Reservation[] }>("/reservations", { params: { limit: 200 } }),
-        apiClient.get<{ favourites: string[] }>("/favourites"),
-      ]);
+      const restaurantResponse = await apiClient.get<{ restaurants: Restaurant[] }>("/restaurants", { params: { limit: 100 } });
       const nextRestaurants = restaurantResponse.data.restaurants;
-      const nextMenus = await Promise.all(nextRestaurants.map(async (restaurant) => {
-        const { data } = await apiClient.get<{ items: MenuItem[] }>(`/restaurants/${restaurant.id}/menu`, { params: { limit: 250 } });
-        return data.items;
-      }));
       const selectedId = nextRestaurants.some((restaurant) => restaurant.id === saved.selectedRestaurantId) ? saved.selectedRestaurantId ?? null : null;
-      const nextReservations = reservationResponse.data.reservations;
+      const [nextOrders, nextReservations, nextFavourites, menuResponse, tableResponse] = await Promise.all([
+        selectedId ? getOrderList(selectedId) : Promise.resolve([]),
+        selectedId ? apiClient.get<{ reservations: Reservation[] }>("/reservations", { params: { restaurantId: selectedId, limit: 200 } }).then(({ data }) => data.reservations) : Promise.resolve([]),
+        selectedId ? apiClient.get<{ favourites: string[] }>("/favourites", { params: { restaurantId: selectedId } }).then(({ data }) => data.favourites) : Promise.resolve([]),
+        selectedId ? apiClient.get<{ items: MenuItem[] }>(`/restaurants/${selectedId}/menu`, { params: { limit: 250 } }).catch(() => null) : Promise.resolve(null),
+        selectedId ? apiClient.get<{ tables: RestaurantTable[] }>(`/restaurants/${selectedId}/tables`).catch(() => null) : Promise.resolve(null),
+      ]);
       const preferredReservation = nextReservations.find((reservation) => reservation.restaurantId === selectedId && ["RESERVED", "OCCUPIED"].includes(reservation.status));
       setRestaurants(nextRestaurants);
       setState({
-        menuItems: nextMenus.flat(),
-        orders: orderResponse,
+        menuItems: menuResponse?.data.items ?? [],
+        orders: nextOrders,
         reservations: nextReservations,
-        favourites: favouriteResponse.data.favourites,
+        favourites: nextFavourites,
         cart: {},
         selectedRestaurantId: selectedId,
         orderType: selectedId ? saved.orderType ?? null : null,
         activeReservationId: preferredReservation?.id ?? null,
       });
-      if (selectedId) {
-        const { data } = await apiClient.get<{ tables: RestaurantTable[] }>(`/restaurants/${selectedId}/tables`);
-        setTables(data.tables.map((table) => ({ ...table, restaurantId: selectedId })));
-      }
-      if (user?.role === "ADMIN") {
-        const { data } = await apiClient.get<{ refunds: RefundRequest[] }>("/refunds", { params: { status: "REQUESTED", limit: 100 } });
-        setRefundRequests(data.refunds);
-      }
+      setTables(tableResponse?.data.tables.map((table) => ({ ...table, restaurantId: selectedId! })) ?? []);
       setSection(saved.orderType === "DINE_IN" && selectedId && !preferredReservation ? "reservation" : "menu");
     } catch (error) {
       setLoadError(apiErrorMessage(error, "The restaurant service could not be reached."));
     } finally {
       setReady(true);
     }
-  }, [getOrderList, user?.role]);
+  }, [getOrderList]);
 
   useEffect(() => { if (user) void loadData(); }, [user?.id, user?.role, loadData]);
 
@@ -142,13 +137,13 @@ export default function RestaurantManagementApp() {
         const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:4100/api/v1";
         stream?.close();
         stream = new EventSource(`${base}/events/stream?token=${encodeURIComponent(data.token)}`, { withCredentials: true });
-        stream.addEventListener("order", () => { void refreshRestaurantData(state.selectedRestaurantId!); });
+        stream.addEventListener("order", () => { void refreshOrders(state.selectedRestaurantId!); });
       } catch { /* The app remains usable if a live event stream is unavailable. */ }
     };
     void connect();
     const renewal = window.setInterval(() => { stream?.close(); void connect(); }, 45_000);
     return () => { stopped = true; window.clearInterval(renewal); stream?.close(); };
-  }, [user, state?.selectedRestaurantId, refreshRestaurantData]);
+  }, [user, state?.selectedRestaurantId, refreshOrders]);
 
   const restaurant = state?.selectedRestaurantId ? restaurants.find((item) => item.id === state.selectedRestaurantId) ?? null : null;
   const restaurantItems = useMemo(() => state && restaurant ? state.menuItems.filter((item) => item.restaurantId === restaurant.id && (restaurant.hasBar || !item.isBar)) : [], [state, restaurant]);
@@ -182,22 +177,22 @@ export default function RestaurantManagementApp() {
     let active = true;
     setDashboardLoading(true);
     setDashboardError("");
+    const refresh = dashboardRefresh > lastDashboardRefresh.current;
+    lastDashboardRefresh.current = dashboardRefresh;
     const params = { restaurantId: restaurant.id, from: dashboardRange.from, to: dashboardRange.to, mode: dashboardRange.type };
+    const refundsRequest = dashboardRefundsLoaded.current
+      ? Promise.resolve(null)
+      : apiClient.get<{ refunds: RefundRequest[] }>("/refunds", { params: { status: "REQUESTED", limit: 100 } }).catch(() => null);
     Promise.all([
-      apiClient.get("/analytics/summary", { params }),
-      apiClient.get("/analytics/revenue-by-item", { params }),
-      apiClient.get("/analytics/top-items", { params }),
-      apiClient.get("/analytics/revenue-timeline", { params }),
-      apiClient.get("/analytics/stock", { params }),
-    ]).then(([summary, revenue, top, timeline, stock]) => {
+      apiClient.get<DashboardApiData>("/analytics/dashboard", { params: { ...params, ...(refresh ? { refresh: 1 } : {}) } }),
+      refundsRequest,
+    ]).then(([dashboard, refunds]) => {
       if (!active) return;
-      setDashboardData({
-        summary: summary.data,
-        revenueItems: revenue.data.items,
-        topItems: top.data.items,
-        timeline: timeline.data.timeline,
-        stock: stock.data.items,
-      });
+      setDashboardData(dashboard.data);
+      if (refunds) {
+        setRefundRequests(refunds.data.refunds);
+        dashboardRefundsLoaded.current = true;
+      }
     }).catch((error) => {
       if (active) setDashboardError(apiErrorMessage(error, "Live analytics could not be loaded."));
     }).finally(() => {
@@ -211,11 +206,27 @@ export default function RestaurantManagementApp() {
   }
 
   async function chooseRestaurant(id: string) {
+    const requestId = ++restaurantLoadId.current;
     updateState((current) => ({ ...current, selectedRestaurantId: id, orderType: null, activeReservationId: null, cart: {} }));
+    setTables([]);
     setSection("menu");
     try {
-      const { data } = await apiClient.get<{ tables: RestaurantTable[] }>(`/restaurants/${id}/tables`);
-      setTables(data.tables.map((table) => ({ ...table, restaurantId: id })));
+      const [menuResponse, tableResponse, orders, reservationResponse, favouriteResponse] = await Promise.all([
+        apiClient.get<{ items: MenuItem[] }>(`/restaurants/${id}/menu`, { params: { limit: 250 } }),
+        apiClient.get<{ tables: RestaurantTable[] }>(`/restaurants/${id}/tables`),
+        getOrderList(id),
+        apiClient.get<{ reservations: Reservation[] }>("/reservations", { params: { restaurantId: id, limit: 200 } }),
+        apiClient.get<{ favourites: string[] }>("/favourites", { params: { restaurantId: id } }),
+      ]);
+      if (requestId !== restaurantLoadId.current) return;
+      updateState((current) => ({
+        ...current,
+        menuItems: menuResponse.data.items,
+        orders,
+        reservations: reservationResponse.data.reservations,
+        favourites: favouriteResponse.data.favourites,
+      }));
+      setTables(tableResponse.data.tables.map((table) => ({ ...table, restaurantId: id })));
     } catch (error) { setFeedback(apiErrorMessage(error, "Could not load restaurant tables.")); }
   }
 
@@ -225,6 +236,7 @@ export default function RestaurantManagementApp() {
   }
 
   function changeRestaurant() {
+    restaurantLoadId.current += 1;
     updateState((current) => ({ ...current, selectedRestaurantId: null, orderType: null, activeReservationId: null, cart: {} }));
     setTables([]);
     setSection("menu");
@@ -233,11 +245,22 @@ export default function RestaurantManagementApp() {
   async function toggleFavourite(itemId: string) {
     if (!restaurant || !state) return;
     const wasFavourite = state.favourites.includes(itemId);
+    updateState((current) => ({
+      ...current,
+      favourites: wasFavourite ? current.favourites.filter((id) => id !== itemId) : [...current.favourites, itemId],
+    }));
     try {
       if (wasFavourite) await apiClient.delete(`/favourites/${itemId}`);
       else await apiClient.post("/favourites", { restaurantId: restaurant.id, menuItemId: itemId });
-      updateState((current) => ({ ...current, favourites: wasFavourite ? current.favourites.filter((id) => id !== itemId) : [...current.favourites, itemId] }));
-    } catch (error) { setFeedback(apiErrorMessage(error, "Could not update your favourites.")); }
+    } catch (error) {
+      updateState((current) => ({
+        ...current,
+        favourites: wasFavourite
+          ? current.favourites.includes(itemId) ? current.favourites : [...current.favourites, itemId]
+          : current.favourites.filter((id) => id !== itemId),
+      }));
+      setFeedback(apiErrorMessage(error, "Could not update your favourites."));
+    }
   }
 
   function addToCart(item: MenuItem) {
@@ -265,7 +288,6 @@ export default function RestaurantManagementApp() {
       const { data } = input.id ? await apiClient.patch<{ reservation: Reservation }>(route, payload) : await apiClient.post<{ reservation: Reservation }>(route, payload);
       updateState((current) => ({ ...current, reservations: [data.reservation, ...current.reservations.filter((reservation) => reservation.id !== data.reservation.id)], activeReservationId: data.reservation.id }));
       setFeedback(`Reservation confirmed · ${data.reservation.bookingCode ?? data.reservation.id}`);
-      await refreshRestaurantData(restaurant.id);
       return true;
     } catch (error) { setFeedback(apiErrorMessage(error, "The table could not be reserved.")); return false; }
   }
@@ -275,7 +297,6 @@ export default function RestaurantManagementApp() {
       await apiClient.delete(`/reservations/${id}`);
       updateState((current) => ({ ...current, reservations: current.reservations.map((reservation) => reservation.id === id ? { ...reservation, status: "CANCELLED" } : reservation), activeReservationId: current.activeReservationId === id ? null : current.activeReservationId }));
       setFeedback("Reservation cancelled. The table is available again.");
-      if (restaurant) await refreshRestaurantData(restaurant.id);
     } catch (error) { setFeedback(apiErrorMessage(error, "The reservation could not be cancelled.")); }
   }
 
@@ -288,10 +309,11 @@ export default function RestaurantManagementApp() {
   }
 
   async function placeOrder() {
-    if (!state || !restaurant || !state.orderType) return;
+    if (placingOrder || !state || !restaurant || !state.orderType) return;
     if (state.orderType === "DINE_IN" && !activeReservation) { setSection("reservation"); setFeedback("Reserve a table before placing a dine-in order."); return; }
     const entries = Object.entries(state.cart).filter(([, quantity]) => quantity > 0);
     if (!entries.length) return;
+    setPlacingOrder(true);
     try {
       const body = {
         restaurantId: restaurant.id,
@@ -301,18 +323,32 @@ export default function RestaurantManagementApp() {
         items: entries.map(([menuItemId, quantity]) => ({ menuItemId, quantity })),
       };
       const { data } = await apiClient.post<{ order: Order }>("/orders", body);
-      updateState((current) => ({ ...current, orders: [data.order, ...current.orders.filter((order) => order.id !== data.order.id)], cart: {} }));
-      setSection("orders");
+      updateState((current) => {
+        if (current.selectedRestaurantId !== restaurant.id) return current;
+        const quantities = new Map(entries);
+        return {
+          ...current,
+          orders: [data.order, ...current.orders.filter((order) => order.id !== data.order.id)],
+          menuItems: current.menuItems.map((item) => quantities.has(item.id)
+            ? { ...item, stockQuantity: Math.max(0, item.stockQuantity - (quantities.get(item.id) ?? 0)) }
+            : item),
+          cart: {},
+        };
+      });
+      if (state.selectedRestaurantId === restaurant.id) setSection("orders");
       setFeedback(`${state.orderType === "DINE_IN" ? "Order sent to the kitchen" : "Order placed"} · #${data.order.orderNumber}${data.order.queuePosition ? ` · queue ${data.order.queuePosition}` : ""}`);
-      await refreshRestaurantData(restaurant.id);
+      setDashboardRefresh((version) => version + 1);
     } catch (error) { setFeedback(apiErrorMessage(error, "Your order could not be placed.")); }
+    finally { setPlacingOrder(false); }
   }
 
   async function cancelOrder(orderId: string) {
     try {
-      await apiClient.patch(`/orders/${orderId}/status`, { status: "CANCELLED" });
+      const { data } = await apiClient.patch<{ order: Order }>(`/orders/${orderId}/status`, { status: "CANCELLED" });
+      updateState((current) => ({ ...current, orders: current.orders.map((order) => order.id === orderId ? data.order : order) }));
       setFeedback("Order cancelled and stock restored.");
-      if (restaurant) await refreshRestaurantData(restaurant.id);
+      if (restaurant) await refreshMenuItems(restaurant.id);
+      setDashboardRefresh((version) => version + 1);
     } catch (error) { setFeedback(apiErrorMessage(error, "This order could not be cancelled.")); }
   }
 
@@ -321,9 +357,10 @@ export default function RestaurantManagementApp() {
     if (!requested) return;
     const next: Record<OrderStatus, OrderStatus> = { PLACED: "PREPARING", PREPARING: "READY", READY: requested.type === "DINE_IN" ? "SERVED" : "DELIVERED", DELIVERED: "DELIVERED", SERVED: "SERVED", CANCELLED: "CANCELLED" };
     try {
-      await apiClient.patch(`/orders/${orderId}/status`, { status: next[requested.status] });
+      const { data } = await apiClient.patch<{ order: Order }>(`/orders/${orderId}/status`, { status: next[requested.status] });
+      updateState((current) => ({ ...current, orders: current.orders.map((order) => order.id === orderId ? data.order : order) }));
       setFeedback(`Order #${requested.orderNumber} moved to ${next[requested.status].toLowerCase()}.`);
-      if (restaurant) await refreshRestaurantData(restaurant.id);
+      setDashboardRefresh((version) => version + 1);
     } catch (error) { setFeedback(apiErrorMessage(error, "The order status could not be updated.")); }
   }
 
@@ -343,7 +380,7 @@ export default function RestaurantManagementApp() {
       const { data } = await apiClient.post<{ refund: { id: string } }>(`/orders/${target.order.id}/refund`, { reason: "Admin initiated item refund", items: [{ orderItemId: target.item.id, quantity: 1 }] });
       await apiClient.patch(`/refunds/${data.refund.id}`, { status: "APPROVED" });
       setFeedback("Refund approved. Net revenue and inventory have been updated.");
-      await refreshRestaurantData(restaurant.id);
+      await Promise.all([refreshMenuItems(restaurant.id), refreshOrders(restaurant.id)]);
     } catch (error) { setFeedback(apiErrorMessage(error, "The refund could not be completed.")); }
   }
 
@@ -352,11 +389,12 @@ export default function RestaurantManagementApp() {
       await apiClient.patch(`/refunds/${id}`, { status });
       setRefundRequests((current) => current.filter((refund) => refund.id !== id));
       setFeedback(status === "APPROVED" ? "Refund approved and stock restored." : "Refund request declined.");
-      if (restaurant) await refreshRestaurantData(restaurant.id);
+      if (status === "APPROVED" && restaurant) await Promise.all([refreshMenuItems(restaurant.id), refreshOrders(restaurant.id)]);
     } catch (error) { setFeedback(apiErrorMessage(error, "The refund decision could not be saved.")); }
   }
 
-  function downloadDataset() {
+  async function downloadDataset() {
+    const { SAMPLE_DATASET_ROWS } = await import("@/lib/management/sample-data");
     const headers = Object.keys(SAMPLE_DATASET_ROWS[0]);
     const csv = [headers.join(","), ...SAMPLE_DATASET_ROWS.map((row) => headers.map((header) => { const value = String((row as Record<string, string | number | boolean>)[header] ?? ""); return `"${value.replaceAll('"', '""')}"`; }).join(","))].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
@@ -379,8 +417,8 @@ export default function RestaurantManagementApp() {
 
   return <ManagementShell restaurant={restaurant} orderType={state.orderType} activeSection={section} cartCount={Object.values(state.cart).reduce((sum, count) => sum + count, 0)} role={user!.role} userName={user!.name} onSection={setSection} onChangeRestaurant={changeRestaurant} onLogout={() => void signOut()} reservationLabel={tableReservation}>
     {section === "reservation" ? <BookingSection restaurantId={restaurant.id} tables={tables} reservations={state.reservations} activeReservationId={state.activeReservationId} canManageReservations={isStaff} onReserve={reserveTable} onCancel={cancelReservation} onSeat={seatReservation} onContinue={() => setSection("menu")} /> : null}
-    {["menu", "customer-favourites", "specials", "my-favourites"].includes(section) ? <MenuSection items={restaurantItems} view={viewForSection} soldCounts={menuSoldCounts} favourites={state.favourites} onToggleFavourite={(itemId) => void toggleFavourite(itemId)} onAdd={addToCart} hasBar={restaurant.hasBar} cart={state.cart} onRemove={removeFromCart} cartTotal={cartTotal} onCheckout={() => void placeOrder()} orderType={state.orderType} hasActiveReservation={Boolean(activeReservation)} customerFavouriteIds={customerFavouriteIds} specialItemIds={visibleSpecialItemIds} /> : null}
-    {section === "orders" ? <OrdersSection restaurantId={restaurant.id} state={state} currentItems={restaurantItems} cartTotal={cartTotal} canManageOrders={isStaff} canRequestRefund={user?.role === "CUSTOMER"} onAdd={addToCart} onRemove={removeFromCart} onCheckout={() => void placeOrder()} onAdvance={(id) => void advanceOrder(id)} onCancel={(id) => void cancelOrder(id)} onRequestRefund={(orderId, itemId, reason) => void requestRefund(orderId, itemId, reason)} /> : null}
+    {["menu", "customer-favourites", "specials", "my-favourites"].includes(section) ? <MenuSection items={restaurantItems} view={viewForSection} soldCounts={menuSoldCounts} favourites={state.favourites} onToggleFavourite={(itemId) => void toggleFavourite(itemId)} onAdd={addToCart} hasBar={restaurant.hasBar} cart={state.cart} onRemove={removeFromCart} cartTotal={cartTotal} onCheckout={() => void placeOrder()} checkoutBusy={placingOrder} orderType={state.orderType} hasActiveReservation={Boolean(activeReservation)} customerFavouriteIds={customerFavouriteIds} specialItemIds={visibleSpecialItemIds} /> : null}
+    {section === "orders" ? <OrdersSection restaurantId={restaurant.id} state={state} currentItems={restaurantItems} cartTotal={cartTotal} canManageOrders={isStaff} canRequestRefund={user?.role === "CUSTOMER"} onAdd={addToCart} onRemove={removeFromCart} onCheckout={() => void placeOrder()} checkoutBusy={placingOrder} onAdvance={(id) => void advanceOrder(id)} onCancel={(id) => void cancelOrder(id)} onRequestRefund={(orderId, itemId, reason) => void requestRefund(orderId, itemId, reason)} /> : null}
     {section === "dashboard" && isAdmin ? <RoleRoute allow={["ADMIN"]}><DashboardSection state={state} restaurantId={restaurant.id} range={dashboardRange} onRange={setDashboardRange} onRefund={(itemId) => void refundOneUnit(itemId)} onDownload={downloadDataset} refundRequests={refundRequests} onReviewRefund={(id, status) => void reviewRefund(id, status)} apiData={dashboardData} analyticsLoading={dashboardLoading} analyticsError={dashboardError} /></RoleRoute> : null}
     {feedback ? <div className="mg-toast"><CircleCheck size={17} /><span>{feedback}</span><button onClick={() => setFeedback("")} aria-label="Dismiss notification">×</button></div> : null}
   </ManagementShell>;

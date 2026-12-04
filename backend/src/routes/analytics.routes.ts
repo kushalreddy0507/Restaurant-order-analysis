@@ -45,8 +45,107 @@ async function filters(request: Request) {
   ];
   if (restaurant) sqlConditions.push(Prisma.sql`o."restaurantId" = ${restaurant.id}::uuid`);
   if (mode === "DINE_IN" || mode === "ONLINE") sqlConditions.push(Prisma.sql`o."mode" = ${mode}::"OrderMode"`);
-  return { restaurant, where, sqlWhere: Prisma.join(sqlConditions, " AND ") };
+  return { restaurant, fromValue, toExclusive, mode, where, sqlWhere: Prisma.join(sqlConditions, " AND ") };
 }
+
+type DashboardPayload = {
+  summary: { totalRevenue: number; refundAmount: number; refundCount: number; refundUnits: number; netRevenue: number; orderCount: number; averageOrderValue: number; totalSold: number; peakHour: number | null };
+  revenueItems: Awaited<ReturnType<typeof aggregateItems>>;
+  topItems: Array<{ itemId: string; name: string; category: string; quantity: number }>;
+  timeline: Array<{ date: string; netRevenue: number }>;
+  stock: Array<{ itemId: string; name: string; category: string; openingStock: number; sold: number; remaining: number; amountSpent: number; lowStock: boolean }>;
+};
+
+const dashboardCache = new Map<string, { expiresAt: number; data?: DashboardPayload; pending?: Promise<DashboardPayload> }>();
+const DASHBOARD_CACHE_TTL_MS = 15_000;
+
+async function createDashboardPayload(restaurant: Awaited<ReturnType<typeof resolveRestaurant>> | null, where: Prisma.OrderWhereInput, sqlWhere: Prisma.Sql): Promise<DashboardPayload> {
+  const offsetMinutes = restaurantOffsetMinutes();
+  const [totalsRows, peakRows, refundRows, revenueItems, topRows, timelineRows, stockRows] = await Promise.all([
+    prisma.$queryRaw<Array<{ totalRevenue: Prisma.Decimal; refundAmount: Prisma.Decimal; totalSold: bigint; refundUnits: bigint; orderCount: bigint }>>(Prisma.sql`
+      SELECT COALESCE(SUM(oi."quantity" * oi."unitPrice"), 0) AS "totalRevenue",
+        COALESCE(SUM(oi."refundedQuantity" * oi."unitPrice"), 0) AS "refundAmount",
+        COALESCE(SUM(GREATEST(0, oi."quantity" - oi."refundedQuantity")), 0)::bigint AS "totalSold",
+        COALESCE(SUM(oi."refundedQuantity"), 0)::bigint AS "refundUnits",
+        COUNT(DISTINCT o."id")::bigint AS "orderCount"
+      FROM "Order" AS o LEFT JOIN "OrderItem" AS oi ON oi."orderId" = o."id" WHERE ${sqlWhere}
+    `),
+    prisma.$queryRaw<Array<{ hour: number }>>(Prisma.sql`
+      SELECT EXTRACT(HOUR FROM ((o."createdAt" AT TIME ZONE 'UTC') + (${offsetMinutes} * INTERVAL '1 minute')))::int AS "hour"
+      FROM "Order" AS o WHERE ${sqlWhere} GROUP BY "hour" ORDER BY COUNT(*) DESC, "hour" ASC LIMIT 1
+    `),
+    prisma.$queryRaw<Array<{ count: bigint }>>(Prisma.sql`
+      SELECT COUNT(*)::bigint AS "count" FROM "Refund" AS r
+      INNER JOIN "Order" AS o ON o."id" = r."orderId"
+      WHERE r."status" = 'APPROVED'::"RefundStatus" AND ${sqlWhere}
+    `),
+    aggregateItems(sqlWhere),
+    aggregateItems(sqlWhere, "quantity", 10),
+    prisma.$queryRaw<Array<{ date: string; netRevenue: Prisma.Decimal }>>(Prisma.sql`
+      SELECT TO_CHAR((o."createdAt" AT TIME ZONE 'UTC') + (${offsetMinutes} * INTERVAL '1 minute'), 'YYYY-MM-DD') AS "date",
+        COALESCE(SUM((oi."quantity" - oi."refundedQuantity") * oi."unitPrice"), 0) AS "netRevenue"
+      FROM "Order" AS o LEFT JOIN "OrderItem" AS oi ON oi."orderId" = o."id" WHERE ${sqlWhere}
+      GROUP BY "date" ORDER BY "date" ASC
+    `),
+    prisma.$queryRaw<Array<{ itemId: string; name: string; category: string; openingStock: number; sold: bigint; remaining: number; amountSpent: Prisma.Decimal; lowStock: boolean }>>(Prisma.sql`
+      WITH usage AS (
+        SELECT oi."menuItemId", SUM(GREATEST(0, oi."quantity" - oi."refundedQuantity"))::bigint AS sold,
+          SUM(GREATEST(0, oi."quantity" - oi."refundedQuantity") * oi."unitCost") AS "amountSpent"
+        FROM "Order" AS o INNER JOIN "OrderItem" AS oi ON oi."orderId" = o."id"
+        WHERE ${sqlWhere} GROUP BY oi."menuItemId"
+      )
+      SELECT mi."id" AS "itemId", mi."name", c."name" AS "category", mi."openingStock",
+        COALESCE(usage.sold, 0)::bigint AS sold, mi."stockQuantity" AS remaining,
+        COALESCE(usage."amountSpent", 0) AS "amountSpent", (mi."stockQuantity" <= mi."lowStockAt") AS "lowStock"
+      FROM "MenuItem" AS mi INNER JOIN "Category" AS c ON c."id" = mi."categoryId"
+      LEFT JOIN usage ON usage."menuItemId" = mi."id"
+      WHERE ${restaurant ? Prisma.sql`mi."restaurantId" = ${restaurant.id}::uuid` : Prisma.sql`TRUE`}
+      ORDER BY mi."stockQuantity" ASC, mi."name" ASC
+    `),
+  ]);
+
+  const totals = totalsRows[0];
+  const totalRevenue = Number(totals?.totalRevenue ?? 0);
+  const refundAmount = Number(totals?.refundAmount ?? 0);
+  const orderCount = Number(totals?.orderCount ?? 0n);
+  const topItems = topRows.map((item) => ({ itemId: item.itemId, name: item.name, category: item.category, quantity: Math.max(0, item.quantity - item.refundedQuantity) }));
+  return {
+    summary: {
+      totalRevenue: round(totalRevenue), refundAmount: round(refundAmount), refundCount: Number(refundRows[0]?.count ?? 0n),
+      refundUnits: Number(totals?.refundUnits ?? 0n), netRevenue: round(totalRevenue - refundAmount), orderCount,
+      averageOrderValue: orderCount ? round((totalRevenue - refundAmount) / orderCount) : 0,
+      totalSold: Number(totals?.totalSold ?? 0n), peakHour: peakRows[0]?.hour ?? null,
+    },
+    revenueItems,
+    topItems,
+    timeline: timelineRows.map((row) => ({ date: row.date, netRevenue: round(Number(row.netRevenue)) })),
+    stock: stockRows.map((row) => ({ ...row, sold: Number(row.sold), amountSpent: round(Number(row.amountSpent)) })),
+  };
+}
+
+function cachedDashboard(key: string, load: () => Promise<DashboardPayload>, force: boolean) {
+  const now = Date.now();
+  const cached = dashboardCache.get(key);
+  if (!force && cached?.data && cached.expiresAt > now) return Promise.resolve(cached.data);
+  if (!force && cached?.pending) return cached.pending;
+  const pending = load().then((data) => {
+    dashboardCache.set(key, { data, expiresAt: Date.now() + DASHBOARD_CACHE_TTL_MS });
+    if (dashboardCache.size > 64) {
+      for (const [cacheKey, entry] of dashboardCache) if (entry.expiresAt <= Date.now()) dashboardCache.delete(cacheKey);
+      while (dashboardCache.size > 64) dashboardCache.delete(dashboardCache.keys().next().value!);
+    }
+    return data;
+  }).catch((error) => { dashboardCache.delete(key); throw error; });
+  dashboardCache.set(key, { expiresAt: 0, data: cached?.data, pending });
+  return pending;
+}
+
+analyticsRoutes.get("/dashboard", asyncHandler(async (request, response) => {
+  const { restaurant, fromValue, toExclusive, mode, where, sqlWhere } = await filters(request);
+  const key = [restaurant?.id ?? "all", fromValue.toISOString(), toExclusive.toISOString(), mode].join("|");
+  const data = await cachedDashboard(key, () => createDashboardPayload(restaurant, where, sqlWhere), request.query.refresh === "1");
+  response.json(data);
+}));
 
 analyticsRoutes.get("/summary", asyncHandler(async (request, response) => {
   const { where, sqlWhere } = await filters(request);
@@ -156,7 +255,13 @@ analyticsRoutes.get("/stock", asyncHandler(async (request, response) => {
   response.json({ items: out });
 }));
 
-async function aggregateItems(sqlWhere: Prisma.Sql) {
+async function aggregateItems(sqlWhere: Prisma.Sql, sortBy?: "quantity" | "revenue", limit?: number) {
+  const orderBy = sortBy === "quantity"
+    ? Prisma.sql`ORDER BY SUM(GREATEST(0, oi."quantity" - oi."refundedQuantity")) DESC, mi."name" ASC`
+    : sortBy === "revenue"
+      ? Prisma.sql`ORDER BY SUM(oi."quantity" * oi."unitPrice") DESC, mi."name" ASC`
+      : Prisma.empty;
+  const limitClause = limit ? Prisma.sql`LIMIT ${limit}` : Prisma.empty;
   const rows = await prisma.$queryRaw<Array<{ itemId: string; name: string; category: string; quantity: bigint; refundedQuantity: bigint; revenue: Prisma.Decimal; netRevenue: Prisma.Decimal; cost: Prisma.Decimal }>>(Prisma.sql`
     SELECT mi."id" AS "itemId", mi."name", c."name" AS "category",
       COALESCE(SUM(oi."quantity"), 0)::bigint AS "quantity",
@@ -170,6 +275,8 @@ async function aggregateItems(sqlWhere: Prisma.Sql) {
     INNER JOIN "Category" AS c ON c."id" = mi."categoryId"
     WHERE ${sqlWhere}
     GROUP BY mi."id", mi."name", c."name"
+    ${orderBy}
+    ${limitClause}
   `);
   return rows.map((row) => {
     const revenue = Number(row.revenue);

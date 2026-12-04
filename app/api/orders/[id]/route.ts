@@ -3,6 +3,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { api } from "@/lib/api";
+import { invalidateAnalytics } from "@/lib/analytics";
+import { invalidateOrders } from "@/lib/order-data";
 
 const STATUSES = [
   "PENDING",
@@ -39,6 +41,9 @@ export async function PATCH(request: Request, { params }: Params) {
               : undefined,
       },
     });
+
+    invalidateAnalytics();
+    invalidateOrders();
 
     return NextResponse.json({
       order: { id: order.id, status: order.status },
