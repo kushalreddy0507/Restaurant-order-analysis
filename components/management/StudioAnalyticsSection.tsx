@@ -9,10 +9,12 @@ import { currency } from "@/lib/management/analytics";
 import { MetricCard, Panel, PanelHeading, StatusPill } from "./ManagementShared";
 
 type ItemMetric = { itemId: string; name: string; category: string; outlet: string; quantity: number; revenue: number };
+type CategoryMetric = "quantity" | "revenue";
+type RevenueInterval = "daily" | "monthly";
 type StudioData = {
   summary: { totalRevenue: number; totalOrders: number; paidOrderCount: number; averageOrderValue: number };
   dailyRevenue: Array<{ date: string; revenue: number; orderCount: number; salesRank: number }>;
-  monthlyRevenue: Array<{ month: string; revenue: number; orderCount: number }>;
+  monthlyRevenue: Array<{ month: string; revenue: number; orderCount: number; averageOrderValue?: number }>;
   weekdaySales: Array<{ weekday: number; weekdayName: string; revenue: number; orderCount: number; salesRank: number }>;
   bestDate: { date: string; revenue: number; orderCount: number } | null;
   bestWeekday: { weekdayName: string; revenue: number; orderCount: number } | null;
@@ -38,9 +40,17 @@ function initialDates() {
   return { from: dateValue(from), to: dateValue(to) };
 }
 
+const chartStyle = { backgroundColor: "var(--white)", borderRadius: 10, border: "1px solid var(--champagne)", color: "var(--ink)" };
+const axisStyle = { fontSize: 10, fill: "var(--sage-text)" };
+const dayFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+const monthFormat = new Intl.DateTimeFormat("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
+const quantityFormat = new Intl.NumberFormat("en-IN");
+
 export function StudioAnalyticsSection({ restaurants }: { restaurants: Restaurant[] }) {
   const [outletId, setOutletId] = useState("");
   const [range, setRange] = useState(initialDates);
+  const [revenueInterval, setRevenueInterval] = useState<RevenueInterval>("daily");
+  const [categoryMetric, setCategoryMetric] = useState<CategoryMetric>("quantity");
   const [data, setData] = useState<StudioData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -60,7 +70,12 @@ export function StudioAnalyticsSection({ restaurants }: { restaurants: Restauran
   const topRevenueItems = useMemo(() => data?.revenueByItem.slice(0, 10) ?? [], [data]);
   const bestItem = data?.topItems[0];
   const highestRevenueItem = topRevenueItems[0];
-  const chartStyle = { backgroundColor: "var(--white)", borderRadius: 10, border: "1px solid var(--champagne)", color: "var(--ink)" };
+  const categoryRank = categoryMetric === "quantity" ? "quantityRank" : "revenueRank";
+  const rankedCategories = useMemo(() => [...(data?.categoryPopularity ?? [])].sort((left, right) => left[categoryRank] - right[categoryRank]), [data, categoryRank]);
+  const revenueByDay = revenueInterval === "daily";
+  const revenueTrend = revenueByDay ? data?.dailyRevenue : data?.monthlyRevenue;
+  const categoryLabel = categoryMetric === "quantity" ? "Units sold" : "Revenue";
+  const formatCategoryValue = categoryMetric === "quantity" ? quantityFormat.format : currency;
 
   return <div className="mg-content-page mg-dashboard-page">
     <div className="mg-page-heading">
@@ -95,17 +110,60 @@ export function StudioAnalyticsSection({ restaurants }: { restaurants: Restauran
       </div>
 
       <div className="mg-chart-grid">
-        <Panel className="mg-chart-panel"><PanelHeading title="Paid revenue trend" hint="Daily sales · INR" />
-          {data.dailyRevenue.length ? <div className="mg-chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={data.dailyRevenue} margin={{ top: 12, right: 14, left: 0, bottom: 0 }}><defs><linearGradient id="studioRevenue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--emerald)" stopOpacity={0.22} /><stop offset="95%" stopColor="var(--emerald)" stopOpacity={0} /></linearGradient></defs><CartesianGrid stroke="var(--line)" vertical={false} /><XAxis dataKey="date" tickFormatter={(value) => new Date(`${value}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "var(--sage-text)" }} minTickGap={22} /><YAxis tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "var(--sage-text)" }} width={46} /><Tooltip formatter={(value) => [currency(Number(value)), "Paid revenue"]} contentStyle={chartStyle} /><Area type="monotone" dataKey="revenue" stroke="var(--emerald)" strokeWidth={2.5} fill="url(#studioRevenue)" /></AreaChart></ResponsiveContainer></div> : <div className="mg-empty"><strong>No paid revenue in this period</strong></div>}
+        <Panel className="mg-chart-panel">
+          <PanelHeading title="Paid revenue trend" hint="Sales in INR" action={
+            <select className="mg-simple-select" aria-label="Revenue interval" value={revenueInterval} onChange={(event) => setRevenueInterval(event.target.value as RevenueInterval)}>
+              <option value="daily">Daily</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          } />
+          {revenueTrend?.length ? <div className="mg-chart-wrap">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={revenueTrend} margin={{ top: 12, right: 14, left: 0, bottom: 0 }}>
+                <defs><linearGradient id="studioRevenue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--emerald)" stopOpacity={0.22} /><stop offset="95%" stopColor="var(--emerald)" stopOpacity={0} /></linearGradient></defs>
+                <CartesianGrid stroke="var(--line)" vertical={false} />
+                <XAxis dataKey={revenueByDay ? "date" : "month"} tickFormatter={(value: string) => revenueByDay ? dayFormat.format(new Date(value)) : monthFormat.format(new Date(`${value}-01`))} tickLine={false} axisLine={false} tick={axisStyle} minTickGap={22} />
+                <YAxis tickLine={false} axisLine={false} tick={axisStyle} width={56} />
+                <Tooltip formatter={(value) => [currency(Number(value)), "Paid revenue"]} contentStyle={chartStyle} />
+                <Area type="monotone" dataKey="revenue" stroke="var(--emerald)" strokeWidth={2.5} fill="url(#studioRevenue)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div> : <div className="mg-empty"><strong>No paid revenue in this period</strong></div>}
         </Panel>
-        <Panel className="mg-chart-panel"><PanelHeading title="Category popularity" hint="Quantity and paid menu-item revenue" />
-          {data.categoryPopularity.length ? <div className="mg-bar-chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={data.categoryPopularity} layout="vertical" margin={{ top: 8, right: 18, left: 4, bottom: 0 }}><CartesianGrid stroke="var(--line)" horizontal={false} /><XAxis type="number" tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "var(--sage-text)" }} /><YAxis type="category" dataKey="category" width={116} tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: "var(--ink)" }} /><Tooltip formatter={(value, name) => [name === "revenue" ? currency(Number(value)) : Number(value), name === "revenue" ? "Revenue" : "Units"]} contentStyle={chartStyle} /><Bar dataKey="quantity" fill="var(--emerald)" radius={[0, 5, 5, 0]} barSize={13} /><Bar dataKey="revenue" fill="var(--champagne)" radius={[0, 5, 5, 0]} barSize={13} /></BarChart></ResponsiveContainer></div> : <div className="mg-empty"><strong>No category sales in this period</strong></div>}
-          {data.categoryPopularity[0] ? <p className="mg-filter-caption">Top by quantity: <strong>{data.categoryPopularity[0].category}</strong> · {data.categoryPopularity[0].quantity} units</p> : null}
+        <Panel className="mg-chart-panel">
+          <PanelHeading title="Category popularity" hint="Menu items from fully paid orders" action={
+            <select className="mg-simple-select" aria-label="Category ranking metric" value={categoryMetric} onChange={(event) => setCategoryMetric(event.target.value as CategoryMetric)}>
+              <option value="quantity">Units sold</option>
+              <option value="revenue">Revenue</option>
+            </select>
+          } />
+          {rankedCategories.length ? <div className="mg-bar-chart-wrap">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={rankedCategories} layout="vertical" margin={{ top: 8, right: 18, left: 4, bottom: 0 }}>
+                <CartesianGrid stroke="var(--line)" horizontal={false} />
+                <XAxis type="number" tickFormatter={formatCategoryValue} tickLine={false} axisLine={false} tick={axisStyle} />
+                <YAxis type="category" dataKey="category" width={116} tickLine={false} axisLine={false} tick={axisStyle} />
+                <Tooltip formatter={(value) => [formatCategoryValue(Number(value)), categoryLabel]} contentStyle={chartStyle} />
+                <Bar dataKey={categoryMetric} fill="var(--emerald)" radius={[0, 5, 5, 0]} barSize={16} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div> : <div className="mg-empty"><strong>No category sales in this period</strong></div>}
         </Panel>
       </div>
 
       <div className="mg-chart-grid">
-        <Panel className="mg-inventory-panel"><PanelHeading title="Top 10 items by quantity" hint="Best-selling menu items from paid orders" />
+        <Panel className="mg-inventory-panel mg-chart-panel"><PanelHeading title="Top 10 items by quantity" hint="Best-selling menu items from paid orders" />
+          {data.topItems.length ? <div className="mg-bar-chart-wrap">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data.topItems} layout="vertical" margin={{ top: 4, right: 18, bottom: 0, left: 4 }}>
+                <CartesianGrid stroke="var(--line)" horizontal={false} />
+                <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} tick={axisStyle} />
+                <YAxis type="category" dataKey="name" width={122} interval={0} tickLine={false} axisLine={false} tick={axisStyle} tickFormatter={(value: string) => value.length > 19 ? `${value.slice(0, 18)}…` : value} />
+                <Tooltip formatter={(value) => [quantityFormat.format(Number(value)), "Units sold"]} labelFormatter={(name, payload) => payload[0]?.payload.outlet ? `${name} · ${payload[0].payload.outlet}` : name} contentStyle={chartStyle} />
+                <Bar dataKey="quantity" fill="var(--emerald)" radius={[0, 5, 5, 0]} barSize={14} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div> : <div className="mg-empty"><strong>No paid item sales in this period</strong></div>}
           <div className="mg-table-scroll"><table className="mg-data-table"><thead><tr><th>#</th><th>Item</th><th>Category</th><th>Outlet</th><th>Units</th><th>Revenue</th></tr></thead><tbody>{data.topItems.map((item, index) => <tr key={item.itemId}><td>{index + 1}</td><td><strong>{item.name}</strong></td><td>{item.category}</td><td>{item.outlet}</td><td>{item.quantity}</td><td>{currency(item.revenue)}</td></tr>)}</tbody></table></div>
         </Panel>
         <Panel className="mg-inventory-panel"><PanelHeading title="Highest-revenue items" hint="Ranked by quantity × recorded unit price" />
@@ -118,13 +176,13 @@ export function StudioAnalyticsSection({ restaurants }: { restaurants: Restauran
         <Panel className="mg-inventory-panel"><PanelHeading title="Rarely ordered items" hint="Bottom 10 items, including menu items with zero paid orders" />
           <div className="mg-table-scroll"><table className="mg-data-table"><thead><tr><th>Item</th><th>Category</th><th>Outlet</th><th>Units</th><th>Revenue</th></tr></thead><tbody>{data.rareItems.map((item) => <tr key={item.itemId}><td><strong>{item.name}</strong></td><td>{item.category}</td><td>{item.outlet}</td><td>{item.quantity}</td><td>{currency(item.revenue)}</td></tr>)}</tbody></table></div>
         </Panel>
-        <Panel className="mg-inventory-panel"><PanelHeading title="Top customers" hint="Ranked by paid order count, then total spend" />
-          <div className="mg-table-scroll"><table className="mg-data-table"><thead><tr><th>Customer</th><th>Contact</th><th>Paid orders</th><th>Total spend</th></tr></thead><tbody>{data.topCustomers.map((customer) => <tr key={customer.customerId}><td><strong>{customer.name}</strong></td><td>{customer.email ?? customer.phone ?? "—"}</td><td>{customer.orderCount}</td><td>{currency(customer.totalSpend)}</td></tr>)}</tbody></table></div>
+        <Panel className="mg-inventory-panel"><PanelHeading title="Top customers" hint="Ranked by non-cancelled orders, then paid spend" />
+          <div className="mg-table-scroll"><table className="mg-data-table"><thead><tr><th>Customer</th><th>Contact</th><th>Orders</th><th>Paid spend</th></tr></thead><tbody>{data.topCustomers.map((customer) => <tr key={customer.customerId}><td><strong>{customer.name}</strong></td><td>{customer.email ?? customer.phone ?? "—"}</td><td>{customer.orderCount}</td><td>{currency(customer.totalSpend)}</td></tr>)}</tbody></table></div>
         </Panel>
       </div>
 
       <Panel className="mg-inventory-panel"><PanelHeading title="Monthly revenue" hint="Paid order totals by calendar month" />
-        <div className="mg-table-scroll"><table className="mg-data-table"><thead><tr><th>Month</th><th>Paid revenue</th><th>Paid orders</th><th>Average order value</th></tr></thead><tbody>{data.monthlyRevenue.map((month) => <tr key={month.month}><td><strong>{month.month}</strong></td><td>{currency(month.revenue)}</td><td>{month.orderCount}</td><td>{currency(month.orderCount ? month.revenue / month.orderCount : 0)}</td></tr>)}</tbody></table></div>
+        <div className="mg-table-scroll"><table className="mg-data-table"><thead><tr><th>Month</th><th>Paid revenue</th><th>Paid orders</th><th>Average order value</th></tr></thead><tbody>{data.monthlyRevenue.map((month) => <tr key={month.month}><td><strong>{month.month}</strong></td><td>{currency(month.revenue)}</td><td>{month.orderCount}</td><td>{month.averageOrderValue === undefined ? "—" : currency(month.averageOrderValue)}</td></tr>)}</tbody></table></div>
       </Panel>
     </> : loading ? <Panel><div className="mg-loading" role="status"><LoaderCircle size={18} /> Loading outlet analytics…</div></Panel> : <Panel><div className="mg-empty"><strong>Analytics could not be loaded.</strong></div></Panel>}
   </div>;

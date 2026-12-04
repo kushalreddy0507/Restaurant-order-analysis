@@ -1,15 +1,16 @@
 import { ArrowRight, Bike, Check, ChevronLeft, Clock3, MapPin, ShieldCheck, Utensils, Wine } from "lucide-react";
+import Link from "next/link";
 import type { OrderType, Restaurant } from "@/lib/management/model";
 
-export function RestaurantPicker({ restaurants, onChoose }: { restaurants: Restaurant[]; onChoose: (restaurant: Restaurant) => void }) {
+export function RestaurantPicker({ restaurants, onChoose, canManageStudio }: { restaurants: Restaurant[]; onChoose: (restaurant: Restaurant) => void; canManageStudio: boolean }) {
   return (
     <main className="mg-start-page">
-      <header className="mg-start-brand"><span className="mg-brand-mark"><span>m</span></span><div><strong>mise<span>.</span></strong><small>RESTAURANT STUDIO</small></div><span className="mg-start-badge">YOUR TABLE, YOUR WAY</span></header>
+      <header className="mg-start-brand"><span className="mg-brand-mark"><span>m</span></span><div><strong>mise<span>.</span></strong><small>RESTAURANT STUDIO</small></div>{canManageStudio ? <Link className="mg-btn mg-btn-ghost ml-auto" href="/management/workspace">Manage Studio</Link> : <span className="mg-start-badge">YOUR TABLE, YOUR WAY</span>}</header>
       <section className="mg-welcome-grid">
         <div className="mg-welcome-copy"><span className="mg-kicker">GOOD FOOD STARTS HERE</span><h1>Make it a<br /><em>good meal.</em></h1><p>Choose a restaurant, find your favourites, and let us take care of the rest.</p><div className="mg-welcome-perks"><span><ShieldCheck size={16} /> Curated kitchens</span><span><Clock3 size={16} /> Easy reservations</span></div><div className="mg-decoration">✳</div></div>
         <div className="mg-picker-panel"><div className="mg-picker-heading"><div><span className="mg-kicker">STEP 01 / RESTAURANT</span><h2>Where are we eating?</h2><p>Pick a place to get started.</p></div><span className="mg-step">01 <i>/ 02</i></span></div>
           <div className="mg-restaurant-list">{restaurants.map((restaurant, index) => <button className="mg-restaurant-choice" key={restaurant.id} onClick={() => onChoose(restaurant)}><span className={`mg-restaurant-monogram ${restaurant.tone}`}>{restaurant.mark}</span><span className="mg-restaurant-copy"><strong>{restaurant.name}</strong><small><MapPin size={12} />{restaurant.city} <i>·</i> {restaurant.description}</small></span>{restaurant.hasBar ? <span className="mg-restaurant-bar"><Wine size={13} /> Bar</span> : <span className="mg-family-badge">No Bar</span>}<span className="mg-restaurant-index">0{index + 1}</span><ArrowRight size={17} className="mg-restaurant-arrow" /></button>)}</div>
-          <small className="mg-picker-foot">A table for every kind of occasion.</small>
+          <small className="mg-picker-foot">{restaurants.length ? "A table for every kind of occasion." : "Add an outlet in Manage Studio to get started."}</small>
         </div>
       </section>
       <footer className="mg-start-footer"><span>Fresh menus. Thoughtful moments.</span><span> Bengaluru · Mysuru · Hyderabad</span></footer>

@@ -13,6 +13,7 @@ type Fixture = {
 const fixture = JSON.parse(readFileSync(join(__dirname, "../lib/management/sample-data.json"), "utf8")) as Fixture;
 const prisma = new PrismaClient();
 const targetCategories = ["Starters", "Mains", "Desserts", "Drinks", "Breakfast", "Healthy", "Burgers", "Pizza"];
+const ordersPerOutlet = 150;
 const customerNames = [
   "Aarav Shah", "Aanya Rao", "Kabir Mehta", "Diya Nair", "Arjun Reddy", "Ira Kapoor", "Vivaan Iyer", "Anaya Das", "Reyansh Gupta", "Saanvi Menon",
   "Advik Joshi", "Myra Kulkarni", "Krishna Bhat", "Kiara Patil", "Rohan Shetty", "Tara Naidu", "Ishaan Verma", "Meera Pillai", "Dhruv Sinha", "Zoya Khan",
@@ -63,6 +64,15 @@ async function main() {
   void admin;
   void manager;
   void staff;
+
+  const completedSample = await prisma.order.count({ where: { seedKey: { startsWith: "restaurant-studio-" } } });
+  if (completedSample >= fixture.restaurants.length * ordersPerOutlet) {
+    if (demoCustomer && !await prisma.customer.findUnique({ where: { userId: demoCustomer.id }, select: { id: true } })) {
+      await prisma.customer.updateMany({ where: { email: demoCustomer.email, userId: null }, data: { userId: demoCustomer.id } });
+    }
+    console.info(`Restaurant Studio already has ${completedSample} sample orders. Existing catalog and customer changes were preserved.`);
+    return;
+  }
 
   const restaurants = new Map<string, { id: string; slug: string; hasBar: boolean; name: string }>();
   for (const source of fixture.restaurants) {
@@ -128,7 +138,7 @@ async function main() {
   for (const [outletIndex, source] of fixture.restaurants.entries()) {
     const restaurant = restaurants.get(source.id)!;
     const menu = menuByOutlet.get(source.id)!;
-    for (let orderIndex = 0; orderIndex < 150; orderIndex += 1) {
+    for (let orderIndex = 0; orderIndex < ordersPerOutlet; orderIndex += 1) {
       const serial = outletIndex * 150 + orderIndex;
       const id = randomUUID();
       const seedKey = `restaurant-studio-${source.id}-${String(orderIndex + 1).padStart(3, "0")}`;

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { authenticate, requireRole } from "../middleware/auth";
 import { asyncHandler, HttpError, validateBody } from "../lib/errors";
 import { pagination } from "../lib/pagination";
-import { changeOrderStatus, createOrder, getOrder, getRefunds, listOrders, onlineQueue, requestRefund, reviewRefund } from "../services/orders.service";
+import { changeOrderStatus, createOrder, getOrder, getRefunds, listOrders, onlineQueue, requestRefund, reviewRefund, updateOrderItems } from "../services/orders.service";
 
 export const orderRoutes = Router();
 export const refundRoutes = Router();
@@ -16,6 +16,11 @@ const orderSchema = z.object({
   items: z.array(z.object({ menuItemId: z.string().uuid(), quantity: z.coerce.number().int().min(1).max(100) })).min(1).max(100),
 });
 const statusSchema = z.object({ status: z.nativeEnum(OrderStatus) });
+const lineQuantity = z.number().int().min(1).max(100);
+const editItemsSchema = z.object({
+  expectedItems: z.array(z.object({ id: z.string().uuid(), quantity: lineQuantity })).max(100),
+  items: z.array(z.object({ id: z.string().uuid().optional(), menuItemId: z.string().uuid(), quantity: lineQuantity })).min(1).max(100),
+});
 const refundSchema = z.object({ reason: z.string().trim().min(3).max(500), items: z.array(z.object({ orderItemId: z.string().uuid(), quantity: z.coerce.number().int().min(1).max(100) })).min(1) });
 
 orderRoutes.use(authenticate);
@@ -44,6 +49,21 @@ orderRoutes.get("/", asyncHandler(async (request, response) => {
 
 orderRoutes.get("/:id", asyncHandler(async (request, response) => {
   response.json({ order: await getOrder({ userId: request.auth!.userId, role: request.auth!.role, name: request.auth!.name }, request.params.id) });
+}));
+
+orderRoutes.delete("/:id", asyncHandler(async (request, response) => {
+  const order = await changeOrderStatus({ userId: request.auth!.userId, role: request.auth!.role, name: request.auth!.name }, request.params.id, OrderStatus.CANCELLED);
+  response.json({ order });
+}));
+
+orderRoutes.get("/:id/items", asyncHandler(async (request, response) => {
+  const order = await getOrder({ userId: request.auth!.userId, role: request.auth!.role, name: request.auth!.name }, request.params.id);
+  response.json({ items: order.items });
+}));
+
+orderRoutes.patch("/:id/items", validateBody(editItemsSchema), asyncHandler(async (request, response) => {
+  const order = await updateOrderItems({ userId: request.auth!.userId, role: request.auth!.role, name: request.auth!.name }, request.params.id, request.body);
+  response.json({ order });
 }));
 
 orderRoutes.patch("/:id/status", validateBody(statusSchema), asyncHandler(async (request, response) => {

@@ -17,6 +17,12 @@ type CreateOrderInput = {
   paymentMethod?: PaymentMethod;
   items: Array<{ menuItemId: string; quantity: number }>;
 };
+type EditOrderItems = {
+  expectedItems: Array<{ id: string; quantity: number }>;
+  items: Array<{ id?: string; menuItemId: string; quantity: number }>;
+};
+
+const orderView = { table: true, restaurant: { select: { slug: true } }, reservation: true, items: { include: { menuItem: { include: { category: true } } } } } satisfies Prisma.OrderInclude;
 
 const ACTIVE_QUEUE_STATUSES: OrderStatus[] = ["PLACED", "PENDING", "PREPARING", "READY"];
 const PENDING_START_STATUSES: OrderStatus[] = ["PLACED", "PENDING"];
@@ -178,15 +184,89 @@ export async function getOrder(actor: Actor, orderId: string) {
   return { ...mapOrder(order), queuePosition: position, estimatedMinutes: position ? position * 15 : undefined };
 }
 
+export async function updateOrderItems(actor: Actor, orderId: string, input: EditOrderItems) {
+  const updated = await prisma.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({ where: { id: orderId }, include: { items: true, restaurant: true, payments: true, refunds: { select: { id: true }, take: 1 } } });
+    if (!order || (actor.role === Role.CUSTOMER && order.userId !== actor.userId)) throw new HttpError(404, "ORDER_NOT_FOUND", "Order not found.");
+    if (!PENDING_START_STATUSES.includes(order.status)) throw new HttpError(409, "ORDER_ITEMS_LOCKED", "Items can only be edited before preparation starts.");
+    const pending = order.payments.filter((payment) => payment.status === "PENDING");
+    if (order.refunds.length || order.items.some((item) => item.refundedQuantity > 0) || order.payments.some((payment) => payment.status === "PAID" || payment.status === "REFUNDED") || pending.length > 1 || pending.some((payment) => !payment.amount.equals(order.totalAmount))) {
+      throw new HttpError(409, "ORDER_PAYMENT_LOCKED", "Items cannot be edited after settlement or when multiple or partial payments are recorded.");
+    }
+
+    const snapshot = new Map(input.expectedItems.map((item) => [item.id, item.quantity]));
+    if (snapshot.size !== order.items.length || order.items.some((item) => snapshot.get(item.id) !== item.quantity)) throw new HttpError(409, "ORDER_ITEMS_CHANGED", "The order items have changed. Reload the order before editing.");
+    const original = new Map(order.items.map((item) => [item.id, item]));
+    const remaining = new Set<string>();
+    const deltas = new Map<string, number>();
+    const quantityByItem = new Map<string, number>();
+    const needsMenu = new Set<string>();
+    for (const item of order.items) deltas.set(item.menuItemId, (deltas.get(item.menuItemId) ?? 0) - item.quantity);
+    for (const item of input.items) {
+      const previous = item.id ? original.get(item.id) : undefined;
+      if (item.id && (!previous || previous.menuItemId !== item.menuItemId || remaining.has(item.id))) throw new HttpError(400, "ORDER_ITEM_INVALID", "Each existing order line can appear once, with its original menu item.");
+      if (item.id) remaining.add(item.id);
+      if (!previous) needsMenu.add(item.menuItemId);
+      deltas.set(item.menuItemId, (deltas.get(item.menuItemId) ?? 0) + item.quantity);
+      quantityByItem.set(item.menuItemId, (quantityByItem.get(item.menuItemId) ?? 0) + item.quantity);
+    }
+    if ([...quantityByItem.values()].some((quantity) => quantity > 100)) throw new HttpError(400, "QUANTITY_INVALID", "Each menu item quantity must be between 1 and 100.");
+    for (const [menuItemId, delta] of deltas) if (delta > 0) needsMenu.add(menuItemId);
+    const menu = needsMenu.size ? await tx.menuItem.findMany({
+      where: { id: { in: [...needsMenu] }, restaurantId: order.restaurantId, isActive: true, ...(order.restaurant.hasBar ? {} : { isAlcoholic: false }) },
+    }) : [];
+    if (menu.length !== needsMenu.size) throw new HttpError(409, "MENU_ITEM_UNAVAILABLE", "One or more menu items are unavailable at this outlet.");
+    const menuById = new Map(menu.map((item) => [item.id, item]));
+    const lines = input.items.map(({ id, menuItemId, quantity }) => {
+      const previous = id ? original.get(id)! : undefined;
+      const unitPrice = previous?.unitPrice ?? menuById.get(menuItemId)!.price;
+      const unitCost = previous?.unitCost ?? menuById.get(menuItemId)!.cost;
+      return { id, menuItemId, quantity, unitPrice, unitCost };
+    });
+    const totalAmount = lines.reduce((total, line) => total.plus(line.unitPrice.times(line.quantity)), new Prisma.Decimal(0));
+
+    // Claim the order before moving stock so a competing edit, cancellation, or kitchen transition cannot use old quantities.
+    await tx.order.update({ where: { id: order.id }, data: { totalAmount } });
+    const stockChanges = [...deltas].filter(([, delta]) => delta !== 0).sort(([left], [right]) => left.localeCompare(right));
+    for (const [menuItemId, delta] of stockChanges) {
+      const changed = await tx.menuItem.updateMany({ where: { id: menuItemId, ...(delta > 0 ? { stockQuantity: { gte: delta } } : {}) }, data: { stockQuantity: { decrement: delta } } });
+      if (!changed.count) throw new HttpError(409, "OUT_OF_STOCK", `${menuById.get(menuItemId)?.name ?? "A menu item"} does not have enough stock.`);
+    }
+    if (stockChanges.length) await tx.stockLog.createMany({ data: stockChanges.map(([menuItemId, delta]) => ({ menuItemId, orderId: order.id, kind: delta > 0 ? StockChangeType.SALE : StockChangeType.ADJUSTMENT, delta: -delta, reason: `Edited order #${order.orderNumber}` })) });
+    const removedIds = order.items.filter((item) => !remaining.has(item.id)).map((item) => item.id);
+    if (removedIds.length) await tx.orderItem.deleteMany({ where: { orderId: order.id, id: { in: removedIds } } });
+    for (const { id, ...line } of lines) {
+      if (id) {
+        if (original.get(id)!.quantity !== line.quantity) await tx.orderItem.update({ where: { id }, data: { quantity: line.quantity } });
+      } else {
+        await tx.orderItem.create({ data: { ...line, orderId: order.id } });
+      }
+    }
+    if (pending[0]) await tx.payment.update({ where: { id: pending[0].id }, data: { amount: totalAmount } });
+    return tx.order.findUniqueOrThrow({ where: { id: order.id }, include: orderView });
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+
+  const result = mapOrder(updated);
+  try {
+    publishOrderEvent({ restaurantId: result.restaurantId, orderId: updated.id, userId: updated.userId ?? actor.userId, status: updated.status });
+  } catch (error) {
+    console.error("Order items were saved, but the live update could not be published.", { orderId }, error);
+  }
+  return result;
+}
+
 export async function changeOrderStatus(actor: Actor, orderId: string, requested: OrderStatus) {
-  const existing = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
+  const existing = await prisma.order.findUnique({ where: { id: orderId } });
   if (!existing) throw new HttpError(404, "ORDER_NOT_FOUND", "Order not found.");
   if (requested === "CANCELLED") {
+    if (existing.status === "CANCELLED" && (actor.role !== Role.CUSTOMER || existing.userId === actor.userId)) return getOrder(actor, orderId);
     if (actor.role === Role.CUSTOMER && (existing.userId !== actor.userId || !["PLACED", "PENDING"].includes(existing.status))) throw new HttpError(403, "CANCEL_NOT_ALLOWED", "You can cancel your order before the kitchen starts preparing it.");
     await prisma.$transaction(async (tx) => {
-      const changed = await tx.order.updateMany({ where: { id: existing.id, status: { in: ["PLACED", "PENDING", "PREPARING", "READY"] } }, data: { status: "CANCELLED" } });
+      const statuses: OrderStatus[] = actor.role === Role.CUSTOMER ? PENDING_START_STATUSES : ACTIVE_QUEUE_STATUSES;
+      const changed = await tx.order.updateMany({ where: { id: existing.id, status: { in: statuses } }, data: { status: "CANCELLED" } });
       if (!changed.count) throw new HttpError(409, "ORDER_ALREADY_FINISHED", "This order can no longer be cancelled.");
-      for (const item of existing.items) {
+      const items = await tx.orderItem.findMany({ where: { orderId: existing.id }, orderBy: { menuItemId: "asc" } });
+      for (const item of items) {
         const restock = item.quantity - item.refundedQuantity;
         if (restock <= 0) continue;
         await tx.menuItem.update({ where: { id: item.menuItemId }, data: { stockQuantity: { increment: restock } } });

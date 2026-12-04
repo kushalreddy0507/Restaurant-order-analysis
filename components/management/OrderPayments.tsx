@@ -1,0 +1,87 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { currency } from "@/lib/management/analytics";
+import { apiClient, apiErrorMessage } from "@/lib/management/api-client";
+import type { Order } from "@/lib/management/model";
+import { Panel, PanelHeading, StatusPill } from "./ManagementShared";
+
+type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED";
+type Payment = { id: string; amount: number; method: "CASH" | "CARD" | "UPI"; status: PaymentStatus; order: { orderNumber: number } };
+const statuses: Record<PaymentStatus, string> = { PENDING: "Pending", PAID: "Paid", FAILED: "Failed", REFUNDED: "Refunded" };
+
+function PaymentEntry({ orders, onSave, onClose }: { orders: Order[]; onSave: () => void; onClose: () => void }) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+    const fields = new FormData(event.currentTarget);
+    setSaving(true);
+    setError("");
+    try {
+      await apiClient.post("/payments", { orderId: fields.get("orderId"), method: fields.get("method"), status: fields.get("status"), amount: Number(fields.get("amount")) });
+      onSave();
+    } catch (failure) {
+      setError(apiErrorMessage(failure, "The payment could not be recorded."));
+    } finally { setSaving(false); }
+  }
+
+  return <form className="grid gap-3 px-4 pb-4" onSubmit={save}>
+    <fieldset className="grid gap-2 sm:grid-cols-2" disabled={saving}>
+      <label className="grid gap-1">Order<select className="mg-input" name="orderId" required defaultValue=""><option value="">Choose an order</option>{orders.map((order) => <option key={order.id} value={order.id}>#{order.orderNumber} · {order.customerName}</option>)}</select></label>
+      <label className="grid gap-1">Amount (₹)<input className="mg-input" type="number" name="amount" required min="0.01" step="0.01" /></label>
+      <label className="grid gap-1">Method<select className="mg-input" name="method"><option value="CASH">Cash</option><option value="CARD">Card</option><option value="UPI">UPI</option></select></label>
+      <label className="grid gap-1">Status<select className="mg-input" name="status"><option value="PENDING">Pending</option><option value="PAID">Paid</option><option value="FAILED">Failed</option></select></label>
+    </fieldset>
+    {error ? <p role="alert">{error}</p> : null}
+    <div className="flex gap-2"><button className="mg-btn mg-btn-primary" disabled={saving}>{saving ? "Recording…" : "Save payment"}</button><button type="button" className="mg-btn mg-btn-ghost" disabled={saving} onClick={onClose}>Cancel</button></div>
+  </form>;
+}
+
+export function OrderPayments({ restaurantId, orders, canManage, revision }: { restaurantId: string; orders: Order[]; canManage: boolean; revision: number }) {
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [error, setError] = useState("");
+  const [savingId, setSavingId] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [recording, setRecording] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
+  const [reload, setReload] = useState(0);
+  const payableOrders = orders.filter((order) => order.status !== "CANCELLED");
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    apiClient.get<{ payments: Payment[]; pagination: { pages: number } }>("/payments", { params: { restaurantId, page, limit: 25 } })
+      .then(({ data }) => { if (active) { setPayments(data.payments); setPages(Math.max(1, data.pagination.pages)); } })
+      .catch((failure) => { if (active) { setPayments([]); setError(apiErrorMessage(failure, "Payments could not be loaded.")); } })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [restaurantId, page, revision, reload]);
+
+  async function update(id: string, status: PaymentStatus) {
+    if (savingId) return;
+    setSavingId(id);
+    setError("");
+    try {
+      const { data } = await apiClient.patch<{ payment: { status: PaymentStatus } }>(`/payments/${id}/status`, { status });
+      setPayments((current) => current.map((payment) => payment.id === id ? { ...payment, status: data.payment.status } : payment));
+    } catch (failure) { setError(apiErrorMessage(failure, "Payment status could not be updated.")); }
+    finally { setSavingId(""); }
+  }
+
+  return <Panel>
+    <PanelHeading title="Payments" hint="Payment method and settlement status for orders at this outlet." action={canManage && payableOrders.length > 0 && !recording ? <button type="button" className="mg-btn mg-btn-ghost" onClick={() => setRecording(true)}>Record payment</button> : undefined} />
+    {recording ? <PaymentEntry orders={payableOrders} onSave={() => { setRecording(false); setPage(1); setReload((value) => value + 1); }} onClose={() => setRecording(false)} /> : null}
+    {error ? <p className="px-4 pb-3" role="alert">{error}</p> : null}
+    {loading ? <p className="px-4 pb-4" role="status">Loading payments…</p> : payments.length ? <div className="mg-table-scroll">
+      <table className="mg-data-table"><thead><tr><th>Order</th><th>Method</th><th>Amount</th><th>Status</th>{canManage ? <th>Update</th> : null}</tr></thead>
+        <tbody>{payments.map((payment) => <tr key={payment.id}><td><strong>#{payment.order.orderNumber}</strong></td><td>{payment.method}</td><td>{currency(payment.amount)}</td><td><StatusPill tone={payment.status === "PAID" ? "green" : payment.status === "FAILED" ? "red" : "amber"}>{statuses[payment.status]}</StatusPill></td>{canManage ? <td><select aria-label={`Payment status for order ${payment.order.orderNumber}`} value={payment.status} disabled={Boolean(savingId)} onChange={(event) => void update(payment.id, event.target.value as PaymentStatus)}>{(Object.keys(statuses) as PaymentStatus[]).map((status) => <option key={status} value={status}>{statuses[status]}</option>)}</select></td> : null}</tr>)}</tbody>
+      </table>
+    </div> : !error ? <div className="mg-empty"><strong>No payment records for this outlet yet</strong></div> : null}
+    {pages > 1 ? <nav className="flex items-center justify-between gap-2 px-4 py-3" aria-label="Payments pagination"><button type="button" className="mg-btn mg-btn-ghost" disabled={loading || Boolean(savingId) || page === 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {pages}</span><button type="button" className="mg-btn mg-btn-ghost" disabled={loading || Boolean(savingId) || page >= pages} onClick={() => setPage(page + 1)}>Next</button></nav> : null}
+  </Panel>;
+}

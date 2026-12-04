@@ -14,12 +14,16 @@ const restaurantSchema = z.object({
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(60),
   name: z.string().trim().min(2).max(100),
   city: z.string().trim().min(2).max(80),
-  location: z.string().trim().max(160).optional(),
-  phone: z.string().trim().min(7).max(24).optional(),
-  hasBar: z.boolean().default(false),
-  description: z.string().trim().max(300).default(""),
-  mark: z.string().trim().max(8).default(""),
-  tone: z.string().trim().max(24).default("sage"),
+  location: z.string().trim().max(160).nullable().optional(),
+  phone: z.string().trim().min(7).max(24).nullable().optional(),
+  hasBar: z.boolean(),
+  description: z.string().trim().max(300),
+  mark: z.string().trim().max(8),
+  tone: z.string().trim().max(24),
+});
+const restaurantCreateSchema = restaurantSchema.extend({
+  hasBar: restaurantSchema.shape.hasBar.default(false), description: restaurantSchema.shape.description.default(""),
+  mark: restaurantSchema.shape.mark.default(""), tone: restaurantSchema.shape.tone.default("sage"),
 });
 
 const favSchema = z.object({ restaurantId: z.string().min(1), menuItemId: z.string().uuid() });
@@ -32,7 +36,7 @@ export async function resolveRestaurant(restaurantKey: string) {
 }
 
 function restaurantCard(restaurant: { id: string; slug: string; name: string; city: string; location: string | null; phone: string | null; hasBar: boolean; description: string; mark: string; tone: string }) {
-  return { id: restaurant.slug, name: restaurant.name, city: restaurant.city, location: restaurant.location ?? restaurant.city, phone: restaurant.phone, hasBar: restaurant.hasBar, description: restaurant.description, mark: restaurant.mark, tone: restaurant.tone };
+  return { id: restaurant.slug, name: restaurant.name, city: restaurant.city, location: restaurant.location ?? restaurant.city, address: restaurant.location, phone: restaurant.phone, hasBar: restaurant.hasBar, description: restaurant.description, mark: restaurant.mark, tone: restaurant.tone };
 }
 
 restaurantRoutes.use(authenticate);
@@ -46,7 +50,7 @@ restaurantRoutes.get("/", asyncHandler(async (request, response) => {
   response.json({ restaurants: rows.map(restaurantCard), pagination: pageMeta(page, limit, total) });
 }));
 
-restaurantRoutes.post("/", requireRole(Role.ADMIN, Role.MANAGER), validateBody(restaurantSchema), asyncHandler(async (request, response) => {
+restaurantRoutes.post("/", requireRole(Role.ADMIN, Role.MANAGER), validateBody(restaurantCreateSchema), asyncHandler(async (request, response) => {
   const restaurant = await prisma.restaurant.create({ data: request.body });
   response.status(201).json({ restaurant: restaurantCard(restaurant) });
 }));

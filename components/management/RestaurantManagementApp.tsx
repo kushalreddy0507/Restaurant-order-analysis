@@ -159,6 +159,7 @@ export default function RestaurantManagementApp() {
   const visibleSpecialItemIds = specialRestaurantId === restaurant?.id ? specialItemIds : undefined;
   const isStaff = user?.role !== "CUSTOMER";
   const isAdmin = user?.role === "ADMIN";
+  const canManageStudio = isAdmin || user?.role === "MANAGER";
 
   useEffect(() => {
     if (!restaurant || (section !== "customer-favourites" && section !== "specials")) return;
@@ -311,11 +312,11 @@ export default function RestaurantManagementApp() {
     } catch (error) { setFeedback(apiErrorMessage(error, "Could not seat this reservation.")); }
   }
 
-  async function placeOrder(paymentMethod: "CASH" | "CARD" | "UPI" = "CASH") {
-    if (placingOrder || !state || !restaurant || !state.orderType) return;
-    if (state.orderType === "DINE_IN" && !activeReservation) { setSection("reservation"); setFeedback("Reserve a table before placing a dine-in order."); return; }
+  async function placeOrder(paymentMethod: "CASH" | "CARD" | "UPI" = "CASH", customerId?: string) {
+    if (placingOrder || !state || !restaurant || !state.orderType) return false;
+    if (state.orderType === "DINE_IN" && !activeReservation) { setSection("reservation"); setFeedback("Reserve a table before placing a dine-in order."); return false; }
     const entries = Object.entries(state.cart).filter(([, quantity]) => quantity > 0);
-    if (!entries.length) return;
+    if (!entries.length) return false;
     setPlacingOrder(true);
     try {
       const body = {
@@ -324,6 +325,7 @@ export default function RestaurantManagementApp() {
         ...(state.orderType === "DINE_IN" ? {} : { subtype: state.orderType }),
         ...(state.orderType === "DINE_IN" ? { tableId: activeReservation?.tableId, reservationId: activeReservation?.id } : {}),
         paymentMethod,
+        ...(canManageStudio && customerId ? { customerId } : {}),
         items: entries.map(([menuItemId, quantity]) => ({ menuItemId, quantity })),
       };
       const { data } = await apiClient.post<{ order: Order }>("/orders", body);
@@ -342,7 +344,8 @@ export default function RestaurantManagementApp() {
       if (state.selectedRestaurantId === restaurant.id) setSection("orders");
       setFeedback(`${state.orderType === "DINE_IN" ? "Order sent to the kitchen" : "Order placed"} · #${data.order.orderNumber}${data.order.queuePosition ? ` · queue ${data.order.queuePosition}` : ""}`);
       setDashboardRefresh((version) => version + 1);
-    } catch (error) { setFeedback(apiErrorMessage(error, "Your order could not be placed.")); }
+      return true;
+    } catch (error) { setFeedback(apiErrorMessage(error, "Your order could not be placed.")); return false; }
     finally { setPlacingOrder(false); }
   }
 
@@ -354,6 +357,13 @@ export default function RestaurantManagementApp() {
       if (restaurant) await refreshMenuItems(restaurant.id);
       setDashboardRefresh((version) => version + 1);
     } catch (error) { setFeedback(apiErrorMessage(error, "This order could not be cancelled.")); }
+  }
+
+  function orderItemsSaved(order: Order) {
+    updateState((current) => ({ ...current, orders: current.orders.map((existing) => existing.id === order.id ? { ...existing, ...order } : existing) }));
+    setFeedback(`Order #${order.orderNumber} updated.`);
+    setDashboardRefresh((version) => version + 1);
+    void refreshMenuItems(order.restaurantId).catch((error) => setFeedback(apiErrorMessage(error, "Order saved. Menu stock could not be refreshed.")));
   }
 
   async function advanceOrder(orderId: string) {
@@ -412,8 +422,8 @@ export default function RestaurantManagementApp() {
     if (loadError) return <div className="mg-loading"><div><span>{loadError}</span><button className="mg-btn mg-btn-primary" onClick={() => void loadData()}><RefreshCw size={14} /> Retry connection</button></div></div>;
     return <div className="mg-loading"><LoaderCircle size={25} /><span>Setting the table…</span></div>;
   }
-  if (!restaurants.length) return <div className="mg-loading">No restaurants have been seeded. Ask an administrator to load the restaurant dataset.</div>;
-  if (!restaurant) return <RestaurantPicker restaurants={restaurants} onChoose={(choice) => void chooseRestaurant(choice.id)} />;
+  if (!restaurants.length && !canManageStudio) return <div className="mg-loading">No restaurants have been seeded. Ask an administrator to load the restaurant dataset.</div>;
+  if (!restaurant) return <RestaurantPicker restaurants={restaurants} canManageStudio={canManageStudio} onChoose={(choice) => void chooseRestaurant(choice.id)} />;
   if (!state.orderType) return <ModePicker restaurant={restaurant} onBack={changeRestaurant} onChoose={chooseOrderType} />;
 
   const tableReservation = activeReservation ? `${activeReservation.bookingCode ?? activeReservation.id} · ${activeReservation.time}` : undefined;
@@ -422,7 +432,7 @@ export default function RestaurantManagementApp() {
   return <ManagementShell restaurant={restaurant} orderType={state.orderType} activeSection={section} cartCount={Object.values(state.cart).reduce((sum, count) => sum + count, 0)} role={user!.role} userName={user!.name} onSection={setSection} onChangeRestaurant={changeRestaurant} onLogout={() => void signOut()} reservationLabel={tableReservation}>
     {section === "reservation" ? <BookingSection restaurantId={restaurant.id} tables={tables} reservations={state.reservations} activeReservationId={state.activeReservationId} canManageReservations={isStaff} onReserve={reserveTable} onCancel={cancelReservation} onSeat={seatReservation} onContinue={() => setSection("menu")} /> : null}
     {["menu", "customer-favourites", "specials", "my-favourites"].includes(section) ? <MenuSection items={restaurantItems} view={viewForSection} soldCounts={menuSoldCounts} favourites={state.favourites} onToggleFavourite={(itemId) => void toggleFavourite(itemId)} onAdd={addToCart} hasBar={restaurant.hasBar} cart={state.cart} onRemove={removeFromCart} cartTotal={cartTotal} onCheckout={() => void placeOrder()} checkoutBusy={placingOrder} orderType={state.orderType} hasActiveReservation={Boolean(activeReservation)} customerFavouriteIds={customerFavouriteIds} specialItemIds={visibleSpecialItemIds} /> : null}
-    {section === "orders" ? <OrdersSection restaurantId={restaurant.id} state={state} currentItems={restaurantItems} cartTotal={cartTotal} canManageOrders={isStaff} canRequestRefund={user?.role === "CUSTOMER"} onAdd={addToCart} onRemove={removeFromCart} onCheckout={(method) => void placeOrder(method)} checkoutBusy={placingOrder} onAdvance={(id) => void advanceOrder(id)} onCancel={(id) => void cancelOrder(id)} onRequestRefund={(orderId, itemId, reason) => void requestRefund(orderId, itemId, reason)} /> : null}
+    {section === "orders" ? <OrdersSection key={restaurant.id} restaurantId={restaurant.id} state={state} currentItems={restaurantItems} cartTotal={cartTotal} canManageOrders={isStaff} canSelectCustomer={canManageStudio} canRequestRefund={user?.role === "CUSTOMER"} onAdd={addToCart} onRemove={removeFromCart} onCheckout={placeOrder} checkoutBusy={placingOrder} onAdvance={(id) => void advanceOrder(id)} onCancel={(id) => void cancelOrder(id)} onRequestRefund={(orderId, itemId, reason) => void requestRefund(orderId, itemId, reason)} onOrderEdit={orderItemsSaved} /> : null}
     {section === "dashboard" && isAdmin ? <RoleRoute allow={["ADMIN"]}><DashboardSection state={state} restaurantId={restaurant.id} range={dashboardRange} onRange={setDashboardRange} onRefund={(itemId) => void refundOneUnit(itemId)} onDownload={downloadDataset} refundRequests={refundRequests} onReviewRefund={(id, status) => void reviewRefund(id, status)} apiData={dashboardData} analyticsLoading={dashboardLoading} analyticsError={dashboardError} /></RoleRoute> : null}
     {section === "studio-analytics" && (user?.role === "ADMIN" || user?.role === "MANAGER") ? <RoleRoute allow={["ADMIN", "MANAGER"]}><StudioAnalyticsSection restaurants={restaurants} /></RoleRoute> : null}
     {feedback ? <div className="mg-toast"><CircleCheck size={17} /><span>{feedback}</span><button onClick={() => setFeedback("")} aria-label="Dismiss notification">×</button></div> : null}

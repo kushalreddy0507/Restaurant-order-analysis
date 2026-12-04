@@ -121,10 +121,11 @@ GROUP BY c."name"
 ORDER BY quantity_sold DESC, revenue DESC;
 
 -- 8a. Daily paid revenue and paid order count (see query 5).
--- 8b. Monthly paid revenue and paid order count.
+-- 8b. Monthly paid revenue, paid order count, and average paid order value.
 SELECT TO_CHAR(DATE_TRUNC('month', s.local_created_at), 'YYYY-MM') AS sales_month,
        SUM(s.paid_amount) AS revenue,
-       COUNT(*) AS paid_order_count
+       COUNT(*) AS paid_order_count,
+       AVG(s.paid_amount) AS average_order_value
 FROM studio_order_scope($1, $2, $3, $4) s
 WHERE s.paid_amount IS NOT NULL
 GROUP BY DATE_TRUNC('month', s.local_created_at)

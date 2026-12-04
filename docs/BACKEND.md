@@ -75,7 +75,13 @@ All routes are prefixed with `/api/v1`. Protected routes require a bearer access
 | POST | `/auth/forgot-password` | Public, rate limited | Send a 15-minute reset link |
 | POST | `/auth/reset-password` | Reset token | Set a new password |
 | GET | `/restaurants` | Signed in | Paginated restaurant list |
+| POST | `/restaurants` | Admin/Manager | Create an outlet |
 | GET | `/restaurants/:id` | Signed in | Restaurant details |
+| PATCH / DELETE | `/restaurants/:id` | Admin/Manager for edits, Admin for deletion | Edit an outlet or delete one without order history |
+| GET / POST | `/categories` | Signed in for reads, Admin/Manager for creation | List and create menu categories |
+| PATCH / DELETE | `/categories/:id` | Admin/Manager for edits, Admin for deletion | Edit a category or delete one that has no menu items |
+| GET / POST | `/customers` | Admin/Manager | Search, list, and create customers |
+| PATCH / DELETE | `/customers/:id` | Admin/Manager for edits, Admin for deletion | Edit customer details or delete a customer without order history |
 | GET | `/restaurants/:id/menu` | Signed in | Filter menu by category, veg, price, and search |
 | GET | `/restaurants/:id/tables` | Signed in | Active tables for reservation UI |
 | GET | `/menu/favourites-by-customers?restaurantId=` | Signed in | Best-ordered items |
@@ -89,7 +95,12 @@ All routes are prefixed with `/api/v1`. Protected routes require a bearer access
 | GET | `/orders/me` | Signed in | List the caller's orders |
 | GET | `/orders` | Signed in | Paginated orders; customers are limited to their own |
 | GET | `/orders/:id` | Owner or staff | Read one order |
+| GET / PATCH | `/orders/:id/items` | Owner or staff | List or replace the lines of an eligible order |
 | PATCH | `/orders/:id/status` | Customer cancellation or staff | Advance status or cancel and restock |
+| DELETE | `/orders/:id` | Owner or staff | Cancel and restock while retaining the order and payment history |
+| GET / POST | `/payments` | Signed in, staff confirms payment | List payments or record a cash, card, or UPI payment |
+| PATCH | `/payments/:id/status` | Staff/Admin/Manager | Change payment settlement status |
+| DELETE | `/payments/:id` | Admin/Manager | Remove a pending or failed payment |
 | GET | `/orders/queue?restaurantId=` | Signed in | FIFO queue and ETA |
 | POST | `/orders/:id/refund` | Customer | Request full or per-item refund |
 | GET | `/refunds` | Admin | Review pending refunds |
@@ -102,14 +113,22 @@ All routes are prefixed with `/api/v1`. Protected routes require a bearer access
 | GET | `/analytics/stock` | Admin | Opening, sold, remaining, cost, low-stock flag |
 | GET / POST | `/admin/tables` | Staff/Admin | List or create restaurant tables |
 | PATCH / DELETE | `/admin/tables/:id` | Staff/Admin | Edit or deactivate a table |
-| GET / POST | `/admin/menu-items` | Admin | List or create menu items |
-| PATCH / DELETE | `/admin/menu-items/:id` | Admin | Edit or archive menu items |
-| PATCH | `/admin/menu-items/:id/stock` | Admin | Adjust inventory with an audit record |
+| GET / POST | `/admin/menu-items` | Admin/Manager | List all menu items or filter by `restaurantId`, or create an item |
+| PATCH / DELETE | `/admin/menu-items/:id` | Admin/Manager | Edit, archive, or restore menu items |
+| PATCH | `/admin/menu-items/:id/stock` | Admin/Manager | Adjust inventory with an audit record |
 | POST | `/events/token` | Signed in | Mint a 60-second SSE subscription token |
 | GET | `/events/stream?token=` | Event token | Stream order status and queue changes |
 | GET | `/health` | Public | API liveness |
 
-Analytics endpoints accept `restaurantId`, `from`, `to`, and `mode=ALL|DINE_IN|ONLINE`. List endpoints accept `page` and `limit`. JSON errors use `{ "error": { "code", "message", "details?" } }` and appropriate 4xx/5xx status codes.
+Studio Analytics endpoints accept `restaurant_id`, `from`, and `to`. Omit `restaurant_id` for all outlets. The Operations dashboard accepts `restaurantId`, `from`, `to`, and `mode=ALL|DINE_IN|ONLINE`. List endpoints accept `page` and `limit`. JSON errors use `{ "error": { "code", "message", "details?" } }` and appropriate 4xx/5xx status codes.
+
+## Manage Studio
+
+Administrators and managers can open `/management/workspace` from **Manage Studio** to edit outlets, menu items, categories, and customers. In **My Orders**, they can look up an existing customer when placing an order. Staff can record and settle payments for the selected outlet from the same page.
+
+Once the sample orders have been installed, later seed runs preserve the edited catalog and customer records.
+
+To edit order lines, send `expectedItems` with the IDs and quantities from the list response. Send `items` with the desired `menuItemId` and `quantity` for each line. Include `id` to retain an existing line and its recorded price. Omit `id` to add a line. Leave an existing line out to remove it. Keep at least one line, or cancel the order. Line edits are permitted before preparation and settlement, with stock, order total, and the matching pending checkout payment updated in one transaction. A stale order snapshot returns HTTP 409.
 
 ## Reservations, stock, and refunds
 

@@ -9,8 +9,12 @@ import { resolveRestaurant } from "./restaurant.routes";
 
 export const adminRoutes = Router();
 
-const menuSchema = z.object({ restaurantId: z.string().min(1), name: z.string().trim().min(2).max(100), category: z.string().trim().min(2).max(60), price: z.coerce.number().nonnegative().max(100000), costPrice: z.coerce.number().nonnegative().max(100000), isVeg: z.boolean().default(true), isAlcoholic: z.boolean().default(false), tags: z.array(z.string().trim().min(1).max(40)).max(10).default([]), stockQuantity: z.coerce.number().int().nonnegative().default(0), openingStock: z.coerce.number().int().nonnegative().default(0), lowStockAt: z.coerce.number().int().nonnegative().default(10), description: z.string().trim().max(300).optional() });
-const menuPatchSchema = menuSchema.partial().omit({ restaurantId: true }).refine((value) => Object.keys(value).length > 0, "Provide at least one field.");
+const menuSchema = z.object({ restaurantId: z.string().min(1), name: z.string().trim().min(2).max(100), category: z.string().trim().min(2).max(60), price: z.coerce.number().nonnegative().max(100000), costPrice: z.coerce.number().nonnegative().max(100000), isVeg: z.boolean(), isAlcoholic: z.boolean(), isActive: z.boolean(), tags: z.array(z.string().trim().min(1).max(40)).max(10), stockQuantity: z.coerce.number().int().nonnegative(), openingStock: z.coerce.number().int().nonnegative(), lowStockAt: z.coerce.number().int().nonnegative(), description: z.string().trim().max(300).optional() });
+const menuCreateSchema = menuSchema.extend({
+  isVeg: menuSchema.shape.isVeg.default(true), isAlcoholic: menuSchema.shape.isAlcoholic.default(false), isActive: menuSchema.shape.isActive.default(true),
+  tags: menuSchema.shape.tags.default([]), stockQuantity: menuSchema.shape.stockQuantity.default(0), openingStock: menuSchema.shape.openingStock.default(0), lowStockAt: menuSchema.shape.lowStockAt.default(10),
+});
+const menuPatchSchema = menuSchema.omit({ restaurantId: true }).partial().refine((value) => Object.keys(value).length > 0, "Provide at least one field.");
 const stockSchema = z.object({ delta: z.coerce.number().int().refine((value) => value !== 0), kind: z.enum(["PURCHASE", "ADJUSTMENT"]), reason: z.string().trim().min(3).max(200) });
 const tableSchema = z.object({ restaurantId: z.string().min(1), label: z.string().trim().min(1).max(30), capacity: z.coerce.number().int().min(1).max(30) });
 
@@ -18,19 +22,23 @@ adminRoutes.use(authenticate);
 
 adminRoutes.get("/menu-items", requireRole(Role.ADMIN, Role.MANAGER), asyncHandler(async (request, response) => {
   const { page, limit, skip } = pagination(request, 50, 200);
+  const where = typeof request.query.restaurantId === "string" && request.query.restaurantId ? { restaurant: { slug: request.query.restaurantId } } : {};
   const [items, total] = await prisma.$transaction([
-    prisma.menuItem.findMany({ orderBy: [{ restaurant: { name: "asc" } }, { category: { name: "asc" } }, { name: "asc" }], skip, take: limit, include: { restaurant: { select: { slug: true, name: true } }, category: { select: { name: true } } } }),
-    prisma.menuItem.count(),
+    prisma.menuItem.findMany({ where, orderBy: [{ restaurant: { name: "asc" } }, { category: { name: "asc" } }, { name: "asc" }, { id: "asc" }], skip, take: limit, include: { restaurant: { select: { slug: true, name: true } }, category: { select: { name: true } } } }),
+    prisma.menuItem.count({ where }),
   ]);
   response.json({ items: items.map((item) => ({ ...item, price: Number(item.price), costPrice: Number(item.cost), cost: undefined, restaurantId: item.restaurant?.slug, restaurantName: item.restaurant?.name, category: item.category.name })), pagination: pageMeta(page, limit, total) });
 }));
 
-adminRoutes.post("/menu-items", requireRole(Role.ADMIN, Role.MANAGER), validateBody(menuSchema), asyncHandler(async (request, response) => {
-  const restaurant = await resolveRestaurant(request.body.restaurantId);
+adminRoutes.post("/menu-items", requireRole(Role.ADMIN, Role.MANAGER), validateBody(menuCreateSchema), asyncHandler(async (request, response) => {
+  const { restaurantId, category: categoryName, costPrice, ...menu } = request.body as z.infer<typeof menuCreateSchema>;
+  const restaurant = await resolveRestaurant(restaurantId);
   if (!restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
   if (request.body.isAlcoholic && !restaurant.hasBar) throw new HttpError(400, "BAR_NOT_AVAILABLE", "This restaurant does not have a bar.");
-  const category = await prisma.category.upsert({ where: { name: request.body.category }, create: { name: request.body.category }, update: {} });
-  const item = await prisma.menuItem.create({ data: { ...request.body, restaurantId: restaurant.id, categoryId: category.id, cost: request.body.costPrice }, include: { category: true } });
+  const item = await prisma.$transaction(async (tx) => {
+    const category = await tx.category.upsert({ where: { name: categoryName }, create: { name: categoryName }, update: {} });
+    return tx.menuItem.create({ data: { ...menu, restaurantId: restaurant.id, categoryId: category.id, cost: costPrice }, include: { category: true } });
+  });
   response.status(201).json({ item: { ...item, price: Number(item.price), costPrice: Number(item.cost), category: item.category.name } });
 }));
 
@@ -38,9 +46,11 @@ adminRoutes.patch("/menu-items/:id", requireRole(Role.ADMIN, Role.MANAGER), vali
   const existing = await prisma.menuItem.findUnique({ where: { id: request.params.id }, include: { restaurant: true } });
   if (!existing) throw new HttpError(404, "MENU_ITEM_NOT_FOUND", "Menu item not found.");
   if (request.body.isAlcoholic && !existing.restaurant?.hasBar) throw new HttpError(400, "BAR_NOT_AVAILABLE", "This restaurant does not have a bar.");
-  const { category, costPrice, ...data } = request.body;
-  const categoryRecord = category ? await prisma.category.upsert({ where: { name: category }, create: { name: category }, update: {} }) : undefined;
-  const item = await prisma.menuItem.update({ where: { id: existing.id }, data: { ...data, ...(costPrice === undefined ? {} : { cost: costPrice }), ...(categoryRecord ? { categoryId: categoryRecord.id } : {}) }, include: { category: true } });
+  const { category, costPrice, ...data } = request.body as z.infer<typeof menuPatchSchema>;
+  const item = await prisma.$transaction(async (tx) => {
+    const categoryRecord = category ? await tx.category.upsert({ where: { name: category }, create: { name: category }, update: {} }) : undefined;
+    return tx.menuItem.update({ where: { id: existing.id }, data: { ...data, ...(costPrice === undefined ? {} : { cost: costPrice }), ...(categoryRecord ? { categoryId: categoryRecord.id } : {}) }, include: { category: true } });
+  });
   response.json({ item: { ...item, price: Number(item.price), costPrice: Number(item.cost), category: item.category.name } });
 }));
 

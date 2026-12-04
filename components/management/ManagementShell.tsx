@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { ArrowLeft, BarChart3, ChefHat, Heart, LogOut, MapPin, Menu, ShoppingBag, ShoppingCart, Utensils, CalendarDays, Store, X } from "lucide-react";
 import type { AppSection, OrderType, Restaurant } from "@/lib/management/model";
 import type { AuthRole } from "@/components/auth/AuthContext";
@@ -54,6 +55,7 @@ export function ManagementShell({ children, restaurant, orderType, activeSection
       </header>
       <nav id="mg-main-navigation" className={`mg-nav flex items-stretch bg-white md:flex-row ${mobileNavOpen ? "is-open" : ""}`} aria-label="Main navigation">
         {NAV.filter((item) => item.id === "dashboard" ? role === "ADMIN" : item.id === "studio-analytics" ? role === "ADMIN" || role === "MANAGER" : true).map((item) => <button key={item.id} onClick={() => navigate(item.id)} className={navActive === item.id ? "active" : ""}>{item.icon}<span>{item.label}</span>{item.id === "orders" && cartCount > 0 ? <b>{cartCount}</b> : null}</button>)}
+        {role === "ADMIN" || role === "MANAGER" ? <Link className="mg-btn mg-btn-ghost self-center" href="/management/workspace"><Store size={16} /> Manage Studio</Link> : null}
       </nav>
       {reservationLabel ? <button className="mg-reservation-strip" onClick={() => navigate("reservation")}><CalendarDays size={15} /><span>Table booked · {reservationLabel}</span><span className="mg-strip-action">View reservation</span></button> : null}
       <main className="mg-main mx-auto w-full">{children}</main>

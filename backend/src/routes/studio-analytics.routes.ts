@@ -97,10 +97,10 @@ async function getDaily(scope: Scope) {
 }
 
 async function getMonthly(scope: Scope) {
-  return prisma.$queryRaw<Array<{ month: string; revenue: Prisma.Decimal; orderCount: bigint }>>(Prisma.sql`
+  return prisma.$queryRaw<Array<{ month: string; revenue: Prisma.Decimal; orderCount: bigint; averageOrderValue: Prisma.Decimal }>>(Prisma.sql`
     ${paidOrders(scope)}
     SELECT TO_CHAR(DATE_TRUNC('month', "localCreatedAt"), 'YYYY-MM') AS "month",
-      SUM("paidAmount") AS "revenue", COUNT(*)::bigint AS "orderCount"
+      SUM("paidAmount") AS "revenue", COUNT(*)::bigint AS "orderCount", AVG("paidAmount") AS "averageOrderValue"
     FROM paid_orders
     GROUP BY DATE_TRUNC('month', "localCreatedAt")
     ORDER BY DATE_TRUNC('month', "localCreatedAt")
@@ -219,7 +219,7 @@ async function overview(scope: Scope, rareLimit: number) {
   ]);
   const numeric = <T extends Record<string, unknown>>(rows: T[], fields: string[]) => rows.map((row) => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, fields.includes(key) ? Number(value) : value])) as T);
   const dayRows = numeric(dailyRevenue as unknown as Array<Record<string, unknown>>, ["revenue", "orderCount", "salesRank"]);
-  const monthRows = numeric(monthlyRevenue as unknown as Array<Record<string, unknown>>, ["revenue", "orderCount"]);
+  const monthRows = numeric(monthlyRevenue as unknown as Array<Record<string, unknown>>, ["revenue", "orderCount", "averageOrderValue"]);
   const weekdayRows = numeric(weekdaySales as unknown as Array<Record<string, unknown>>, ["weekday", "revenue", "orderCount", "salesRank"]);
   const topItemRows = numeric(topItems as unknown as Array<Record<string, unknown>>, ["quantity", "revenue"]);
   const revenueRows = numeric(revenueByItem as unknown as Array<Record<string, unknown>>, ["quantity", "revenue"]);
@@ -282,7 +282,7 @@ studioAnalyticsRoutes.get("/popular-category", asyncHandler(async (request, resp
 studioAnalyticsRoutes.get("/revenue-breakdown", asyncHandler(async (request, response) => {
   const scope = await parseScope(request);
   const [summary, daily, monthly] = await Promise.all([getSummary(scope), getDaily(scope), getMonthly(scope)]);
-  response.json({ summary, daily: daily.map((row) => ({ ...row, revenue: Number(row.revenue), orderCount: Number(row.orderCount) })), monthly: monthly.map((row) => ({ ...row, revenue: Number(row.revenue), orderCount: Number(row.orderCount) })) });
+  response.json({ summary, daily: daily.map((row) => ({ ...row, revenue: Number(row.revenue), orderCount: Number(row.orderCount) })), monthly: monthly.map((row) => ({ ...row, revenue: Number(row.revenue), orderCount: Number(row.orderCount), averageOrderValue: Number(row.averageOrderValue) })) });
 }));
 studioAnalyticsRoutes.get("/top-customers", asyncHandler(async (request, response) => {
   const rows = await getTopCustomers(await parseScope(request), limitValue(request));
