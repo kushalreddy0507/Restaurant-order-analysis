@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { BarChart3, CalendarDays, CircleDollarSign, LoaderCircle, RefreshCw, ShoppingBag, TrendingUp } from "lucide-react";
-import type { Restaurant } from "@/lib/management/model";
 import { apiClient, apiErrorMessage } from "@/lib/management/api-client";
 import { currency } from "@/lib/management/analytics";
 import { MetricCard, Panel, PanelHeading, StatusPill } from "./ManagementShared";
@@ -46,7 +45,7 @@ const dayFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "sho
 const monthFormat = new Intl.DateTimeFormat("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
 const quantityFormat = new Intl.NumberFormat("en-IN");
 
-export function StudioAnalyticsSection({ restaurants }: { restaurants: Restaurant[] }) {
+export function StudioAnalyticsSection() {
   const [outletId, setOutletId] = useState("");
   const [range, setRange] = useState(initialDates);
   const [revenueInterval, setRevenueInterval] = useState<RevenueInterval>("daily");
@@ -79,12 +78,12 @@ export function StudioAnalyticsSection({ restaurants }: { restaurants: Restauran
 
   return <div className="mg-content-page mg-dashboard-page">
     <div className="mg-page-heading">
-      <div><span className="mg-kicker">RESTAURANT STUDIO / SQL ANALYTICS</span><h1>Orders & menu performance</h1><p>Paid revenue, customer activity, and menu performance across every outlet.</p></div>
+      <div><h1>Revenue &amp; Analytics</h1><p>Paid revenue, orders, customers, and menu performance across all outlets.</p></div>
       <button className="mg-btn mg-btn-ghost" onClick={() => setRefreshVersion((version) => version + 1)} disabled={loading}><RefreshCw size={14} /> Refresh</button>
     </div>
 
     <div className="mg-dashboard-filters">
-      <label><span>Outlet</span><select value={outletId} onChange={(event) => setOutletId(event.target.value)}><option value="">Restaurant Studio (All)</option>{restaurants.map((restaurant) => <option key={restaurant.id} value={restaurant.id}>{restaurant.name}</option>)}</select></label>
+      <label><span>Outlet</span><select value={outletId} onChange={(event) => setOutletId(event.target.value)}><option value="">Restaurant Studio (All outlets)</option>{data?.outletComparison.map((outlet) => <option key={outlet.restaurantId} value={outlet.slug}>{outlet.restaurant}</option>)}</select></label>
       <div><CalendarDays size={16} /><span>Date range</span><input type="date" value={range.from} max={range.to} onChange={(event) => setRange((current) => ({ ...current, from: event.target.value }))} aria-label="Start date" /><span>to</span><input type="date" value={range.to} min={range.from} onChange={(event) => setRange((current) => ({ ...current, to: event.target.value }))} aria-label="End date" /></div>
       {loading ? <span className="mg-filter-caption" role="status"><LoaderCircle size={14} /> Updating SQL analytics…</span> : <span className="mg-filter-caption">Revenue includes fully paid orders only</span>}
     </div>
@@ -92,8 +91,8 @@ export function StudioAnalyticsSection({ restaurants }: { restaurants: Restauran
 
     {data ? <>
       <div className="mg-metric-grid">
-        <MetricCard label="Paid revenue" value={currency(data.summary.totalRevenue)} note={`${data.summary.paidOrderCount.toLocaleString("en-IN")} fully paid orders`} icon={<CircleDollarSign size={19} />} />
-        <MetricCard label="Orders" value={data.summary.totalOrders.toLocaleString("en-IN")} note="Across selected outlets and dates" icon={<ShoppingBag size={19} />} tone="amber" />
+        <MetricCard label="Total paid revenue" value={currency(data.summary.totalRevenue)} note={`${data.summary.paidOrderCount.toLocaleString("en-IN")} fully paid orders`} icon={<CircleDollarSign size={19} />} />
+        <MetricCard label="Total orders" value={data.summary.totalOrders.toLocaleString("en-IN")} note="Across selected outlets and dates" icon={<ShoppingBag size={19} />} tone="amber" />
         <MetricCard label="Average order value" value={currency(data.summary.averageOrderValue)} note="Paid revenue ÷ paid orders" icon={<TrendingUp size={19} />} tone="blue" />
         <MetricCard label="Best-selling item" value={bestItem?.name ?? "—"} note={bestItem ? `${bestItem.quantity.toLocaleString("en-IN")} units sold` : "No paid item sales"} icon={<BarChart3 size={19} />} tone="green" />
       </div>

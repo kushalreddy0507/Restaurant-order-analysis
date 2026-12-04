@@ -13,7 +13,6 @@ const NAV: { id: AppSection; label: string; icon: ReactNode }[] = [
   { id: "my-favourites", label: "My Favourites", icon: <Heart size={16} /> },
   { id: "orders", label: "My Orders", icon: <ShoppingBag size={16} /> },
   { id: "dashboard", label: "Operations", icon: <BarChart3 size={16} /> },
-  { id: "studio-analytics", label: "Studio Analytics", icon: <BarChart3 size={16} /> },
 ];
 
 export function ManagementShell({ children, restaurant, orderType, activeSection, cartCount, role, userName, onSection, onChangeRestaurant, onLogout, reservationLabel }: {
@@ -30,6 +29,7 @@ export function ManagementShell({ children, restaurant, orderType, activeSection
   reservationLabel?: string;
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const canManageStudio = role === "ADMIN" || role === "MANAGER";
   const navActive = activeSection === "reservation" ? "menu" : activeSection;
   const modeLabel = orderType === "DINE_IN" ? "Dine-in" : `Online · ${orderType === "TAKEAWAY" ? "Takeaway" : "Delivery"}`;
   const navigate = (section: AppSection) => {
@@ -53,9 +53,11 @@ export function ManagementShell({ children, restaurant, orderType, activeSection
         <div className="mg-top-actions flex items-center gap-2"><button className="mg-header-cart inline-flex items-center gap-2 rounded-lg border bg-white px-3 py-2 text-xs" onClick={() => navigate("orders")} aria-label={`Open cart, ${cartCount} items`}><ShoppingCart size={18} /><span>Cart</span><b>{cartCount}</b></button><button className="mg-profile" title={userName} aria-label={`Signed in as ${userName}`}>{userName.slice(0, 1).toUpperCase()}</button><button className="mg-signout" onClick={onLogout} aria-label="Sign out" title="Sign out"><LogOut size={15} /></button></div>
         <button className="mg-mobile-nav-toggle flex w-full items-center justify-between rounded-lg border bg-white px-3 py-2 text-[10px] md:hidden" onClick={() => setMobileNavOpen((open) => !open)} aria-expanded={mobileNavOpen} aria-controls="mg-main-navigation"><span>{mobileNavOpen ? <X size={17} /> : <Menu size={17} />}</span>{mobileNavOpen ? "Close" : "Menu"}</button>
       </header>
+      {canManageStudio ? <div className="px-4 py-2 md:hidden"><button type="button" className="mg-btn mg-btn-primary" onClick={() => navigate("studio-analytics")} aria-pressed={navActive === "studio-analytics"}><BarChart3 size={16} /> Revenue &amp; Analytics</button></div> : null}
       <nav id="mg-main-navigation" className={`mg-nav flex items-stretch bg-white md:flex-row ${mobileNavOpen ? "is-open" : ""}`} aria-label="Main navigation">
-        {NAV.filter((item) => item.id === "dashboard" ? role === "ADMIN" : item.id === "studio-analytics" ? role === "ADMIN" || role === "MANAGER" : true).map((item) => <button key={item.id} onClick={() => navigate(item.id)} className={navActive === item.id ? "active" : ""}>{item.icon}<span>{item.label}</span>{item.id === "orders" && cartCount > 0 ? <b>{cartCount}</b> : null}</button>)}
-        {role === "ADMIN" || role === "MANAGER" ? <Link className="mg-btn mg-btn-ghost self-center" href="/management/workspace"><Store size={16} /> Manage Studio</Link> : null}
+        {canManageStudio ? <span className="hidden items-center md:inline-flex"><button type="button" className={navActive === "studio-analytics" ? "active" : ""} onClick={() => navigate("studio-analytics")} aria-pressed={navActive === "studio-analytics"}><BarChart3 size={16} /> Revenue &amp; Analytics</button></span> : null}
+        {NAV.filter((item) => item.id !== "dashboard" || role === "ADMIN").map((item) => <button key={item.id} onClick={() => navigate(item.id)} className={navActive === item.id ? "active" : ""}>{item.icon}<span>{item.label}</span>{item.id === "orders" && cartCount > 0 ? <b>{cartCount}</b> : null}</button>)}
+        {canManageStudio ? <Link className="mg-btn mg-btn-ghost self-center" href="/management/workspace"><Store size={16} /> Manage Studio</Link> : null}
       </nav>
       {reservationLabel ? <button className="mg-reservation-strip" onClick={() => navigate("reservation")}><CalendarDays size={15} /><span>Table booked · {reservationLabel}</span><span className="mg-strip-action">View reservation</span></button> : null}
       <main className="mg-main mx-auto w-full">{children}</main>

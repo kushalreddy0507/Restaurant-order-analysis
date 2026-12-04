@@ -208,7 +208,7 @@ export function StudioWorkspace() {
   const canManage = user?.role === "ADMIN" || user?.role === "MANAGER";
 
   return <main className="mg-main mx-auto w-full"><div className="mg-content-page">
-    <div className="mg-page-heading"><h1>Manage Studio</h1><Link className="mg-btn mg-btn-ghost" href="/management">Back to Restaurant Studio</Link></div>
+    <div className="mg-page-heading"><h1>Manage Studio</h1><div className="flex flex-wrap justify-end gap-2">{canManage ? <Link className="mg-btn mg-btn-primary" href="/management/analytics">Revenue &amp; Analytics</Link> : null}<Link className="mg-btn mg-btn-ghost" href="/management">Back to Restaurant Studio</Link></div></div>
     {canManage ? <><nav className="flex flex-wrap gap-2" aria-label="Studio management">{(Object.keys(sections) as Section[]).map((key) => <button type="button" key={key} aria-pressed={section === key} className={`mg-btn ${section === key ? "mg-btn-primary" : "mg-btn-ghost"}`} onClick={() => setSection(key)}>{sections[key].label}</button>)}</nav><Directory key={section} section={section} canDelete={user.role === "ADMIN"} /></> : <p>Studio management requires an administrator or manager account.</p>}
   </div></main>;
 }

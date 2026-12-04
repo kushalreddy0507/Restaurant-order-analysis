@@ -15,13 +15,11 @@ import { ManagementShell } from "./ManagementShell";
 import { MenuSection } from "./MenuSection";
 import { OrdersSection } from "./OrdersSection";
 import { ModePicker, RestaurantPicker } from "./StartScreens";
+import { StudioAnalytics } from "./StudioAnalytics";
 
 const STORAGE_KEY = "mise-restaurant-session-v1";
 const DashboardSection = dynamic(() => import("./DashboardSection").then((module) => module.DashboardSection), {
   loading: () => <div className="mg-loading" role="status"><LoaderCircle size={18} /> Loading dashboard…</div>,
-});
-const StudioAnalyticsSection = dynamic(() => import("./StudioAnalyticsSection").then((module) => module.StudioAnalyticsSection), {
-  loading: () => <div className="mg-loading" role="status"><LoaderCircle size={18} /> Loading analytics…</div>,
 });
 
 function initialRange() {
@@ -424,7 +422,7 @@ export default function RestaurantManagementApp() {
   }
   if (!restaurants.length && !canManageStudio) return <div className="mg-loading">No restaurants have been seeded. Ask an administrator to load the restaurant dataset.</div>;
   if (!restaurant) return <RestaurantPicker restaurants={restaurants} canManageStudio={canManageStudio} onChoose={(choice) => void chooseRestaurant(choice.id)} />;
-  if (!state.orderType) return <ModePicker restaurant={restaurant} onBack={changeRestaurant} onChoose={chooseOrderType} />;
+  if (!state.orderType) return <ModePicker restaurant={restaurant} onBack={changeRestaurant} onChoose={chooseOrderType} canManageStudio={canManageStudio} />;
 
   const tableReservation = activeReservation ? `${activeReservation.bookingCode ?? activeReservation.id} · ${activeReservation.time}` : undefined;
   const viewForSection = section === "customer-favourites" ? "customer-favourites" : section === "specials" ? "specials" : section === "my-favourites" ? "my-favourites" : "menu";
@@ -434,7 +432,7 @@ export default function RestaurantManagementApp() {
     {["menu", "customer-favourites", "specials", "my-favourites"].includes(section) ? <MenuSection items={restaurantItems} view={viewForSection} soldCounts={menuSoldCounts} favourites={state.favourites} onToggleFavourite={(itemId) => void toggleFavourite(itemId)} onAdd={addToCart} hasBar={restaurant.hasBar} cart={state.cart} onRemove={removeFromCart} cartTotal={cartTotal} onCheckout={() => void placeOrder()} checkoutBusy={placingOrder} orderType={state.orderType} hasActiveReservation={Boolean(activeReservation)} customerFavouriteIds={customerFavouriteIds} specialItemIds={visibleSpecialItemIds} /> : null}
     {section === "orders" ? <OrdersSection key={restaurant.id} restaurantId={restaurant.id} state={state} currentItems={restaurantItems} cartTotal={cartTotal} canManageOrders={isStaff} canSelectCustomer={canManageStudio} canRequestRefund={user?.role === "CUSTOMER"} onAdd={addToCart} onRemove={removeFromCart} onCheckout={placeOrder} checkoutBusy={placingOrder} onAdvance={(id) => void advanceOrder(id)} onCancel={(id) => void cancelOrder(id)} onRequestRefund={(orderId, itemId, reason) => void requestRefund(orderId, itemId, reason)} onOrderEdit={orderItemsSaved} /> : null}
     {section === "dashboard" && isAdmin ? <RoleRoute allow={["ADMIN"]}><DashboardSection state={state} restaurantId={restaurant.id} range={dashboardRange} onRange={setDashboardRange} onRefund={(itemId) => void refundOneUnit(itemId)} onDownload={downloadDataset} refundRequests={refundRequests} onReviewRefund={(id, status) => void reviewRefund(id, status)} apiData={dashboardData} analyticsLoading={dashboardLoading} analyticsError={dashboardError} /></RoleRoute> : null}
-    {section === "studio-analytics" && (user?.role === "ADMIN" || user?.role === "MANAGER") ? <RoleRoute allow={["ADMIN", "MANAGER"]}><StudioAnalyticsSection restaurants={restaurants} /></RoleRoute> : null}
+    {section === "studio-analytics" && canManageStudio ? <StudioAnalytics /> : null}
     {feedback ? <div className="mg-toast"><CircleCheck size={17} /><span>{feedback}</span><button onClick={() => setFeedback("")} aria-label="Dismiss notification">×</button></div> : null}
   </ManagementShell>;
 }

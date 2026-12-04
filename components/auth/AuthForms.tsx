@@ -22,15 +22,13 @@ function AuthNotice({ message, success = false }: { message: string; success?: b
 
 export function SignInForm() {
   const { login } = useAuth();
-  const router = useRouter();
-  const params = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   async function submit(event: FormEvent) {
     event.preventDefault(); setError(""); setBusy(true);
-    try { await login(email, password); router.replace(params.get("next") || "/management"); router.refresh(); }
+    try { await login(email, password); }
     catch (cause) { setError(apiErrorMessage(cause, "We could not sign you in. Check your details and try again.")); }
     finally { setBusy(false); }
   }
