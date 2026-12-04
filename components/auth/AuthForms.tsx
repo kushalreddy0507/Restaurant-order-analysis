@@ -2,14 +2,11 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { ArrowRight, CircleCheck, LockKeyhole, Mail, UserRound } from "lucide-react";
 import { useAuth } from "./AuthContext";
+import { AuthFrame } from "./AuthFrame";
 import { apiClient, apiErrorMessage } from "@/lib/management/api-client";
-
-function AuthFrame({ eyebrow, title, detail, children }: { eyebrow: string; title: string; detail: string; children: ReactNode }) {
-  return <main className="mg-auth-shell"><header className="mg-auth-brand"><span className="mg-brand-mark"><span>m</span></span><span><strong>mise<span>.</span></strong><small>RESTAURANT STUDIO</small></span><span className="mg-auth-brand-note">A TABLE FOR YOU</span></header><section className="mg-auth-card"><span className="mg-kicker">{eyebrow}</span><h1>{title}</h1><p className="mg-auth-detail">{detail}</p>{children}</section><footer className="mg-auth-footer">Thoughtfully prepared, securely served.</footer></main>;
-}
 
 function AuthField({ label, type, value, onChange, autoComplete, placeholder }: { label: string; type: string; value: string; onChange: (value: string) => void; autoComplete: string; placeholder: string }) {
   const Icon = type === "email" ? Mail : type === "password" ? LockKeyhole : UserRound;
@@ -22,6 +19,8 @@ function AuthNotice({ message, success = false }: { message: string; success?: b
 
 export function SignInForm() {
   const { login } = useAuth();
+  const destination = useSearchParams().get("next");
+  const managerSignIn = destination === "/management/manager" || destination === "/management/analytics" || destination === "/management/workspace";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -32,7 +31,11 @@ export function SignInForm() {
     catch (cause) { setError(apiErrorMessage(cause, "We could not sign you in. Check your details and try again.")); }
     finally { setBusy(false); }
   }
-  return <AuthFrame eyebrow="WELCOME BACK" title="Come on in." detail="Sign in to your restaurant and continue where you left off."><form className="mg-auth-form" onSubmit={submit}><AuthField label="Email address" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="you@example.com" /><AuthField label="Password" type="password" value={password} onChange={setPassword} autoComplete="current-password" placeholder="At least 8 characters" /><div className="mg-auth-inline"><Link href="/management/forgot-password">Forgot password?</Link></div><AuthNotice message={error} /><button className="mg-auth-submit" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}<ArrowRight size={16} /></button></form><p className="mg-auth-switch">New to Mise? <Link href="/management/register">Create an account</Link></p></AuthFrame>;
+  return <AuthFrame eyebrow="WELCOME BACK" title={managerSignIn ? "Manager sign in" : "Customer sign in"} detail={managerSignIn ? "Use your Manager or Admin account to access live restaurant data." : "Sign in to order, book a table, or view your orders."}>
+    <form className="mg-auth-form" onSubmit={submit}><AuthField label="Email address" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="you@example.com" /><AuthField label="Password" type="password" value={password} onChange={setPassword} autoComplete="current-password" placeholder="At least 8 characters" /><div className="mg-auth-inline"><Link href="/management/forgot-password">Forgot password?</Link></div><AuthNotice message={error} /><button className="mg-auth-submit" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}<ArrowRight size={16} /></button></form>
+    <p className="mg-auth-switch">{managerSignIn ? <Link href="/management/manager-entry">Open the manager demo</Link> : <>New to Mise? <Link href="/management/register">Create an account</Link></>}</p>
+    <p className="mg-auth-switch"><Link href="/management/entry">Back to sign-in options</Link></p>
+  </AuthFrame>;
 }
 
 export function RegisterForm() {

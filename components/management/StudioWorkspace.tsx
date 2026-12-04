@@ -7,9 +7,17 @@ import { apiClient, apiErrorMessage } from "@/lib/management/api-client";
 import { currency } from "@/lib/management/analytics";
 import { Panel, PanelHeading, StatusPill } from "./ManagementShared";
 
-type Section = "restaurants" | "items" | "categories" | "customers";
-type RecordRow = { id: string; name: string } & Record<string, unknown>;
+export type DirectorySection = "restaurants" | "items" | "categories" | "customers";
+export type DirectoryRow = { id: string; name: string } & Record<string, unknown>;
+type Section = DirectorySection;
+type RecordRow = DirectoryRow;
 type ListResult = Partial<Record<Section, RecordRow[]>> & { pagination: { pages: number; total: number } };
+type ListOptions = { page: number; limit: number; search?: string; restaurantId?: string };
+export type DirectorySource = {
+  list: (section: DirectorySection, options: ListOptions) => Promise<{ rows: DirectoryRow[]; pages: number }>;
+  save: (section: DirectorySection, values: Record<string, unknown>, id?: string) => Promise<unknown>;
+  remove: (section: DirectorySection, id: string) => Promise<unknown>;
+};
 type Field = { key: string; label: string; type?: "number" | "checkbox" | "email" | "tel" | "select"; required?: boolean; createOnly?: boolean; nullable?: boolean; maxLength?: number; defaultValue?: string | boolean; step?: string };
 type Fields = Record<string, string | boolean>;
 
@@ -47,6 +55,20 @@ const sections: Record<Section, { label: string; singular: string; path: string;
   ] },
 };
 
+const liveDirectory: DirectorySource = {
+  async list(section, options) {
+    const { data } = await apiClient.get<ListResult>(sections[section].path, { params: options });
+    return { rows: data[section] ?? [], pages: data.pagination.pages };
+  },
+  save(section, values, id) {
+    const path = sections[section].path;
+    return id ? apiClient.patch(`${path}/${encodeURIComponent(id)}`, values) : apiClient.post(path, values);
+  },
+  remove(section, id) {
+    return apiClient.delete(`${sections[section].path}/${encodeURIComponent(id)}`);
+  },
+};
+
 function recordDetails(section: Section, row: RecordRow) {
   switch (section) {
     case "restaurants": return [row.city, row.address, row.phone, row.hasBar ? "Bar" : ""].filter(Boolean).join(" · ");
@@ -63,16 +85,16 @@ function getFormFields(fields: Field[], record?: RecordRow): Fields {
   }));
 }
 
-async function selectOptions(section: "restaurants" | "categories") {
+async function selectOptions(source: DirectorySource, section: "restaurants" | "categories") {
   const records: RecordRow[] = [];
   for (let page = 1; ; page += 1) {
-    const { data } = await apiClient.get<ListResult>(sections[section].path, { params: { page, limit: 100 } });
-    records.push(...(data[section] ?? []));
-    if (page >= data.pagination.pages) return records;
+    const { rows, pages } = await source.list(section, { page, limit: 100 });
+    records.push(...rows);
+    if (page >= pages) return records;
   }
 }
 
-function Directory({ section, canDelete }: { section: Section; canDelete: boolean }) {
+function Directory({ section, canDelete, source }: { section: Section; canDelete: boolean; source: DirectorySource }) {
   const config = sections[section];
   const [rows, setRows] = useState<RecordRow[]>([]);
   const [outlets, setOutlets] = useState<RecordRow[]>([]);
@@ -94,30 +116,30 @@ function Directory({ section, canDelete }: { section: Section; canDelete: boolea
   useEffect(() => {
     if (section !== "items") return;
     let active = true;
-    Promise.all([selectOptions("restaurants"), selectOptions("categories")]).then(([nextOutlets, nextCategories]) => {
+    Promise.all([selectOptions(source, "restaurants"), selectOptions(source, "categories")]).then(([nextOutlets, nextCategories]) => {
       if (!active) return;
       setOutlets(nextOutlets);
       setCategories(nextCategories);
     }).catch((error) => { if (active) setActionError(apiErrorMessage(error, "Outlets and categories could not be loaded.")); });
     return () => { active = false; };
-  }, [section]);
+  }, [section, source]);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setListError("");
-    apiClient.get<ListResult>(config.path, { params: { page, limit: 25, search: query || undefined, restaurantId: outlet || undefined } })
-      .then(({ data }) => {
+    source.list(section, { page, limit: 25, search: query || undefined, restaurantId: outlet || undefined })
+      .then(({ rows: nextRows, pages: nextPages }) => {
         if (!active) return;
-        const lastPage = Math.max(1, data.pagination.pages);
+        const lastPage = Math.max(1, nextPages);
         if (page > lastPage) { setPage(lastPage); return; }
-        setRows(data[section] ?? []);
+        setRows(nextRows);
         setPages(lastPage);
       })
       .catch((error) => { if (active) setListError(apiErrorMessage(error, `${config.label} could not be loaded.`)); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [config, outlet, page, query, section, version]);
+  }, [config, outlet, page, query, section, source, version]);
 
   const refresh = () => setVersion((previous) => previous + 1);
   const startEdit = (row?: RecordRow) => {
@@ -138,8 +160,7 @@ function Directory({ section, canDelete }: { section: Section; canDelete: boolea
     }));
     if (section === "items" && !editor.row) values.openingStock = values.stockQuantity;
     try {
-      if (editor.row) await apiClient.patch(`${config.path}/${encodeURIComponent(editor.row.id)}`, values);
-      else await apiClient.post(config.path, values);
+      await source.save(section, values, editor.row?.id);
       setNotice(`${values.name} saved.`);
       setEditor(null);
       refresh();
@@ -153,7 +174,7 @@ function Directory({ section, canDelete }: { section: Section; canDelete: boolea
     setBusy(true);
     setActionError("");
     try {
-      await apiClient.delete(`${config.path}/${encodeURIComponent(removal.id)}`);
+      await source.remove(section, removal.id);
       setNotice(`${removal.name} ${section === "items" ? "archived" : "deleted"}.`);
       setRemoval(null);
       refresh();
@@ -202,13 +223,22 @@ function Directory({ section, canDelete }: { section: Section; canDelete: boolea
   </>;
 }
 
+export function StudioDirectory({ canDelete, source = liveDirectory }: { canDelete: boolean; source?: DirectorySource }) {
+  const [section, setSection] = useState<Section>("restaurants");
+  return <div className="mg-content-page">
+    <nav className="flex flex-wrap gap-2" aria-label="Studio management">
+      {(Object.keys(sections) as Section[]).map((key) => <button type="button" key={key} aria-pressed={section === key} className={`mg-btn ${section === key ? "mg-btn-primary" : "mg-btn-ghost"}`} onClick={() => setSection(key)}>{sections[key].label}</button>)}
+    </nav>
+    <Directory key={section} section={section} canDelete={canDelete} source={source} />
+  </div>;
+}
+
 export function StudioWorkspace() {
   const { user } = useAuth();
-  const [section, setSection] = useState<Section>("restaurants");
   const canManage = user?.role === "ADMIN" || user?.role === "MANAGER";
 
   return <main className="mg-main mx-auto w-full"><div className="mg-content-page">
     <div className="mg-page-heading"><h1>Manage Studio</h1><div className="flex flex-wrap justify-end gap-2">{canManage ? <Link className="mg-btn mg-btn-primary" href="/management/analytics">Revenue &amp; Analytics</Link> : null}<Link className="mg-btn mg-btn-ghost" href="/management">Back to Restaurant Studio</Link></div></div>
-    {canManage ? <><nav className="flex flex-wrap gap-2" aria-label="Studio management">{(Object.keys(sections) as Section[]).map((key) => <button type="button" key={key} aria-pressed={section === key} className={`mg-btn ${section === key ? "mg-btn-primary" : "mg-btn-ghost"}`} onClick={() => setSection(key)}>{sections[key].label}</button>)}</nav><Directory key={section} section={section} canDelete={user.role === "ADMIN"} /></> : <p>Studio management requires an administrator or manager account.</p>}
+    {canManage ? <StudioDirectory canDelete={user.role === "ADMIN"} /> : <p>Studio management requires an administrator or manager account.</p>}
   </div></main>;
 }

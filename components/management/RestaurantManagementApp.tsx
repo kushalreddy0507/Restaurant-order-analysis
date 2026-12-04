@@ -414,7 +414,7 @@ export default function RestaurantManagementApp() {
     setFeedback(`${SAMPLE_DATASET_ROWS.length} sample menu rows downloaded as CSV.`);
   }
 
-  async function signOut() { await logout(); router.replace("/management/sign-in"); }
+  async function signOut() { await logout(); router.replace("/management/entry"); }
 
   if (!ready || !state) {
     if (loadError) return <div className="mg-loading"><div><span>{loadError}</span><button className="mg-btn mg-btn-primary" onClick={() => void loadData()}><RefreshCw size={14} /> Retry connection</button></div></div>;

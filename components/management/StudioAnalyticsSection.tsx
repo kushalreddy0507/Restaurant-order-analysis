@@ -7,10 +7,10 @@ import { apiClient, apiErrorMessage } from "@/lib/management/api-client";
 import { currency } from "@/lib/management/analytics";
 import { MetricCard, Panel, PanelHeading, StatusPill } from "./ManagementShared";
 
-type ItemMetric = { itemId: string; name: string; category: string; outlet: string; quantity: number; revenue: number };
+export type ItemMetric = { itemId: string; name: string; category: string; outlet: string; quantity: number; revenue: number };
 type CategoryMetric = "quantity" | "revenue";
 type RevenueInterval = "daily" | "monthly";
-type StudioData = {
+export type StudioData = {
   summary: { totalRevenue: number; totalOrders: number; paidOrderCount: number; averageOrderValue: number };
   dailyRevenue: Array<{ date: string; revenue: number; orderCount: number; salesRank: number }>;
   monthlyRevenue: Array<{ month: string; revenue: number; orderCount: number; averageOrderValue?: number }>;
@@ -23,6 +23,12 @@ type StudioData = {
   categoryPopularity: Array<{ category: string; quantity: number; revenue: number; quantityRank: number; revenueRank: number }>;
   topCustomers: Array<{ customerId: string; name: string; phone: string | null; email: string | null; orderCount: number; totalSpend: number }>;
   outletComparison: Array<{ restaurantId: string; slug: string; restaurant: string; orderCount: number; revenue: number; revenueShare: number; orderShare: number }>;
+};
+export type StudioAnalyticsSource = (filters: { outletId: string; from: string; to: string }) => Promise<StudioData>;
+
+const loadLiveAnalytics: StudioAnalyticsSource = async ({ outletId, from, to }) => {
+  const { data } = await apiClient.get<StudioData>("/analytics/studio", { params: { ...(outletId ? { restaurant_id: outletId } : {}), from, to, limit: 10 } });
+  return data;
 };
 
 function dateValue(date: Date) {
@@ -45,7 +51,7 @@ const dayFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "sho
 const monthFormat = new Intl.DateTimeFormat("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
 const quantityFormat = new Intl.NumberFormat("en-IN");
 
-export function StudioAnalyticsSection() {
+export function StudioAnalyticsSection({ loadAnalytics = loadLiveAnalytics }: { loadAnalytics?: StudioAnalyticsSource }) {
   const [outletId, setOutletId] = useState("");
   const [range, setRange] = useState(initialDates);
   const [revenueInterval, setRevenueInterval] = useState<RevenueInterval>("daily");
@@ -59,12 +65,12 @@ export function StudioAnalyticsSection() {
     let active = true;
     setLoading(true);
     setError("");
-    apiClient.get<StudioData>("/analytics/studio", { params: { ...(outletId ? { restaurant_id: outletId } : {}), from: range.from, to: range.to, limit: 10 } })
-      .then(({ data: result }) => { if (active) setData(result); })
+    loadAnalytics({ outletId, from: range.from, to: range.to })
+      .then((result) => { if (active) setData(result); })
       .catch((reason) => { if (active) setError(apiErrorMessage(reason, "Restaurant Studio analytics could not be loaded.")); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [outletId, range.from, range.to, refreshVersion]);
+  }, [loadAnalytics, outletId, range.from, range.to, refreshVersion]);
 
   const topRevenueItems = useMemo(() => data?.revenueByItem.slice(0, 10) ?? [], [data]);
   const bestItem = data?.topItems[0];
@@ -85,7 +91,7 @@ export function StudioAnalyticsSection() {
     <div className="mg-dashboard-filters">
       <label><span>Outlet</span><select value={outletId} onChange={(event) => setOutletId(event.target.value)}><option value="">Restaurant Studio (All outlets)</option>{data?.outletComparison.map((outlet) => <option key={outlet.restaurantId} value={outlet.slug}>{outlet.restaurant}</option>)}</select></label>
       <div><CalendarDays size={16} /><span>Date range</span><input type="date" value={range.from} max={range.to} onChange={(event) => setRange((current) => ({ ...current, from: event.target.value }))} aria-label="Start date" /><span>to</span><input type="date" value={range.to} min={range.from} onChange={(event) => setRange((current) => ({ ...current, to: event.target.value }))} aria-label="End date" /></div>
-      {loading ? <span className="mg-filter-caption" role="status"><LoaderCircle size={14} /> Updating SQL analytics…</span> : <span className="mg-filter-caption">Revenue includes fully paid orders only</span>}
+      {loading ? <span className="mg-filter-caption" role="status"><LoaderCircle size={14} /> Updating analytics…</span> : <span className="mg-filter-caption">Revenue includes fully paid orders only</span>}
     </div>
     {error ? <div className="mg-filter-caption" role="alert">{error}</div> : null}
 
