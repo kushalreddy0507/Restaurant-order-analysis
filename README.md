@@ -106,8 +106,11 @@ cross-origin tooling. Clear any `NEXT_PUBLIC_API_BASE_URL` override so the brows
 same-origin proxy.
 
 The API project's Production build command runs `npm run db:generate && npm run db:migrate && npm run build`.
-This applies pending migrations once before the build; the build itself only generates the client
-and compiles the API. Do not add a second migration call to the build script.
+This applies pending migrations once, then idempotently seeds the Restaurant Studio sample dataset
+and compiles the API. Production seeding never creates demo accounts with default passwords; if
+their `SEED_*_PASSWORD` values are absent, existing demo users are left alone and missing ones are
+skipped. Preview and local builds skip the production seed. Do not add a second migration call to
+the build script.
 
 To create production demo accounts and sample data, run the seed with production-only password
 environment variables set (`SEED_ADMIN_PASSWORD`, `SEED_MANAGER_PASSWORD`,

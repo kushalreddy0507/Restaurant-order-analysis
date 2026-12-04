@@ -37,8 +37,15 @@ function selectedMenu(restaurantId: string) {
 async function ensureUser(input: { email: string; name: string; role: Role; envKey: string; localPassword: string }) {
   const existing = await prisma.user.findUnique({ where: { email: input.email } });
   if (existing) return existing;
-  const password = process.env[input.envKey] || (process.env.NODE_ENV === "production" ? "" : input.localPassword);
-  if (password.length < 8) throw new Error(`${input.envKey} must be set to a password of at least eight characters before creating ${input.email}.`);
+  const isProduction = process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production";
+  const password = process.env[input.envKey] || (isProduction ? "" : input.localPassword);
+  if (password.length < 8) {
+    if (isProduction) {
+      console.info(`Skipping ${input.email}; set ${input.envKey} to create this demo account in production.`);
+      return null;
+    }
+    throw new Error(`${input.envKey} must be set to a password of at least eight characters before creating ${input.email}.`);
+  }
   return prisma.user.create({ data: { email: input.email, name: input.name, role: input.role, passwordHash: await bcrypt.hash(password, 12) } });
 }
 
@@ -105,8 +112,8 @@ async function main() {
     const phone = `+91-90000${String(index).padStart(5, "0")}`;
     const customer = await prisma.customer.upsert({
       where: { email },
-      create: { name, email, phone, ...(index === 0 ? { userId: demoCustomer.id } : {}) },
-      update: { name, phone, ...(index === 0 ? { userId: demoCustomer.id } : {}) },
+      create: { name, email, phone, ...(index === 0 && demoCustomer ? { userId: demoCustomer.id } : {}) },
+      update: { name, phone, ...(index === 0 && demoCustomer ? { userId: demoCustomer.id } : {}) },
     });
     customers.push(customer);
   }
