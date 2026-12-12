@@ -81,7 +81,7 @@ export function CustomerWelcome({ customerName, restaurants, branchesLoading, br
           ))}
         </div>
       </section>
-      <CustomerDiscoveryCatalog customerName={customerName} onChooseRestaurant={onChooseRestaurant} />
+      <CustomerDiscoveryCatalog customerName={customerName} restaurants={restaurants} onChooseRestaurant={onChooseRestaurant} onSelectBranch={onSelectBranch} />
 
       <section className={styles.momentsSection} id="moments" aria-labelledby="moments-title">
         <div className={styles.momentsPhoto} role="img" aria-label="A warm restaurant dining room" />

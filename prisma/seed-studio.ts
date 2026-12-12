@@ -7,12 +7,13 @@ import { OrderMode, OrderStatus, OrderSubType, OrderType, PaymentMethod, Payment
 
 type Fixture = {
   restaurants: Array<{ id: string; name: string; city: string; hasBar: boolean; description: string; mark: string; tone: string }>;
-  menuItems: Array<{ id: string; restaurantId: string; name: string; category: string; price: number; costPrice: number; stockQuantity: number; openingStock: number; tags: string[]; isVeg: boolean; isBar: boolean }>;
+  menuItems: Array<{ id: string; restaurantId: string; name: string; description?: string; category: string; price: number; costPrice: number; stockQuantity: number; openingStock: number; tags: string[]; isVeg: boolean; isBar: boolean }>;
 };
 
 const fixture = JSON.parse(readFileSync(join(__dirname, "../lib/management/sample-data.json"), "utf8")) as Fixture;
 const prisma = new PrismaClient();
-const targetCategories = ["Starters", "Mains", "Desserts", "Drinks", "Breakfast", "Healthy", "Burgers", "Pizza"];
+const legacyCategoryOrder = ["Starters", "Mains", "Desserts", "Drinks", "Breakfast", "Healthy", "Burgers", "Pizza"];
+const targetCategories = [...new Set([...legacyCategoryOrder, ...fixture.menuItems.map((item) => item.category)])];
 const ordersPerOutlet = 150;
 const customerNames = [
   "Aarav Shah", "Aanya Rao", "Kabir Mehta", "Diya Nair", "Arjun Reddy", "Ira Kapoor", "Vivaan Iyer", "Anaya Das", "Reyansh Gupta", "Saanvi Menon",
@@ -30,9 +31,12 @@ const outletDetails: Record<string, { location: string; phone: string }> = {
 };
 
 function selectedMenu(restaurantId: string) {
-  const outletItems = fixture.menuItems.filter((item) => item.restaurantId === restaurantId && targetCategories.includes(item.category));
-  const selected = targetCategories.flatMap((category) => outletItems.filter((item) => item.category === category).slice(0, 2));
-  return selected.slice(0, 15);
+  const outletItems = fixture.menuItems.filter((item) => item.restaurantId === restaurantId);
+  // Keep the original first 15 in the same order so existing sample order keys
+  // continue to refer to the same dishes, then publish every additional item.
+  const legacy = legacyCategoryOrder.flatMap((category) => outletItems.filter((item) => item.category === category).slice(0, 2)).slice(0, 15);
+  const legacyIds = new Set(legacy.map((item) => item.id));
+  return [...legacy, ...outletItems.filter((item) => !legacyIds.has(item.id))];
 }
 
 async function ensureUser(input: { email: string; name: string; role: Role; envKey: string; localPassword: string }) {
@@ -65,15 +69,6 @@ async function main() {
   void manager;
   void staff;
 
-  const completedSample = await prisma.order.count({ where: { seedKey: { startsWith: "restaurant-studio-" } } });
-  if (completedSample >= fixture.restaurants.length * ordersPerOutlet) {
-    if (demoCustomer && !await prisma.customer.findUnique({ where: { userId: demoCustomer.id }, select: { id: true } })) {
-      await prisma.customer.updateMany({ where: { email: demoCustomer.email, userId: null }, data: { userId: demoCustomer.id } });
-    }
-    console.info(`Restaurant Studio already has ${completedSample} sample orders. Existing catalog and customer changes were preserved.`);
-    return;
-  }
-
   const restaurants = new Map<string, { id: string; slug: string; hasBar: boolean; name: string }>();
   for (const source of fixture.restaurants) {
     const details = outletDetails[source.id];
@@ -96,14 +91,15 @@ async function main() {
   for (const source of fixture.restaurants) {
     const restaurant = restaurants.get(source.id)!;
     const items = selectedMenu(source.id);
-    if (items.length !== 15) throw new Error(`Expected 15 menu items for ${source.id}, found ${items.length}.`);
+    const expectedItems = fixture.menuItems.filter((item) => item.restaurantId === source.id).length;
+    if (items.length !== expectedItems) throw new Error(`Expected ${expectedItems} menu items for ${source.id}, found ${items.length}.`);
     const seededItems: Array<{ id: string; price: number; cost: number }> = [];
     for (const [index, item] of items.entries()) {
       const key = `studio-${source.id}-${String(index + 1).padStart(2, "0")}`;
       const menu = await prisma.menuItem.upsert({
         where: { sourceKey: key },
-        create: { sourceKey: key, restaurantId: restaurant.id, categoryId: categories.get(item.category)!, name: item.name, description: `${item.name}, prepared fresh at ${restaurant.name}.`, price: item.price, cost: item.costPrice, isVeg: item.isVeg, isAlcoholic: false, tags: item.tags, openingStock: 100, stockQuantity: 100, isActive: true },
-        update: { restaurantId: restaurant.id, categoryId: categories.get(item.category)!, name: item.name, price: item.price, cost: item.costPrice, isVeg: item.isVeg, isAlcoholic: false, tags: item.tags, isActive: true },
+        create: { sourceKey: key, restaurantId: restaurant.id, categoryId: categories.get(item.category)!, name: item.name, description: item.description ?? `${item.name}, prepared fresh at ${restaurant.name}.`, price: item.price, cost: item.costPrice, isVeg: item.isVeg, isAlcoholic: item.isBar, tags: item.tags, openingStock: item.openingStock, stockQuantity: item.stockQuantity, isActive: true },
+        update: { restaurantId: restaurant.id, categoryId: categories.get(item.category)!, name: item.name, description: item.description ?? `${item.name}, prepared fresh at ${restaurant.name}.`, price: item.price, cost: item.costPrice, isVeg: item.isVeg, isAlcoholic: item.isBar, tags: item.tags, isActive: true },
       });
       seededItems.push({ id: menu.id, price: Number(menu.price), cost: Number(menu.cost) });
     }
@@ -114,6 +110,15 @@ async function main() {
       const capacity = [2, 2, 2, 4, 4, 4, 4, 6, 6, 6, 8, 8][tableIndex - 1];
       await prisma.restaurantTable.upsert({ where: { label }, create: { restaurantId: restaurant.id, label, capacity }, update: { restaurantId: restaurant.id, capacity, isActive: true } });
     }
+  }
+
+  const completedSample = await prisma.order.count({ where: { seedKey: { startsWith: "restaurant-studio-" } } });
+  if (completedSample >= fixture.restaurants.length * ordersPerOutlet) {
+    if (demoCustomer && !await prisma.customer.findUnique({ where: { userId: demoCustomer.id }, select: { id: true } })) {
+      await prisma.customer.updateMany({ where: { email: demoCustomer.email, userId: null }, data: { userId: demoCustomer.id } });
+    }
+    console.info(`Restaurant Studio already has ${completedSample} sample orders. The full catalog and branch tables have been synchronized.`);
+    return;
   }
 
   const customers = [];

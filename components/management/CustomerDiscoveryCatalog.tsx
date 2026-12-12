@@ -4,6 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { ArrowRight, BookOpen, Check, ChefHat, Gift, Heart, Shirt, ShoppingBag, Utensils } from "lucide-react";
 import { apiClient, apiErrorMessage } from "@/lib/management/api-client";
 import { MISE_RECIPE_LIBRARY, type RecipeCategory } from "@/lib/management/recipe-library";
+import type { Restaurant } from "@/lib/management/model";
 import styles from "./customer-discovery-catalog.module.css";
 
 const merchandise = [
@@ -26,7 +27,7 @@ const categories: Array<"All" | RecipeCategory> = ["All", "Breakfast", "Starters
 
 type SuggestionForm = { customerName: string; city: string; recipeName: string; phone: string };
 
-export function CustomerDiscoveryCatalog({ customerName, onChooseRestaurant }: { customerName: string; onChooseRestaurant: () => void }) {
+export function CustomerDiscoveryCatalog({ customerName, restaurants, onChooseRestaurant, onSelectBranch }: { customerName: string; restaurants: Restaurant[]; onChooseRestaurant: () => void; onSelectBranch: (restaurant: Restaurant) => void }) {
   const [merchandiseFilter, setMerchandiseFilter] = useState("All");
   const [savedGiftIdeas, setSavedGiftIdeas] = useState<string[]>([]);
   const [recipeSearch, setRecipeSearch] = useState("");
@@ -39,7 +40,7 @@ export function CustomerDiscoveryCatalog({ customerName, onChooseRestaurant }: {
   const filteredRecipes = useMemo(() => {
     const search = recipeSearch.trim().toLowerCase();
     return MISE_RECIPE_LIBRARY.filter((recipe) => (recipeCategory === "All" || recipe.category === recipeCategory)
-      && (!search || `${recipe.title} ${recipe.description} ${recipe.ingredients.join(" ")}`.toLowerCase().includes(search)));
+      && (!search || `${recipe.title} ${recipe.description} ${recipe.restaurantName ?? ""} ${recipe.ingredients.join(" ")}`.toLowerCase().includes(search)));
   }, [recipeCategory, recipeSearch]);
 
   async function submitSuggestion(event: FormEvent<HTMLFormElement>) {
@@ -125,6 +126,14 @@ export function CustomerDiscoveryCatalog({ customerName, onChooseRestaurant }: {
           {filteredRecipes.map((recipe) => <article className={styles.recipeCard} key={recipe.id}>
             <div className={styles.recipeCardHead}><span>{recipe.category}</span><span>{recipe.minutes} min</span></div>
             <h3>{recipe.title}</h3><p>{recipe.description}</p>
+            {recipe.menuItemId ? <div className={styles.recipeOrderLink}>
+              <span>On the menu at {recipe.restaurantName} · ₹{recipe.menuPrice}</span>
+              <button type="button" onClick={() => {
+                const branch = restaurants.find((restaurant) => restaurant.name === recipe.restaurantName);
+                if (branch) onSelectBranch(branch);
+                else onChooseRestaurant();
+              }}>Explore this branch menu <ArrowRight size={15} aria-hidden="true" /></button>
+            </div> : null}
             <details><summary>Ingredients &amp; method</summary><strong>Ingredients</strong><ul>{recipe.ingredients.map((ingredient) => <li key={ingredient}>{ingredient}</li>)}</ul><strong>Method</strong><ol>{recipe.method.map((step) => <li key={step}>{step}</li>)}</ol></details>
           </article>)}
         </div> : <p className={styles.noRecipes}>No recipes match that search. Try another ingredient or choose “All”.</p>}

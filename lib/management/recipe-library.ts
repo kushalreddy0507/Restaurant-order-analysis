@@ -1,3 +1,5 @@
+import SAMPLE_FIXTURE from "./sample-data.json";
+
 export type RecipeCategory = "Breakfast" | "Starters" | "Mains" | "Plant-based" | "Desserts" | "Drinks";
 
 export type MiseRecipe = {
@@ -8,9 +10,13 @@ export type MiseRecipe = {
   description: string;
   ingredients: string[];
   method: string[];
+  menuItemId?: string;
+  restaurantId?: string;
+  restaurantName?: string;
+  menuPrice?: number;
 };
 
-export const MISE_RECIPE_LIBRARY: MiseRecipe[] = [
+const originalRecipes: MiseRecipe[] = [
   { id: "herby-tomato-toast", title: "Herby tomatoes on toast", category: "Breakfast", minutes: 25, description: "Juicy tomatoes, soft cheese and garden herbs over crisp sourdough.", ingredients: ["4 thick sourdough slices", "300 g ripe tomatoes", "2 tbsp olive oil", "1 lemon", "Soft cheese and fresh herbs"], method: ["Toast the sourdough until crisp at the edges.", "Toss chopped tomatoes with olive oil, lemon zest, salt and chopped herbs.", "Spread with soft cheese and spoon the tomatoes over the toast."] },
   { id: "masala-eggs", title: "Masala soft-scrambled eggs", category: "Breakfast", minutes: 15, description: "Soft eggs with warming spice, coriander and buttered toast.", ingredients: ["4 eggs", "1 tbsp butter", "¼ tsp ground cumin", "¼ tsp turmeric", "Coriander and toast"], method: ["Whisk the eggs with cumin, turmeric and a pinch of salt.", "Melt butter over low heat and stir the eggs slowly until just set.", "Finish with coriander and serve straight away with toast."] },
   { id: "lemon-breakfast-potatoes", title: "Lemon breakfast potatoes", category: "Breakfast", minutes: 35, description: "Golden potatoes with lemon, garlic and a little smoked paprika.", ingredients: ["600 g baby potatoes", "2 tbsp olive oil", "2 garlic cloves", "1 tsp smoked paprika", "1 lemon and parsley"], method: ["Halve the potatoes and simmer for 8 minutes, then drain.", "Toss with oil, crushed garlic and paprika; roast at 220°C until golden.", "Squeeze over lemon and scatter with parsley."] },
@@ -40,3 +46,65 @@ export const MISE_RECIPE_LIBRARY: MiseRecipe[] = [
   { id: "cucumber-lime-cooler", title: "Cucumber lime cooler", category: "Drinks", minutes: 10, description: "Cucumber, lime and sparkling water for a crisp alcohol-free drink.", ingredients: ["½ cucumber", "2 limes", "500 ml sparkling water", "1 tsp honey", "Mint and ice"], method: ["Blend half the cucumber with lime juice and honey; strain if desired.", "Pour into glasses with thin cucumber ribbons and ice.", "Top with sparkling water and mint."] },
   { id: "spiced-hot-chocolate", title: "Cinnamon hot chocolate", category: "Drinks", minutes: 12, description: "Dark chocolate melted into warm milk with cinnamon.", ingredients: ["600 ml milk", "100 g dark chocolate", "½ tsp cinnamon", "1 tsp sugar, optional", "Cocoa to finish"], method: ["Warm milk with cinnamon until steaming but not boiling.", "Whisk in finely chopped chocolate until smooth.", "Taste, sweeten if needed and serve with a dusting of cocoa."] },
 ];
+
+const restaurantsById = new Map(SAMPLE_FIXTURE.restaurants.map((restaurant) => [restaurant.id, restaurant]));
+
+function recipeCategory(category: string): RecipeCategory {
+  if (category === "Breakfast" || category === "Starters" || category === "Desserts" || category === "Drinks" || category === "Bar") {
+    return category === "Bar" ? "Drinks" : category;
+  }
+  if (category === "Healthy") return "Plant-based";
+  return "Mains";
+}
+
+function recipeIngredients(description: string, category: string) {
+  const components = description.replace(/[.]/g, "")
+    .split(/\s*,\s*|\s+(?:with|and|over|in|topped with|finished with|served with)\s+/i)
+    .map((part) => part.trim())
+    .filter((part) => part.length >= 3 && part.length <= 58)
+    .slice(0, 4);
+  const finishing = category === "Drinks" || category === "Bar"
+    ? ["Ice, as needed", "Fresh citrus to finish"]
+    : category === "Desserts"
+      ? ["Butter for the tin or mould", "A pinch of fine salt"]
+      : ["Neutral oil or ghee, as needed", "Fine sea salt, to taste"];
+  return [...new Set([...components, ...finishing])].slice(0, 6);
+}
+
+function menuRecipe(item: typeof SAMPLE_FIXTURE.menuItems[number]): MiseRecipe {
+  const restaurant = restaurantsById.get(item.restaurantId);
+  const category = recipeCategory(item.category);
+  const description = item.description ?? `${item.name}, prepared fresh with seasonal ingredients.`;
+  const cookingTechnique = description.match(/\b(slow[- ]braised|braised|seared|grilled|roasted|charred|wood[- ]fired|baked|dum[- ]cooked|simmered|stirred|tossed|blended|fermented|smoked|steamed|fried|toasted)\b/i)?.[0];
+  const techniqueStep = cookingTechnique
+    ? `Cook the main components using the ${cookingTechnique} technique described, checking seasoning as you go.`
+    : "Cook or assemble the main components gently, keeping their textures distinct and seasoning to taste.";
+  const finishStep = category === "Drinks"
+    ? "Add the fresh citrus and ice, shake or stir until chilled, then pour and serve immediately."
+    : category === "Desserts"
+      ? "Finish with the sauce, fruit or garnish described; allow baked or set desserts to rest before serving."
+      : "Prepare the sauce and sides, bring everything together on a warm plate, and finish with the listed herbs or garnish.";
+  return {
+    id: `menu-${item.id.toLowerCase()}`,
+    title: item.name,
+    category,
+    minutes: item.category === "Drinks" || item.category === "Bar" ? 10 : item.category === "Desserts" ? 45 : /brais|dum|slow-cook/i.test(description) ? 65 : 35,
+    description: `${description} A home-cook guide inspired by the ${restaurant?.name ?? "Mise"} menu.`,
+    ingredients: recipeIngredients(description, item.category),
+    method: [
+      `Prepare the ingredients described for ${item.name}; keep sauces and delicate garnishes ready separately.`,
+      techniqueStep,
+      finishStep,
+    ],
+    menuItemId: item.id,
+    restaurantId: item.restaurantId,
+    restaurantName: restaurant?.name,
+    menuPrice: item.price,
+  };
+}
+
+const premiumMenuRecipes = SAMPLE_FIXTURE.menuItems
+  .filter((item) => item.tags.includes("Premium"))
+  .map(menuRecipe);
+
+export const MISE_RECIPE_LIBRARY: MiseRecipe[] = [...originalRecipes, ...premiumMenuRecipes];

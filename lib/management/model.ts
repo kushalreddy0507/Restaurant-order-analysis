@@ -12,6 +12,7 @@ export type MenuItem = {
   id: string;
   restaurantId: string;
   name: string;
+  description?: string;
   category: string;
   price: number;
   costPrice: number;

@@ -461,6 +461,402 @@
       "emoji": "🥃"
     },
     {
+      "id": "R01-I029",
+      "restaurantId": "R01",
+      "name": "Truffle burrata & heirloom tomato",
+      "description": "Creamy burrata with heirloom tomatoes, basil oil and toasted sourdough.",
+      "category": "Starters",
+      "price": 690,
+      "costPrice": 235,
+      "stockQuantity": 32,
+      "openingStock": 32,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🧀"
+    },
+    {
+      "id": "R01-I030",
+      "restaurantId": "R01",
+      "name": "Wild mushroom arancini",
+      "description": "Crisp risotto bites filled with wild mushrooms and aged parmesan.",
+      "category": "Starters",
+      "price": 560,
+      "costPrice": 190,
+      "stockQuantity": 33,
+      "openingStock": 33,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R01-I031",
+      "restaurantId": "R01",
+      "name": "Seared scallops, citrus beurre blanc",
+      "description": "Golden-seared scallops with a bright citrus butter sauce.",
+      "category": "Starters",
+      "price": 1120,
+      "costPrice": 381,
+      "stockQuantity": 34,
+      "openingStock": 34,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🐚"
+    },
+    {
+      "id": "R01-I032",
+      "restaurantId": "R01",
+      "name": "Charred asparagus, parmesan snow",
+      "description": "Charred asparagus with lemon, shaved parmesan and toasted hazelnut.",
+      "category": "Starters",
+      "price": 720,
+      "costPrice": 245,
+      "stockQuantity": 35,
+      "openingStock": 35,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥦"
+    },
+    {
+      "id": "R01-I033",
+      "restaurantId": "R01",
+      "name": "Wood-fired sourdough & truffle butter",
+      "description": "Warm house sourdough served with cultured truffle butter.",
+      "category": "Starters",
+      "price": 420,
+      "costPrice": 143,
+      "stockQuantity": 36,
+      "openingStock": 36,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍞"
+    },
+    {
+      "id": "R01-I034",
+      "restaurantId": "R01",
+      "name": "Black truffle tagliatelle",
+      "description": "Fresh pasta tossed with black truffle, wild mushroom and aged parmesan.",
+      "category": "Mains",
+      "price": 1180,
+      "costPrice": 401,
+      "stockQuantity": 37,
+      "openingStock": 37,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍝"
+    },
+    {
+      "id": "R01-I035",
+      "restaurantId": "R01",
+      "name": "Slow-braised short rib, red wine jus",
+      "description": "Twenty-four-hour braised beef short rib with red wine jus and pommes purée.",
+      "category": "Mains",
+      "price": 1680,
+      "costPrice": 571,
+      "stockQuantity": 38,
+      "openingStock": 38,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🥩"
+    },
+    {
+      "id": "R01-I036",
+      "restaurantId": "R01",
+      "name": "Atlantic salmon, herb beurre blanc",
+      "description": "Pan-seared salmon with herb beurre blanc and seasonal greens.",
+      "category": "Mains",
+      "price": 1480,
+      "costPrice": 503,
+      "stockQuantity": 39,
+      "openingStock": 39,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🐟"
+    },
+    {
+      "id": "R01-I037",
+      "restaurantId": "R01",
+      "name": "Porcini risotto, aged parmesan",
+      "description": "Slow-stirred porcini risotto finished with aged parmesan and thyme.",
+      "category": "Mains",
+      "price": 1120,
+      "costPrice": 381,
+      "stockQuantity": 40,
+      "openingStock": 40,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥘"
+    },
+    {
+      "id": "R01-I038",
+      "restaurantId": "R01",
+      "name": "Rosemary lamb rack, pommes Anna",
+      "description": "Herb-crusted lamb rack with crisp layered potatoes and rosemary jus.",
+      "category": "Mains",
+      "price": 1980,
+      "costPrice": 673,
+      "stockQuantity": 41,
+      "openingStock": 41,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍖"
+    },
+    {
+      "id": "R01-I039",
+      "restaurantId": "R01",
+      "name": "Truffle wood-fired margherita",
+      "description": "San Marzano tomato, fior di latte, basil and a finish of truffle oil.",
+      "category": "Pizza",
+      "price": 920,
+      "costPrice": 313,
+      "stockQuantity": 42,
+      "openingStock": 42,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍕"
+    },
+    {
+      "id": "R01-I040",
+      "restaurantId": "R01",
+      "name": "Fig, prosciutto & gorgonzola flatbread",
+      "description": "Wood-fired flatbread with ripe fig, prosciutto and gorgonzola.",
+      "category": "Pizza",
+      "price": 1080,
+      "costPrice": 367,
+      "stockQuantity": 43,
+      "openingStock": 43,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🫓"
+    },
+    {
+      "id": "R01-I041",
+      "restaurantId": "R01",
+      "name": "Lobster bisque, buttered sourdough",
+      "description": "Silky lobster bisque with cream, cognac and toasted sourdough.",
+      "category": "Mains",
+      "price": 1280,
+      "costPrice": 435,
+      "stockQuantity": 44,
+      "openingStock": 44,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🦞"
+    },
+    {
+      "id": "R01-I042",
+      "restaurantId": "R01",
+      "name": "Roasted beetroot & goat cheese salad",
+      "description": "Roasted beetroot, whipped goat cheese, baby leaves and candied walnut.",
+      "category": "Healthy",
+      "price": 790,
+      "costPrice": 269,
+      "stockQuantity": 24,
+      "openingStock": 24,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥗"
+    },
+    {
+      "id": "R01-I043",
+      "restaurantId": "R01",
+      "name": "Burnt Basque cheesecake",
+      "description": "Caramelised Basque cheesecake with a soft vanilla centre.",
+      "category": "Desserts",
+      "price": 520,
+      "costPrice": 177,
+      "stockQuantity": 25,
+      "openingStock": 25,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍰"
+    },
+    {
+      "id": "R01-I044",
+      "restaurantId": "R01",
+      "name": "Valrhona chocolate fondant",
+      "description": "Warm dark chocolate fondant with a molten centre and vanilla cream.",
+      "category": "Desserts",
+      "price": 580,
+      "costPrice": 197,
+      "stockQuantity": 26,
+      "openingStock": 26,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍫"
+    },
+    {
+      "id": "R01-I045",
+      "restaurantId": "R01",
+      "name": "Vanilla bean crème brûlée",
+      "description": "Classic vanilla bean custard under a thin crackling sugar crust.",
+      "category": "Desserts",
+      "price": 490,
+      "costPrice": 167,
+      "stockQuantity": 27,
+      "openingStock": 27,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍮"
+    },
+    {
+      "id": "R01-I046",
+      "restaurantId": "R01",
+      "name": "Blood orange & rosemary soda",
+      "description": "Blood orange, rosemary syrup, lime and sparkling water.",
+      "category": "Drinks",
+      "price": 330,
+      "costPrice": 112,
+      "stockQuantity": 28,
+      "openingStock": 28,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥤"
+    },
+    {
+      "id": "R01-I047",
+      "restaurantId": "R01",
+      "name": "Cold brew tiramisu latte",
+      "description": "Slow-steeped coffee, mascarpone foam and a dusting of cocoa.",
+      "category": "Drinks",
+      "price": 360,
+      "costPrice": 122,
+      "stockQuantity": 29,
+      "openingStock": 29,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "☕"
+    },
+    {
+      "id": "R01-I048",
+      "restaurantId": "R01",
+      "name": "Sparkling elderflower cooler",
+      "description": "Elderflower, cucumber and fresh lime topped with soda.",
+      "category": "Drinks",
+      "price": 340,
+      "costPrice": 116,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍹"
+    },
+    {
+      "id": "R01-I049",
+      "restaurantId": "R01",
+      "name": "Reserve Cabernet Sauvignon · Glass",
+      "description": "A full-bodied reserve Cabernet, poured by the glass.",
+      "category": "Bar",
+      "price": 980,
+      "costPrice": 333,
+      "stockQuantity": 31,
+      "openingStock": 31,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": true,
+      "emoji": "🍷"
+    },
+    {
+      "id": "R01-I050",
+      "restaurantId": "R01",
+      "name": "Classic Negroni",
+      "description": "Gin, bitter aperitivo and sweet vermouth, stirred over clear ice.",
+      "category": "Bar",
+      "price": 920,
+      "costPrice": 313,
+      "stockQuantity": 32,
+      "openingStock": 32,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": true,
+      "emoji": "🍸"
+    },
+    {
       "id": "R02-I001",
       "restaurantId": "R02",
       "name": "Mysore Masala Dosa",
@@ -819,6 +1215,474 @@
       "emoji": "🧋"
     },
     {
+      "id": "R02-I025",
+      "restaurantId": "R02",
+      "name": "Mysore benne masala dosa",
+      "description": "Crisp rice crepe with spiced potato and cultured Mysore butter.",
+      "category": "Breakfast",
+      "price": 330,
+      "costPrice": 112,
+      "stockQuantity": 28,
+      "openingStock": 28,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥞"
+    },
+    {
+      "id": "R02-I026",
+      "restaurantId": "R02",
+      "name": "Neer dosa & coconut milk stew",
+      "description": "Delicate coastal rice crepes with a gently spiced coconut vegetable stew.",
+      "category": "Breakfast",
+      "price": 360,
+      "costPrice": 122,
+      "stockQuantity": 29,
+      "openingStock": 29,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥥"
+    },
+    {
+      "id": "R02-I027",
+      "restaurantId": "R02",
+      "name": "Akki rotti, smoked tomato chutney",
+      "description": "Hand-pressed rice flatbread with smoked tomato and peanut chutney.",
+      "category": "Breakfast",
+      "price": 310,
+      "costPrice": 105,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🫓"
+    },
+    {
+      "id": "R02-I028",
+      "restaurantId": "R02",
+      "name": "Mysore palace breakfast thali",
+      "description": "A generous morning platter of idli, dosa, pongal, chutneys and filter coffee.",
+      "category": "Breakfast",
+      "price": 520,
+      "costPrice": 177,
+      "stockQuantity": 31,
+      "openingStock": 31,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍽️"
+    },
+    {
+      "id": "R02-I029",
+      "restaurantId": "R02",
+      "name": "Coorg pepper pork ribs",
+      "description": "Slow-roasted pork ribs glazed with Coorg pepper, jaggery and curry leaf.",
+      "category": "Starters",
+      "price": 790,
+      "costPrice": 269,
+      "stockQuantity": 32,
+      "openingStock": 32,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍖"
+    },
+    {
+      "id": "R02-I030",
+      "restaurantId": "R02",
+      "name": "Mangalorean ghee-roast prawns",
+      "description": "Prawns tossed in a coastal red-chilli, tamarind and ghee-roast masala.",
+      "category": "Starters",
+      "price": 890,
+      "costPrice": 303,
+      "stockQuantity": 33,
+      "openingStock": 33,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🦐"
+    },
+    {
+      "id": "R02-I031",
+      "restaurantId": "R02",
+      "name": "Jackfruit sukka lettuce cups",
+      "description": "Young jackfruit with roasted coconut and Kundapur spices in crisp lettuce.",
+      "category": "Starters",
+      "price": 560,
+      "costPrice": 190,
+      "stockQuantity": 34,
+      "openingStock": 34,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥬"
+    },
+    {
+      "id": "R02-I032",
+      "restaurantId": "R02",
+      "name": "Karkala paneer ghee roast",
+      "description": "Paneer seared in a rich ghee-roast masala with curry leaves.",
+      "category": "Starters",
+      "price": 650,
+      "costPrice": 221,
+      "stockQuantity": 35,
+      "openingStock": 35,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🧀"
+    },
+    {
+      "id": "R02-I033",
+      "restaurantId": "R02",
+      "name": "Kodagu mushroom pepper fry",
+      "description": "Local mushrooms tossed with crushed black pepper and fresh herbs.",
+      "category": "Starters",
+      "price": 590,
+      "costPrice": 201,
+      "stockQuantity": 36,
+      "openingStock": 36,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R02-I034",
+      "restaurantId": "R02",
+      "name": "Malabar lobster curry",
+      "description": "Lobster simmered in coconut, kokum and roasted coastal spices.",
+      "category": "Mains",
+      "price": 1480,
+      "costPrice": 503,
+      "stockQuantity": 37,
+      "openingStock": 37,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🦞"
+    },
+    {
+      "id": "R02-I035",
+      "restaurantId": "R02",
+      "name": "Hyderabadi dum mutton biryani",
+      "description": "Aged basmati and tender mutton layered with saffron and slow-cooked on dum.",
+      "category": "Mains",
+      "price": 1080,
+      "costPrice": 367,
+      "stockQuantity": 38,
+      "openingStock": 38,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍛"
+    },
+    {
+      "id": "R02-I036",
+      "restaurantId": "R02",
+      "name": "Mysore palace vegetable pulao",
+      "description": "Fragrant basmati with seasonal vegetables, cashew and whole spices.",
+      "category": "Mains",
+      "price": 690,
+      "costPrice": 235,
+      "stockQuantity": 39,
+      "openingStock": 39,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R02-I037",
+      "restaurantId": "R02",
+      "name": "Coorgi pandi curry",
+      "description": "Traditional pork curry with roasted spices, pepper and a bright vinegar finish.",
+      "category": "Mains",
+      "price": 990,
+      "costPrice": 337,
+      "stockQuantity": 40,
+      "openingStock": 40,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍲"
+    },
+    {
+      "id": "R02-I038",
+      "restaurantId": "R02",
+      "name": "Kori rotti & coastal chicken curry",
+      "description": "Crisp rice wafers served with slow-simmered Mangalorean chicken curry.",
+      "category": "Mains",
+      "price": 860,
+      "costPrice": 292,
+      "stockQuantity": 41,
+      "openingStock": 41,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍗"
+    },
+    {
+      "id": "R02-I039",
+      "restaurantId": "R02",
+      "name": "Ragi mudde & lamb saaru",
+      "description": "Soft finger-millet dumplings with a deeply spiced slow-cooked lamb broth.",
+      "category": "Mains",
+      "price": 920,
+      "costPrice": 313,
+      "stockQuantity": 42,
+      "openingStock": 42,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🥘"
+    },
+    {
+      "id": "R02-I040",
+      "restaurantId": "R02",
+      "name": "Palak paneer & house kulcha",
+      "description": "Paneer in silky spinach gravy with freshly baked kulcha.",
+      "category": "Mains",
+      "price": 720,
+      "costPrice": 245,
+      "stockQuantity": 43,
+      "openingStock": 43,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥘"
+    },
+    {
+      "id": "R02-I041",
+      "restaurantId": "R02",
+      "name": "Coconut jackfruit biryani",
+      "description": "Young jackfruit and aged basmati with coconut, mint and saffron.",
+      "category": "Mains",
+      "price": 680,
+      "costPrice": 231,
+      "stockQuantity": 44,
+      "openingStock": 44,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R02-I042",
+      "restaurantId": "R02",
+      "name": "Seer fish pollichathu",
+      "description": "Banana-leaf baked seer fish with shallot, chilli and tamarind masala.",
+      "category": "Mains",
+      "price": 1080,
+      "costPrice": 367,
+      "stockQuantity": 24,
+      "openingStock": 24,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🐟"
+    },
+    {
+      "id": "R02-I043",
+      "restaurantId": "R02",
+      "name": "Avial & Kerala red rice bowl",
+      "description": "Seasonal vegetables in coconut yoghurt with Kerala red rice.",
+      "category": "Healthy",
+      "price": 640,
+      "costPrice": 218,
+      "stockQuantity": 25,
+      "openingStock": 25,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥗"
+    },
+    {
+      "id": "R02-I044",
+      "restaurantId": "R02",
+      "name": "Jackfruit & ragi nourish bowl",
+      "description": "Pepper-roasted jackfruit, ragi, greens and coconut-lime dressing.",
+      "category": "Healthy",
+      "price": 590,
+      "costPrice": 201,
+      "stockQuantity": 26,
+      "openingStock": 26,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥗"
+    },
+    {
+      "id": "R02-I045",
+      "restaurantId": "R02",
+      "name": "Mysore sandalwood panna cotta",
+      "description": "Vanilla panna cotta with a delicate sandalwood note and berry compote.",
+      "category": "Desserts",
+      "price": 460,
+      "costPrice": 156,
+      "stockQuantity": 27,
+      "openingStock": 27,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍮"
+    },
+    {
+      "id": "R02-I046",
+      "restaurantId": "R02",
+      "name": "Filter coffee tres leches",
+      "description": "Soft sponge soaked in three milks and finished with Mysore coffee cream.",
+      "category": "Desserts",
+      "price": 480,
+      "costPrice": 163,
+      "stockQuantity": 28,
+      "openingStock": 28,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍰"
+    },
+    {
+      "id": "R02-I047",
+      "restaurantId": "R02",
+      "name": "Mysore pak, clarified butter",
+      "description": "A rich, tender Mysore pak made with ghee and gram flour.",
+      "category": "Desserts",
+      "price": 290,
+      "costPrice": 99,
+      "stockQuantity": 29,
+      "openingStock": 29,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍯"
+    },
+    {
+      "id": "R02-I048",
+      "restaurantId": "R02",
+      "name": "Tender coconut payasam",
+      "description": "Chilled tender coconut, jaggery and cardamom payasam.",
+      "category": "Desserts",
+      "price": 360,
+      "costPrice": 122,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥥"
+    },
+    {
+      "id": "R02-I049",
+      "restaurantId": "R02",
+      "name": "Badam rose lassi",
+      "description": "Cultured yoghurt blended with almond, rose and a pinch of saffron.",
+      "category": "Drinks",
+      "price": 290,
+      "costPrice": 99,
+      "stockQuantity": 31,
+      "openingStock": 31,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥛"
+    },
+    {
+      "id": "R02-I050",
+      "restaurantId": "R02",
+      "name": "Kokum ginger fizz",
+      "description": "Tart kokum, fresh ginger and lime topped with sparkling water.",
+      "category": "Drinks",
+      "price": 270,
+      "costPrice": 92,
+      "stockQuantity": 32,
+      "openingStock": 32,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥤"
+    },
+    {
       "id": "R03-I001",
       "restaurantId": "R03",
       "name": "Mysore Masala Dosa",
@@ -1175,6 +2039,474 @@
       "isVeg": true,
       "isBar": false,
       "emoji": "🧋"
+    },
+    {
+      "id": "R03-I025",
+      "restaurantId": "R03",
+      "name": "Avocado, asparagus & poached egg toast",
+      "description": "Sourdough with smashed avocado, grilled asparagus and a soft poached egg.",
+      "category": "Breakfast",
+      "price": 520,
+      "costPrice": 177,
+      "stockQuantity": 28,
+      "openingStock": 28,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥑"
+    },
+    {
+      "id": "R03-I026",
+      "restaurantId": "R03",
+      "name": "Pistachio chia parfait",
+      "description": "Chia and almond milk layered with pistachio, berries and house granola.",
+      "category": "Breakfast",
+      "price": 450,
+      "costPrice": 153,
+      "stockQuantity": 29,
+      "openingStock": 29,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥣"
+    },
+    {
+      "id": "R03-I027",
+      "restaurantId": "R03",
+      "name": "Wild berry buckwheat pancakes",
+      "description": "Buckwheat pancakes with warm berries, cultured yoghurt and maple.",
+      "category": "Breakfast",
+      "price": 490,
+      "costPrice": 167,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥞"
+    },
+    {
+      "id": "R03-I028",
+      "restaurantId": "R03",
+      "name": "Garden herb mushroom toast",
+      "description": "Wild mushrooms and garden herbs on grilled sourdough with whipped ricotta.",
+      "category": "Breakfast",
+      "price": 430,
+      "costPrice": 146,
+      "stockQuantity": 31,
+      "openingStock": 31,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R03-I029",
+      "restaurantId": "R03",
+      "name": "Burrata, fig & garden honey",
+      "description": "Creamy burrata with ripe fig, garden honey and toasted seeds.",
+      "category": "Starters",
+      "price": 820,
+      "costPrice": 279,
+      "stockQuantity": 32,
+      "openingStock": 32,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🧀"
+    },
+    {
+      "id": "R03-I030",
+      "restaurantId": "R03",
+      "name": "Heirloom tomato tartare",
+      "description": "Hand-cut heirloom tomato with capers, basil and crisp sourdough.",
+      "category": "Starters",
+      "price": 560,
+      "costPrice": 190,
+      "stockQuantity": 33,
+      "openingStock": 33,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍅"
+    },
+    {
+      "id": "R03-I031",
+      "restaurantId": "R03",
+      "name": "Truffle cauliflower bites",
+      "description": "Crisp cauliflower with truffle yoghurt and lemon zest.",
+      "category": "Starters",
+      "price": 540,
+      "costPrice": 184,
+      "stockQuantity": 34,
+      "openingStock": 34,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥦"
+    },
+    {
+      "id": "R03-I032",
+      "restaurantId": "R03",
+      "name": "Citrus fennel & orange salad",
+      "description": "Shaved fennel, sweet orange, olive and fresh mint.",
+      "category": "Starters",
+      "price": 590,
+      "costPrice": 201,
+      "stockQuantity": 35,
+      "openingStock": 35,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍊"
+    },
+    {
+      "id": "R03-I033",
+      "restaurantId": "R03",
+      "name": "Charred corn hummus & crudités",
+      "description": "Smoky sweet-corn hummus with crisp market vegetables.",
+      "category": "Starters",
+      "price": 490,
+      "costPrice": 167,
+      "stockQuantity": 36,
+      "openingStock": 36,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🌽"
+    },
+    {
+      "id": "R03-I034",
+      "restaurantId": "R03",
+      "name": "Zucchini blossom risotto",
+      "description": "Creamy arborio rice with zucchini blossom, lemon and aged parmesan.",
+      "category": "Mains",
+      "price": 990,
+      "costPrice": 337,
+      "stockQuantity": 37,
+      "openingStock": 37,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥘"
+    },
+    {
+      "id": "R03-I035",
+      "restaurantId": "R03",
+      "name": "Seared seabass, artichoke purée",
+      "description": "Crisp-skinned seabass with artichoke purée and herb oil.",
+      "category": "Mains",
+      "price": 1390,
+      "costPrice": 473,
+      "stockQuantity": 38,
+      "openingStock": 38,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🐟"
+    },
+    {
+      "id": "R03-I036",
+      "restaurantId": "R03",
+      "name": "Wild mushroom gnocchi",
+      "description": "Pillowy potato gnocchi with wild mushrooms and sage brown butter.",
+      "category": "Mains",
+      "price": 940,
+      "costPrice": 320,
+      "stockQuantity": 39,
+      "openingStock": 39,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍝"
+    },
+    {
+      "id": "R03-I037",
+      "restaurantId": "R03",
+      "name": "Roasted pumpkin & sage ravioli",
+      "description": "Hand-folded pumpkin ravioli with sage, hazelnut and parmesan.",
+      "category": "Mains",
+      "price": 890,
+      "costPrice": 303,
+      "stockQuantity": 40,
+      "openingStock": 40,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥟"
+    },
+    {
+      "id": "R03-I038",
+      "restaurantId": "R03",
+      "name": "Black garlic tofu & bok choy",
+      "description": "Crisp tofu and baby bok choy glazed with black garlic and sesame.",
+      "category": "Mains",
+      "price": 850,
+      "costPrice": 289,
+      "stockQuantity": 41,
+      "openingStock": 41,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥢"
+    },
+    {
+      "id": "R03-I039",
+      "restaurantId": "R03",
+      "name": "Quinoa tabbouleh bowl",
+      "description": "Quinoa, parsley, mint, cucumber and lemon with toasted seeds.",
+      "category": "Healthy",
+      "price": 690,
+      "costPrice": 235,
+      "stockQuantity": 42,
+      "openingStock": 42,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥗"
+    },
+    {
+      "id": "R03-I040",
+      "restaurantId": "R03",
+      "name": "Avocado kale superfood bowl",
+      "description": "Kale, avocado, edamame, grains and citrus tahini dressing.",
+      "category": "Healthy",
+      "price": 740,
+      "costPrice": 252,
+      "stockQuantity": 43,
+      "openingStock": 43,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥑"
+    },
+    {
+      "id": "R03-I041",
+      "restaurantId": "R03",
+      "name": "Grilled halloumi, lentil & pomegranate",
+      "description": "Grilled halloumi over warm lentils with pomegranate and herbs.",
+      "category": "Healthy",
+      "price": 780,
+      "costPrice": 265,
+      "stockQuantity": 44,
+      "openingStock": 44,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥗"
+    },
+    {
+      "id": "R03-I042",
+      "restaurantId": "R03",
+      "name": "Charred broccoli Caesar bowl",
+      "description": "Charred broccoli, crisp leaves, parmesan and house Caesar dressing.",
+      "category": "Healthy",
+      "price": 690,
+      "costPrice": 235,
+      "stockQuantity": 24,
+      "openingStock": 24,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥦"
+    },
+    {
+      "id": "R03-I043",
+      "restaurantId": "R03",
+      "name": "Citrus olive oil cake",
+      "description": "Soft olive-oil cake with citrus syrup and seasonal berries.",
+      "category": "Desserts",
+      "price": 460,
+      "costPrice": 156,
+      "stockQuantity": 25,
+      "openingStock": 25,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍰"
+    },
+    {
+      "id": "R03-I044",
+      "restaurantId": "R03",
+      "name": "Vegan chocolate avocado mousse",
+      "description": "Silky dark chocolate mousse finished with cocoa and berries.",
+      "category": "Desserts",
+      "price": 440,
+      "costPrice": 150,
+      "stockQuantity": 26,
+      "openingStock": 26,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍫"
+    },
+    {
+      "id": "R03-I045",
+      "restaurantId": "R03",
+      "name": "Matcha pistachio panna cotta",
+      "description": "Matcha-set cream with crushed pistachio and white chocolate.",
+      "category": "Desserts",
+      "price": 490,
+      "costPrice": 167,
+      "stockQuantity": 27,
+      "openingStock": 27,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍵"
+    },
+    {
+      "id": "R03-I046",
+      "restaurantId": "R03",
+      "name": "Peach basil iced tea",
+      "description": "Black tea infused with ripe peach, basil and lemon.",
+      "category": "Drinks",
+      "price": 290,
+      "costPrice": 99,
+      "stockQuantity": 28,
+      "openingStock": 28,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍑"
+    },
+    {
+      "id": "R03-I047",
+      "restaurantId": "R03",
+      "name": "Cucumber yuzu cooler",
+      "description": "Fresh cucumber, yuzu, lime and sparkling water.",
+      "category": "Drinks",
+      "price": 330,
+      "costPrice": 112,
+      "stockQuantity": 29,
+      "openingStock": 29,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥒"
+    },
+    {
+      "id": "R03-I048",
+      "restaurantId": "R03",
+      "name": "Wild berry kombucha",
+      "description": "Small-batch fermented tea with berry and hibiscus.",
+      "category": "Drinks",
+      "price": 350,
+      "costPrice": 119,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🫐"
+    },
+    {
+      "id": "R03-I049",
+      "restaurantId": "R03",
+      "name": "Almond saffron smoothie",
+      "description": "Almond milk, banana, saffron and dates blended until silky.",
+      "category": "Drinks",
+      "price": 360,
+      "costPrice": 122,
+      "stockQuantity": 31,
+      "openingStock": 31,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥤"
+    },
+    {
+      "id": "R03-I050",
+      "restaurantId": "R03",
+      "name": "Rosemary grapefruit spritz",
+      "description": "Ruby grapefruit, rosemary syrup and sparkling water.",
+      "category": "Drinks",
+      "price": 320,
+      "costPrice": 109,
+      "stockQuantity": 32,
+      "openingStock": 32,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍹"
     },
     {
       "id": "R04-I001",
@@ -1593,6 +2925,402 @@
       "isVeg": false,
       "isBar": true,
       "emoji": "🥃"
+    },
+    {
+      "id": "R04-I029",
+      "restaurantId": "R04",
+      "name": "Saffron malai chicken tikka",
+      "description": "Charcoal-grilled chicken with saffron, cream and aromatic pepper.",
+      "category": "Starters",
+      "price": 790,
+      "costPrice": 269,
+      "stockQuantity": 32,
+      "openingStock": 32,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍗"
+    },
+    {
+      "id": "R04-I030",
+      "restaurantId": "R04",
+      "name": "Charminar mutton seekh kebab",
+      "description": "Hand-minced mutton seekh with mint, green chilli and Deccan spices.",
+      "category": "Starters",
+      "price": 850,
+      "costPrice": 289,
+      "stockQuantity": 33,
+      "openingStock": 33,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍢"
+    },
+    {
+      "id": "R04-I031",
+      "restaurantId": "R04",
+      "name": "Nizami paneer shikampuri",
+      "description": "Stuffed paneer kebabs with mint, cashew and a gentle spice crust.",
+      "category": "Starters",
+      "price": 690,
+      "costPrice": 235,
+      "stockQuantity": 34,
+      "openingStock": 34,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🧀"
+    },
+    {
+      "id": "R04-I032",
+      "restaurantId": "R04",
+      "name": "Tandoori lobster tail",
+      "description": "Lobster tail marinated in tandoori spices and grilled over charcoal.",
+      "category": "Starters",
+      "price": 1780,
+      "costPrice": 605,
+      "stockQuantity": 35,
+      "openingStock": 35,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🦞"
+    },
+    {
+      "id": "R04-I033",
+      "restaurantId": "R04",
+      "name": "Smoked baingan bharta crostini",
+      "description": "Charred aubergine, smoked tomato and coriander on crisp bread.",
+      "category": "Starters",
+      "price": 560,
+      "costPrice": 190,
+      "stockQuantity": 36,
+      "openingStock": 36,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍆"
+    },
+    {
+      "id": "R04-I034",
+      "restaurantId": "R04",
+      "name": "Twenty-four-hour dum gosht biryani",
+      "description": "Aged basmati layered with slow-braised lamb, saffron and fried onion.",
+      "category": "Mains",
+      "price": 1380,
+      "costPrice": 469,
+      "stockQuantity": 37,
+      "openingStock": 37,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍛"
+    },
+    {
+      "id": "R04-I035",
+      "restaurantId": "R04",
+      "name": "Hyderabadi haleem, crisp onions",
+      "description": "Slow-cooked wheat, lentil and lamb haleem with ginger and crisp onions.",
+      "category": "Mains",
+      "price": 980,
+      "costPrice": 333,
+      "stockQuantity": 38,
+      "openingStock": 38,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🥘"
+    },
+    {
+      "id": "R04-I036",
+      "restaurantId": "R04",
+      "name": "Nizami chicken korma & sheermal",
+      "description": "Chicken in a cashew-saffron korma with warm sheermal bread.",
+      "category": "Mains",
+      "price": 1120,
+      "costPrice": 381,
+      "stockQuantity": 39,
+      "openingStock": 39,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍗"
+    },
+    {
+      "id": "R04-I037",
+      "restaurantId": "R04",
+      "name": "Dum ka murgh, saffron rice",
+      "description": "Clay-pot chicken dum with fragrant saffron rice and mint.",
+      "category": "Mains",
+      "price": 1040,
+      "costPrice": 354,
+      "stockQuantity": 40,
+      "openingStock": 40,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R04-I038",
+      "restaurantId": "R04",
+      "name": "Deccan jackfruit dum biryani",
+      "description": "Young jackfruit, basmati, mint and saffron sealed and slow-cooked on dum.",
+      "category": "Mains",
+      "price": 790,
+      "costPrice": 269,
+      "stockQuantity": 41,
+      "openingStock": 41,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R04-I039",
+      "restaurantId": "R04",
+      "name": "Paneer patthar kebab",
+      "description": "Stone-seared paneer with peppers, coriander and a charred tomato relish.",
+      "category": "Mains",
+      "price": 820,
+      "costPrice": 279,
+      "stockQuantity": 42,
+      "openingStock": 42,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🧀"
+    },
+    {
+      "id": "R04-I040",
+      "restaurantId": "R04",
+      "name": "Tandoori sea bass, charred lemon",
+      "description": "Whole sea bass marinated in yoghurt and spices, cooked in the tandoor.",
+      "category": "Mains",
+      "price": 1490,
+      "costPrice": 507,
+      "stockQuantity": 43,
+      "openingStock": 43,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🐟"
+    },
+    {
+      "id": "R04-I041",
+      "restaurantId": "R04",
+      "name": "Saffron nihari lamb shank",
+      "description": "Overnight-braised lamb shank in a slow-simmered nihari gravy.",
+      "category": "Mains",
+      "price": 1680,
+      "costPrice": 571,
+      "stockQuantity": 44,
+      "openingStock": 44,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍖"
+    },
+    {
+      "id": "R04-I042",
+      "restaurantId": "R04",
+      "name": "Charcoal asparagus & paneer tikka",
+      "description": "Asparagus and paneer charred with ajwain, mint and lemon.",
+      "category": "Mains",
+      "price": 860,
+      "costPrice": 292,
+      "stockQuantity": 24,
+      "openingStock": 24,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥦"
+    },
+    {
+      "id": "R04-I043",
+      "restaurantId": "R04",
+      "name": "Millet, greens & pomegranate bowl",
+      "description": "Warm millet, seasonal greens, pomegranate and mint yoghurt.",
+      "category": "Healthy",
+      "price": 680,
+      "costPrice": 231,
+      "stockQuantity": 25,
+      "openingStock": 25,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥗"
+    },
+    {
+      "id": "R04-I044",
+      "restaurantId": "R04",
+      "name": "Pista kulfi falooda",
+      "description": "Pistachio kulfi with rose falooda, basil seeds and saffron.",
+      "category": "Desserts",
+      "price": 520,
+      "costPrice": 177,
+      "stockQuantity": 26,
+      "openingStock": 26,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍨"
+    },
+    {
+      "id": "R04-I045",
+      "restaurantId": "R04",
+      "name": "Double ka meetha, saffron cream",
+      "description": "Slow-baked bread pudding with cardamom, saffron cream and nuts.",
+      "category": "Desserts",
+      "price": 490,
+      "costPrice": 167,
+      "stockQuantity": 27,
+      "openingStock": 27,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍞"
+    },
+    {
+      "id": "R04-I046",
+      "restaurantId": "R04",
+      "name": "Qubani ka meetha",
+      "description": "Apricot compote with almond and a spoon of chilled cream.",
+      "category": "Desserts",
+      "price": 440,
+      "costPrice": 150,
+      "stockQuantity": 28,
+      "openingStock": 28,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍑"
+    },
+    {
+      "id": "R04-I047",
+      "restaurantId": "R04",
+      "name": "Irani chai tres leches",
+      "description": "Milk-soaked sponge with spiced Irani chai cream.",
+      "category": "Desserts",
+      "price": 460,
+      "costPrice": 156,
+      "stockQuantity": 29,
+      "openingStock": 29,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍰"
+    },
+    {
+      "id": "R04-I048",
+      "restaurantId": "R04",
+      "name": "Saffron shikanji",
+      "description": "Fresh lemon, saffron, black salt and sparkling water.",
+      "category": "Drinks",
+      "price": 280,
+      "costPrice": 95,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍋"
+    },
+    {
+      "id": "R04-I049",
+      "restaurantId": "R04",
+      "name": "Deccan spice old fashioned",
+      "description": "Bourbon stirred with jaggery, bitters and a hint of smoked chilli.",
+      "category": "Bar",
+      "price": 980,
+      "costPrice": 333,
+      "stockQuantity": 31,
+      "openingStock": 31,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": true,
+      "emoji": "🥃"
+    },
+    {
+      "id": "R04-I050",
+      "restaurantId": "R04",
+      "name": "Nizami rose gin fizz",
+      "description": "Gin, rose, citrus and soda with a fragrant cardamom finish.",
+      "category": "Bar",
+      "price": 940,
+      "costPrice": 320,
+      "stockQuantity": 32,
+      "openingStock": 32,
+      "tags": [
+        "Chef's Selection",
+        "Premium"
+      ],
+      "isVeg": false,
+      "isBar": true,
+      "emoji": "🍸"
     }
   ]
 }

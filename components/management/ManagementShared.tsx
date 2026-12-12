@@ -49,6 +49,7 @@ export function ItemCard({ item, countSold, ribbon, countInCart = 0, isFavourite
       <div className="mg-item-info">
         <div className="mg-item-title-row"><VegMark isVeg={item.isVeg} /><h3>{item.name}</h3></div>
         <div className="mg-item-meta"><span>{item.category}</span>{typeof countSold === "number" ? <span>{countSold} sold</span> : null}</div>
+        {item.description ? <p className="mg-item-description">{item.description}</p> : null}
         <div className="mg-item-tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
         <div className="mg-item-buy">
           <div><strong>₹{item.price}</strong><small className={outOfStock ? "mg-out" : ""}>{outOfStock ? "Out of stock" : `${item.stockQuantity} available`}</small></div>

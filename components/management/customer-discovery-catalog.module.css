@@ -90,3 +90,4 @@
 @media (prefers-reduced-motion: reduce) {
   .filterRow button, .productInfo button, .eventCard button, .submitButton { transition: none; }
 }
+.recipeOrderLink{display:grid;gap:8px;margin:0 0 13px;border:1px solid #45463a;padding:10px}.recipeOrderLink>span{color:#d5b772;font-size:.64rem;line-height:1.4}.recipeOrderLink button{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:transparent;padding:2px 0;color:#e7d8b3;font-size:.62rem;font-weight:700;letter-spacing:.07em;text-align:left;cursor:pointer}.recipeOrderLink button:hover{color:#fff}
