@@ -145,6 +145,27 @@
   cursor: pointer;
 }
 .modeHeading:global(.mg-mode-title) { padding: 14px 0 clamp(22px, 4vw, 38px); text-align: start; }
+.loadPanel {
+  max-width: 36rem;
+  margin-top: 14px;
+  padding: clamp(16px, 2.6vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+.loadPanel h1 { margin: 0; color: var(--emerald-deep); font: 400 1.4rem/1.2 Georgia, serif; }
+.loadPanel p { margin: 10px 0 16px; color: var(--sage-text); font-size: 0.9375rem; }
+.loadPanel button { min-height: 44px; }
+.loadPanel button:focus-visible { outline: 2px solid var(--emerald); outline-offset: 3px; }
+.loadingStatus { display: flex; align-items: center; gap: 12px; }
+.loadingStatus .modeIcon { flex: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinner { animation: spin 1.2s linear infinite; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
 .modeGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); }
 .mode {
   display: grid;

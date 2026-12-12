@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BarChart3, Bike, MapPin, ShoppingBag, Utensils, Wine } from "lucide-react";
+import { ArrowLeft, ArrowRight, BarChart3, Bike, LoaderCircle, MapPin, RefreshCw, ShoppingBag, Utensils, Wine } from "lucide-react";
 import Link from "next/link";
 import type { OrderType, Restaurant } from "@/lib/management/model";
 import styles from "./start-screens.module.css";
@@ -77,11 +77,18 @@ const diningOptions = [
   { type: "DELIVERY", title: "Delivery", detail: "Browse the menu and order a meal to be delivered.", action: "Order for delivery", Icon: Bike },
 ] as const;
 
-export function ModePicker({ restaurant, onBack, onChoose, canManageStudio }: {
+export type RestaurantLoadStatus = { status: "loading" } | { status: "error"; message: string };
+
+type ModePickerState =
+  | { status: "loading" }
+  | { status: "error"; message: string; onRetry: () => void }
+  | { status: "ready"; onChoose: (type: OrderType) => void };
+
+export function ModePicker({ restaurant, onBack, canManageStudio, state }: {
   restaurant: Restaurant;
   onBack: () => void;
-  onChoose: (type: OrderType) => void;
   canManageStudio: boolean;
+  state: ModePickerState;
 }) {
   return (
     <main className={styles.page}>
@@ -90,23 +97,46 @@ export function ModePicker({ restaurant, onBack, onChoose, canManageStudio }: {
         <button type="button" className={`${styles.back} mg-back-link`} onClick={onBack}>
           <ArrowLeft size={17} aria-hidden="true" /> Back to restaurants
         </button>
-        <div className={`${styles.modeHeading} mg-mode-title`}>
-          <h1>How would you like<br /><em>to enjoy {restaurant.name}?</em></h1>
-          <p>Choose your experience. You can change this before placing your order.</p>
-        </div>
-        <div className={styles.modeGrid}>
-          {diningOptions.map(({ type, title, detail, action, Icon }) => (
-            <button key={type} type="button" className={styles.mode} onClick={() => onChoose(type)}>
-              <span className={styles.modeIcon}><Icon size={22} aria-hidden="true" /></span>
-              <strong>{title}</strong>
-              <span className={styles.modeDetail}>{detail}</span>
-              <span className={styles.modeAction}>{action}<ArrowRight size={17} aria-hidden="true" /></span>
-            </button>
-          ))}
-        </div>
-        <p className={styles.serviceNote}>
-          {restaurant.hasBar ? "Bar menu is available at this restaurant for dine-in." : "This family restaurant does not serve alcohol."}
-        </p>
+        {state.status === "ready" ? (
+          <>
+            <div className={`${styles.modeHeading} mg-mode-title`}>
+              <h1>How would you like<br /><em>to enjoy {restaurant.name}?</em></h1>
+              <p>Choose your experience. You can change this before placing your order.</p>
+            </div>
+            <div className={styles.modeGrid}>
+              {diningOptions.map(({ type, title, detail, action, Icon }) => (
+                <button key={type} type="button" className={styles.mode} onClick={() => state.onChoose(type)}>
+                  <span className={styles.modeIcon}><Icon size={22} aria-hidden="true" /></span>
+                  <strong>{title}</strong>
+                  <span className={styles.modeDetail}>{detail}</span>
+                  <span className={styles.modeAction}>{action}<ArrowRight size={17} aria-hidden="true" /></span>
+                </button>
+              ))}
+            </div>
+            <p className={styles.serviceNote}>
+              {restaurant.hasBar ? "Bar menu is available at this restaurant for dine-in." : "This family restaurant does not serve alcohol."}
+            </p>
+          </>
+        ) : (
+          <div className={styles.loadPanel}>
+            {state.status === "loading" ? (
+              <div className={styles.loadingStatus} role="status">
+                <span className={styles.modeIcon}><LoaderCircle className={styles.spinner} size={22} aria-hidden="true" /></span>
+                <h1>Loading {restaurant.name}…</h1>
+              </div>
+            ) : (
+              <>
+                <div role="alert">
+                  <h1>Couldn’t load {restaurant.name}</h1>
+                  <p>{state.message}</p>
+                </div>
+                <button type="button" className="mg-btn mg-btn-primary" onClick={state.onRetry}>
+                  <RefreshCw size={16} aria-hidden="true" /> Retry
+                </button>
+              </>
+            )}
+          </div>
+        )}
       </div>
     </main>
   );

@@ -14,7 +14,7 @@ import type { DashboardApiData } from "./DashboardSection";
 import { ManagementShell } from "./ManagementShell";
 import { MenuSection } from "./MenuSection";
 import { OrdersSection } from "./OrdersSection";
-import { ModePicker, RestaurantPicker } from "./StartScreens";
+import { ModePicker, RestaurantPicker, type RestaurantLoadStatus } from "./StartScreens";
 import { StudioAnalytics } from "./StudioAnalytics";
 
 const STORAGE_KEY = "mise-restaurant-session-v1";
@@ -30,6 +30,17 @@ function initialRange() {
 }
 
 type RefundRequest = { id: string; orderNumber: number; restaurant?: { slug: string; name: string }; requestedBy: { name: string; email: string }; reason: string; status: string; amount: number; createdAt: string; items: Array<{ name: string; quantity: number; amount: number }> };
+
+type WorkspaceData = {
+  restaurants?: Restaurant[];
+  selectedRestaurantId: string | null;
+  menuItems: MenuItem[];
+  tables: RestaurantTable[];
+  orders: Order[];
+  reservations: Reservation[];
+  favourites: string[];
+  events?: { stream: boolean };
+};
 
 export default function RestaurantManagementApp() {
   const { user, logout } = useAuth();
@@ -52,6 +63,7 @@ export default function RestaurantManagementApp() {
   const [specialItemIds, setSpecialItemIds] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [restaurantLoad, setRestaurantLoad] = useState<{ restaurant: Restaurant; state: RestaurantLoadStatus } | null>(null);
   const [liveEventsEnabled, setLiveEventsEnabled] = useState(true);
   const [section, setSection] = useState<AppSection>("menu");
   const [dashboardRange, setDashboardRange] = useState(initialRange);
@@ -81,21 +93,15 @@ export default function RestaurantManagementApp() {
   }, [getOrderList]);
 
   const loadData = useCallback(async () => {
+    const requestId = ++restaurantLoadId.current;
     setReady(false);
     setLoadError("");
+    setRestaurantLoad(null);
     try {
       const saved = typeof window !== "undefined" ? JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "{}") as { selectedRestaurantId?: string; orderType?: OrderType } : {};
       const candidateId = saved.selectedRestaurantId || "";
-      const { data } = await apiClient.get<{
-        restaurants?: Restaurant[];
-        selectedRestaurantId: string | null;
-        menuItems: MenuItem[];
-        tables: RestaurantTable[];
-        orders: Order[];
-        reservations: Reservation[];
-        favourites: string[];
-        events?: { stream: boolean };
-      }>("/workspace", { params: candidateId ? { restaurantId: candidateId } : undefined });
+      const { data } = await apiClient.get<WorkspaceData>("/workspace", { params: candidateId ? { restaurantId: candidateId } : undefined });
+      if (requestId !== restaurantLoadId.current) return;
       const nextRestaurants = data.restaurants ?? [];
       const selectedId = data.selectedRestaurantId;
       const preferredReservation = selectedId ? data.reservations.find((reservation) => reservation.restaurantId === selectedId && ["RESERVED", "OCCUPIED"].includes(reservation.status)) : undefined;
@@ -114,11 +120,11 @@ export default function RestaurantManagementApp() {
       setTables(selectedId ? data.tables.map((table) => ({ ...table, restaurantId: selectedId })) : []);
       setSection(saved.orderType === "DINE_IN" && selectedId && !preferredReservation ? "reservation" : "menu");
     } catch (error) {
-      setLoadError(apiErrorMessage(error, "The restaurant service could not be reached."));
+      if (requestId === restaurantLoadId.current) setLoadError(apiErrorMessage(error, "The restaurant service could not be reached."));
     } finally {
-      setReady(true);
+      if (requestId === restaurantLoadId.current) setReady(true);
     }
-  }, [getOrderList]);
+  }, []);
 
   useEffect(() => { if (user) void loadData(); }, [user?.id, user?.role, loadData]);
 
@@ -245,31 +251,33 @@ export default function RestaurantManagementApp() {
     setState((current) => current ? updater(current) : current);
   }
 
-  async function chooseRestaurant(id: string) {
+  async function chooseRestaurant(choice: Restaurant) {
+    const id = choice.id;
     const requestId = ++restaurantLoadId.current;
-    updateState((current) => ({ ...current, selectedRestaurantId: id, orderType: null, activeReservationId: null, cart: {} }));
-    setTables([]);
-    setSection("menu");
+    setRestaurantLoad({ restaurant: choice, state: { status: "loading" } });
     try {
-      const { data } = await apiClient.get<{
-        menuItems: MenuItem[];
-        tables: RestaurantTable[];
-        orders: Order[];
-        reservations: Reservation[];
-        favourites: string[];
-        events?: { stream: boolean };
-      }>("/workspace", { params: { restaurantId: id, includeRestaurants: false } });
+      const { data } = await apiClient.get<WorkspaceData>("/workspace", { params: { restaurantId: id, includeRestaurants: false } });
       if (requestId !== restaurantLoadId.current) return;
+      if (data.selectedRestaurantId !== id) throw new Error("This restaurant is no longer available.");
       if (data.events) setLiveEventsEnabled(data.events.stream);
       updateState((current) => ({
         ...current,
+        selectedRestaurantId: id,
+        orderType: null,
+        activeReservationId: null,
+        cart: {},
         menuItems: data.menuItems,
         orders: data.orders,
         reservations: data.reservations,
         favourites: data.favourites,
       }));
       setTables(data.tables.map((table) => ({ ...table, restaurantId: id })));
-    } catch (error) { setFeedback(apiErrorMessage(error, "Could not load restaurant tables.")); }
+      setSection("menu");
+      setRestaurantLoad(null);
+    } catch (error) {
+      if (requestId !== restaurantLoadId.current) return;
+      setRestaurantLoad({ restaurant: choice, state: { status: "error", message: apiErrorMessage(error, "Could not load the restaurant menu and tables.") } });
+    }
   }
 
   function chooseOrderType(type: OrderType) {
@@ -279,6 +287,7 @@ export default function RestaurantManagementApp() {
 
   function changeRestaurant() {
     restaurantLoadId.current += 1;
+    setRestaurantLoad(null);
     updateState((current) => ({ ...current, selectedRestaurantId: null, orderType: null, activeReservationId: null, cart: {} }));
     setTables([]);
     setSection("menu");
@@ -461,8 +470,17 @@ export default function RestaurantManagementApp() {
     return <div className="mg-loading"><LoaderCircle size={25} /><span>Setting the table…</span></div>;
   }
   if (!restaurants.length && !canManageStudio) return <div className="mg-loading">No restaurants have been seeded. Ask an administrator to load the restaurant dataset.</div>;
-  if (!restaurant) return <RestaurantPicker restaurants={restaurants} canManageStudio={canManageStudio} onChoose={(choice) => void chooseRestaurant(choice.id)} />;
-  if (!state.orderType) return <ModePicker restaurant={restaurant} onBack={changeRestaurant} onChoose={chooseOrderType} canManageStudio={canManageStudio} />;
+  if (restaurantLoad) {
+    const { restaurant: choice, state: loadStatus } = restaurantLoad;
+    return <ModePicker
+      restaurant={choice}
+      onBack={changeRestaurant}
+      canManageStudio={canManageStudio}
+      state={loadStatus.status === "error" ? { ...loadStatus, onRetry: () => void chooseRestaurant(choice) } : loadStatus}
+    />;
+  }
+  if (!restaurant) return <RestaurantPicker restaurants={restaurants} canManageStudio={canManageStudio} onChoose={(choice) => void chooseRestaurant(choice)} />;
+  if (!state.orderType) return <ModePicker restaurant={restaurant} onBack={changeRestaurant} canManageStudio={canManageStudio} state={{ status: "ready", onChoose: chooseOrderType }} />;
 
   const tableReservation = activeReservation ? `${activeReservation.bookingCode ?? activeReservation.id} · ${activeReservation.time}` : undefined;
   const viewForSection = section === "customer-favourites" ? "customer-favourites" : section === "specials" ? "specials" : section === "my-favourites" ? "my-favourites" : "menu";
