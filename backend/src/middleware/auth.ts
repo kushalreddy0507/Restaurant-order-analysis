@@ -5,6 +5,39 @@ import { loadJose } from "../lib/jose-loader";
 import { prisma } from "../lib/prisma";
 import { jwtSecret } from "../lib/jwt-secret";
 
+type CachedAuth = NonNullable<Express.Request["auth"]>;
+const USER_CACHE_TTL_MS = 5_000;
+const userCache = new Map<string, { auth: CachedAuth; expiresAt: number }>();
+
+export function invalidateCachedUser(userId: string) {
+  userCache.delete(userId);
+}
+
+async function resolveAuthUser(userId: string): Promise<CachedAuth | null> {
+  const now = Date.now();
+  const cached = userCache.get(userId);
+  if (cached && cached.expiresAt > now) return cached.auth;
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, name: true, email: true, role: true },
+  });
+  if (!user || !Object.values(Role).includes(user.role)) {
+    userCache.delete(userId);
+    return null;
+  }
+
+  const auth: CachedAuth = { userId: user.id, name: user.name, email: user.email, role: user.role };
+  userCache.set(userId, { auth, expiresAt: now + USER_CACHE_TTL_MS });
+  if (userCache.size > 500) {
+    for (const [key, entry] of userCache) {
+      if (entry.expiresAt <= now) userCache.delete(key);
+    }
+    while (userCache.size > 500) userCache.delete(userCache.keys().next().value!);
+  }
+  return auth;
+}
+
 async function authenticateRequest(request: Parameters<RequestHandler>[0]) {
   const header = request.header("authorization");
   if (!header?.startsWith("Bearer ")) throw new HttpError(401, "AUTH_REQUIRED", "Sign in to continue.");
@@ -20,12 +53,9 @@ async function authenticateRequest(request: Parameters<RequestHandler>[0]) {
   }
 
   if (payload.tokenType !== "access" || !payload.sub) throw new HttpError(401, "INVALID_TOKEN", "Your session has expired. Sign in again.");
-  const user = await prisma.user.findUnique({
-    where: { id: payload.sub },
-    select: { id: true, name: true, email: true, role: true },
-  });
-  if (!user || !Object.values(Role).includes(user.role)) throw new HttpError(401, "INVALID_SESSION", "Your session is no longer valid.");
-  request.auth = { userId: user.id, name: user.name, email: user.email, role: user.role };
+  const auth = await resolveAuthUser(payload.sub);
+  if (!auth) throw new HttpError(401, "INVALID_SESSION", "Your session is no longer valid.");
+  request.auth = auth;
 }
 
 export const authenticate: RequestHandler = (request, _response, next) => {

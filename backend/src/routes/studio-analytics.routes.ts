@@ -2,6 +2,7 @@ import { Router } from "express";
 import type { Request } from "express";
 import { Prisma, Role } from "@prisma/client";
 import { authenticate, requireRole } from "../middleware/auth";
+import { registerAnalyticsCache } from "../lib/analytics-cache";
 import { asyncHandler, HttpError } from "../lib/errors";
 import { prisma } from "../lib/prisma";
 import { resolveRestaurant } from "./restaurant.routes";
@@ -128,8 +129,8 @@ async function getItems(scope: Scope, sort: "quantity" | "revenue", limit?: numb
   return prisma.$queryRaw<Array<{ itemId: string; name: string; category: string; outlet: string; quantity: bigint; revenue: Prisma.Decimal }>>(Prisma.sql`
     ${paidOrders(scope)}
     SELECT mi."id" AS "itemId", mi."name", c."name" AS "category", r."name" AS "outlet",
-      COALESCE(SUM(oi."quantity") FILTER (WHERE po."id" IS NOT NULL), 0)::bigint AS "quantity",
-      COALESCE(SUM(oi."quantity" * oi."unitPrice") FILTER (WHERE po."id" IS NOT NULL), 0) AS "revenue"
+      COALESCE(SUM(oi."quantity"), 0)::bigint AS "quantity",
+      COALESCE(SUM(oi."quantity" * oi."unitPrice"), 0) AS "revenue"
     FROM paid_orders AS po
     INNER JOIN "OrderItem" AS oi ON oi."orderId" = po."id"
     INNER JOIN "MenuItem" AS mi ON mi."id" = oi."menuItemId"
@@ -213,16 +214,16 @@ async function getOutletComparison(scope: Scope) {
 }
 
 async function overview(scope: Scope, rareLimit: number) {
-  const [summary, dailyRevenue, monthlyRevenue, weekdaySales, topItems, revenueByItem, rareItems, categoryPopularity, topCustomers, outletComparison] = await Promise.all([
-    getSummary(scope), getDaily(scope), getMonthly(scope), getWeekdays(scope), getItems(scope, "quantity", 10), getItems(scope, "revenue"),
+  const [summary, dailyRevenue, monthlyRevenue, weekdaySales, revenueByItem, rareItems, categoryPopularity, topCustomers, outletComparison] = await Promise.all([
+    getSummary(scope), getDaily(scope), getMonthly(scope), getWeekdays(scope), getItems(scope, "revenue"),
     getRareItems(scope, rareLimit), getCategories(scope), getTopCustomers(scope), getOutletComparison(scope),
   ]);
   const numeric = <T extends Record<string, unknown>>(rows: T[], fields: string[]) => rows.map((row) => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, fields.includes(key) ? Number(value) : value])) as T);
   const dayRows = numeric(dailyRevenue as unknown as Array<Record<string, unknown>>, ["revenue", "orderCount", "salesRank"]);
   const monthRows = numeric(monthlyRevenue as unknown as Array<Record<string, unknown>>, ["revenue", "orderCount", "averageOrderValue"]);
   const weekdayRows = numeric(weekdaySales as unknown as Array<Record<string, unknown>>, ["weekday", "revenue", "orderCount", "salesRank"]);
-  const topItemRows = numeric(topItems as unknown as Array<Record<string, unknown>>, ["quantity", "revenue"]);
-  const revenueRows = numeric(revenueByItem as unknown as Array<Record<string, unknown>>, ["quantity", "revenue"]);
+  const revenueRows = numeric(revenueByItem as unknown as Array<Record<string, unknown>>, ["quantity", "revenue"]) as Array<{ itemId: string; name: string; category: string; outlet: string; quantity: number; revenue: number }>;
+  const topItemRows = [...revenueRows].sort((a, b) => b.quantity - a.quantity || a.name.localeCompare(b.name)).slice(0, 10);
   const rareRows = numeric(rareItems as unknown as Array<Record<string, unknown>>, ["quantity", "revenue"]);
   const categoryRows = numeric(categoryPopularity as unknown as Array<Record<string, unknown>>, ["quantity", "revenue", "quantityRank", "revenueRank"]);
   const customerRows = numeric((topCustomers as unknown as Array<Record<string, unknown>>), ["orderCount", "totalSpend"]);
@@ -243,10 +244,33 @@ async function overview(scope: Scope, rareLimit: number) {
   };
 }
 
+type StudioOverviewPayload = Awaited<ReturnType<typeof overview>>;
+const studioCache = new Map<string, { expiresAt: number; data?: StudioOverviewPayload; pending?: Promise<StudioOverviewPayload> }>();
+registerAnalyticsCache(studioCache);
+const STUDIO_CACHE_TTL_MS = 15_000;
+
+function cachedStudio(key: string, load: () => Promise<StudioOverviewPayload>, force: boolean) {
+  const now = Date.now();
+  const cached = studioCache.get(key);
+  if (!force && cached?.data && cached.expiresAt > now) return Promise.resolve(cached.data);
+  if (!force && cached?.pending) return cached.pending;
+  const pending = load().then((data) => {
+    studioCache.set(key, { data, expiresAt: Date.now() + STUDIO_CACHE_TTL_MS });
+    if (studioCache.size > 64) {
+      for (const [cacheKey, entry] of studioCache) if (entry.expiresAt <= Date.now()) studioCache.delete(cacheKey);
+      while (studioCache.size > 64) studioCache.delete(studioCache.keys().next().value!);
+    }
+    return data;
+  }).catch((error) => { studioCache.delete(key); throw error; });
+  studioCache.set(key, { expiresAt: 0, data: cached?.data, pending });
+  return pending;
+}
+
 studioAnalyticsRoutes.get("/studio", asyncHandler(async (request, response) => {
   const scope = await parseScope(request);
   const limit = limitValue(request);
-  response.json(await overview(scope, limit));
+  const key = [scope.restaurantId ?? "all", scope.from.toISOString(), scope.toExclusive.toISOString(), limit].join("|");
+  response.json(await cachedStudio(key, () => overview(scope, limit), request.query.refresh === "1"));
 }));
 
 studioAnalyticsRoutes.get("/summary", asyncHandler(async (request, response) => response.json(await getSummary(await parseScope(request)))));

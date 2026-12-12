@@ -19,7 +19,7 @@ customerRoutes.get("/", asyncHandler(async (request, response) => {
   const search = String(request.query.search ?? "").trim();
   const where = search ? { OR: [{ name: { contains: search, mode: "insensitive" as const } }, { email: { contains: search, mode: "insensitive" as const } }, { phone: { contains: search } }] } : {};
   const { page, limit, skip } = pagination(request, 50, 200);
-  const [customers, total] = await prisma.$transaction([
+  const [customers, total] = await Promise.all([
     prisma.customer.findMany({ where, orderBy: { name: "asc" }, skip, take: limit, include: { _count: { select: { orders: true } } } }),
     prisma.customer.count({ where }),
   ]);

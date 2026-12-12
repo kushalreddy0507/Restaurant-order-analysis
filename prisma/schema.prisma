@@ -236,7 +236,7 @@ model Reservation {
   updatedAt    DateTime          @updatedAt
   orders       Order[]
 
-  @@unique([tableId, startAt])
+  @@index([tableId, status, startAt, endAt])
   @@index([restaurantId, startAt, status])
   @@index([userId, startAt])
 }
@@ -284,6 +284,7 @@ model Order {
 
   @@index([restaurantId, createdAt])
   @@index([restaurantId, status, createdAt])
+  @@index([restaurantId, mode, status, createdAt, orderNumber])
   @@index([userId, createdAt])
   @@index([createdAt])
   @@index([status, createdAt])

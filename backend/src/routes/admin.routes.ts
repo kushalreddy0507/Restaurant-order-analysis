@@ -23,7 +23,7 @@ adminRoutes.use(authenticate);
 adminRoutes.get("/menu-items", requireRole(Role.ADMIN, Role.MANAGER), asyncHandler(async (request, response) => {
   const { page, limit, skip } = pagination(request, 50, 200);
   const where = typeof request.query.restaurantId === "string" && request.query.restaurantId ? { restaurant: { slug: request.query.restaurantId } } : {};
-  const [items, total] = await prisma.$transaction([
+  const [items, total] = await Promise.all([
     prisma.menuItem.findMany({ where, orderBy: [{ restaurant: { name: "asc" } }, { category: { name: "asc" } }, { name: "asc" }, { id: "asc" }], skip, take: limit, include: { restaurant: { select: { slug: true, name: true } }, category: { select: { name: true } } } }),
     prisma.menuItem.count({ where }),
   ]);
@@ -76,7 +76,7 @@ adminRoutes.get("/tables", requireRole(Role.ADMIN, Role.STAFF, Role.MANAGER), as
   if (request.query.restaurantId && !restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
   const { page, limit, skip } = pagination(request, 50, 200);
   const where = { ...(restaurant ? { restaurantId: restaurant.id } : {}), ...(request.query.includeInactive === "true" ? {} : { isActive: true }) };
-  const [tables, total] = await prisma.$transaction([prisma.restaurantTable.findMany({ where, orderBy: [{ restaurant: { name: "asc" } }, { label: "asc" }], skip, take: limit, include: { restaurant: { select: { slug: true, name: true } } } }), prisma.restaurantTable.count({ where })]);
+  const [tables, total] = await Promise.all([prisma.restaurantTable.findMany({ where, orderBy: [{ restaurant: { name: "asc" } }, { label: "asc" }], skip, take: limit, include: { restaurant: { select: { slug: true, name: true } } } }), prisma.restaurantTable.count({ where })]);
   response.json({ tables: tables.map((table) => ({ id: table.id, restaurantId: table.restaurant?.slug, restaurantName: table.restaurant?.name, label: table.label, capacity: table.capacity, status: table.status, isActive: table.isActive })), pagination: pageMeta(page, limit, total) });
 }));
 

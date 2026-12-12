@@ -6,6 +6,14 @@ import { asyncHandler, HttpError, validateBody } from "../lib/errors";
 import { pagination, pageMeta } from "../lib/pagination";
 import { prisma } from "../lib/prisma";
 
+type RestaurantRecord = NonNullable<Awaited<ReturnType<typeof prisma.restaurant.findUnique>>>;
+const RESTAURANT_CACHE_TTL_MS = 30_000;
+const restaurantCache = new Map<string, { value: RestaurantRecord; expiresAt: number }>();
+
+export function invalidateRestaurantCache() {
+  restaurantCache.clear();
+}
+
 export const restaurantRoutes = Router();
 export const menuRoutes = Router();
 export const favouriteRoutes = Router();
@@ -29,10 +37,21 @@ const restaurantCreateSchema = restaurantSchema.extend({
 const favSchema = z.object({ restaurantId: z.string().min(1), menuItemId: z.string().uuid() });
 
 export async function resolveRestaurant(restaurantKey: string) {
+  const now = Date.now();
+  const cached = restaurantCache.get(restaurantKey);
+  if (cached && cached.expiresAt > now) return cached.value;
+
   const bySlug = await prisma.restaurant.findUnique({ where: { slug: restaurantKey } });
-  if (bySlug) return bySlug;
-  if (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(restaurantKey)) return prisma.restaurant.findUnique({ where: { id: restaurantKey } });
-  return null;
+  const resolved = bySlug ?? (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(restaurantKey)
+    ? await prisma.restaurant.findUnique({ where: { id: restaurantKey } })
+    : null);
+
+  if (resolved) {
+    const expiresAt = now + RESTAURANT_CACHE_TTL_MS;
+    restaurantCache.set(resolved.slug, { value: resolved, expiresAt });
+    restaurantCache.set(resolved.id, { value: resolved, expiresAt });
+  }
+  return resolved;
 }
 
 function restaurantCard(restaurant: { id: string; slug: string; name: string; city: string; location: string | null; phone: string | null; hasBar: boolean; description: string; mark: string; tone: string }) {
@@ -43,7 +62,7 @@ restaurantRoutes.use(authenticate);
 restaurantRoutes.get("/", asyncHandler(async (request, response) => {
   const { page, limit, skip } = pagination(request, 50, 100);
   const where: Prisma.RestaurantWhereInput = request.auth?.role === Role.CUSTOMER ? {} : {};
-  const [rows, total] = await prisma.$transaction([
+  const [rows, total] = await Promise.all([
     prisma.restaurant.findMany({ where, orderBy: { name: "asc" }, skip, take: limit }),
     prisma.restaurant.count({ where }),
   ]);
@@ -52,6 +71,7 @@ restaurantRoutes.get("/", asyncHandler(async (request, response) => {
 
 restaurantRoutes.post("/", requireRole(Role.ADMIN, Role.MANAGER), validateBody(restaurantCreateSchema), asyncHandler(async (request, response) => {
   const restaurant = await prisma.restaurant.create({ data: request.body });
+  invalidateRestaurantCache();
   response.status(201).json({ restaurant: restaurantCard(restaurant) });
 }));
 
@@ -59,6 +79,7 @@ restaurantRoutes.patch("/:restaurantId", requireRole(Role.ADMIN, Role.MANAGER), 
   const existing = await resolveRestaurant(request.params.restaurantId);
   if (!existing) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
   const restaurant = await prisma.restaurant.update({ where: { id: existing.id }, data: request.body });
+  invalidateRestaurantCache();
   response.json({ restaurant: restaurantCard(restaurant) });
 }));
 
@@ -68,6 +89,7 @@ restaurantRoutes.delete("/:restaurantId", requireRole(Role.ADMIN), asyncHandler(
   const orders = await prisma.order.count({ where: { restaurantId: existing.id } });
   if (orders) throw new HttpError(409, "RESTAURANT_HAS_ORDERS", "An outlet with order history cannot be deleted.");
   await prisma.restaurant.delete({ where: { id: existing.id } });
+  invalidateRestaurantCache();
   response.json({ ok: true });
 }));
 
@@ -89,7 +111,7 @@ restaurantRoutes.get("/:restaurantId/menu", asyncHandler(async (request, respons
     ...(Number.isFinite(minimum) || Number.isFinite(maximum) ? { price: { ...(Number.isFinite(minimum) ? { gte: minimum } : {}), ...(Number.isFinite(maximum) ? { lte: maximum } : {}) } } : {}),
   };
   const { page, limit, skip } = pagination(request, 100, 250);
-  const [rows, total] = await prisma.$transaction([
+  const [rows, total] = await Promise.all([
     prisma.menuItem.findMany({ where, orderBy: [{ category: { name: "asc" } }, { name: "asc" }], skip, take: limit, include: { category: { select: { name: true } } } }),
     prisma.menuItem.count({ where }),
   ]);
@@ -100,7 +122,7 @@ restaurantRoutes.get("/:restaurantId/tables", asyncHandler(async (request, respo
   const restaurant = await resolveRestaurant(request.params.restaurantId);
   if (!restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
   const now = new Date();
-  const [tables, activeReservations] = await prisma.$transaction([
+  const [tables, activeReservations] = await Promise.all([
     prisma.restaurantTable.findMany({ where: { restaurantId: restaurant.id, isActive: true }, orderBy: [{ capacity: "asc" }, { label: "asc" }], select: { id: true, label: true, capacity: true } }),
     prisma.reservation.findMany({ where: { restaurantId: restaurant.id, status: { in: ["RESERVED", "OCCUPIED"] }, startAt: { lte: now }, endAt: { gt: now } }, select: { tableId: true, status: true } }),
   ]);

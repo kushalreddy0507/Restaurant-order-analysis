@@ -1,4 +1,4 @@
-import "dotenv/config";
+import "./lib/env";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -21,16 +21,25 @@ import { customerRoutes } from "./routes/customer.routes";
 import { paymentRoutes } from "./routes/payment.routes";
 import { eventsRoutes } from "./routes/events.routes";
 import { asyncHandler, HttpError } from "./lib/errors";
+import { loadJose } from "./lib/jose-loader";
 import { prisma } from "./lib/prisma";
+
+void loadJose().catch(() => undefined);
 
 export const app = express();
 const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
 const allowedOrigins = new Set([frontendUrl, "https://restaurant-order-analysis.vercel.app", "http://localhost:3000", "http://127.0.0.1:3000"]);
+const isAllowedOrigin = (origin?: string) => {
+  if (!origin) return true;
+  if (allowedOrigins.has(origin)) return true;
+  if (process.env.NODE_ENV !== "production" && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
+  return false;
+};
 
 app.disable("x-powered-by");
 app.set("trust proxy", process.env.TRUST_PROXY === "true" ? 1 : false);
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-app.use(cors({ origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)), credentials: true, methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"], allowedHeaders: ["Authorization", "Content-Type"] }));
+app.use(cors({ origin: (origin, callback) => callback(null, isAllowedOrigin(origin)), credentials: true, methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"], allowedHeaders: ["Authorization", "Content-Type"] }));
 app.use(compression({ threshold: 1024 }));
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
@@ -46,13 +55,20 @@ app.get("/api/v1/health", healthCheck);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApiDocument, { explorer: true, customSiteTitle: "Mise API Reference" }));
 app.get("/api-docs/openapi.json", (_request, response) => response.json(openApiDocument));
 
-const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false, message: { error: { code: "RATE_LIMITED", message: "Too many authentication attempts. Try again later." } } });
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: (request) => request.path === "/me" || request.path === "/refresh" || request.path === "/logout",
+  message: { error: { code: "RATE_LIMITED", message: "Too many authentication attempts. Try again later." } },
+});
 const sameOriginAuth: express.RequestHandler = (request, _response, next) => {
   const origin = request.header("origin");
   const host = request.header("x-forwarded-host") ?? request.header("host");
   let sameHost = false;
   try { sameHost = Boolean(host && origin && new URL(origin).host === host); } catch { /* Invalid Origin values fail the configured-origin check below. */ }
-  if (origin && !allowedOrigins.has(origin) && !sameHost) return next(new HttpError(403, "ORIGIN_NOT_ALLOWED", "This request origin is not allowed."));
+  if (origin && !isAllowedOrigin(origin) && !sameHost) return next(new HttpError(403, "ORIGIN_NOT_ALLOWED", "This request origin is not allowed."));
   next();
 };
 const api = express.Router();

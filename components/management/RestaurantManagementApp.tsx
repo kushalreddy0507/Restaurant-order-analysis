@@ -5,8 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CircleCheck, LoaderCircle, RefreshCw } from "lucide-react";
 import type { AppSection, ManagementState, MenuItem, Order, OrderLine, OrderStatus, OrderType, Reservation, RestaurantTable, Restaurant } from "@/lib/management/model";
-import { activeOnlineOrders, dateKey, getCustomerRankings, type DateRange } from "@/lib/management/analytics";
-import { apiClient, apiErrorMessage } from "@/lib/management/api-client";
+import { activeOnlineOrders, dateKey, type DateRange } from "@/lib/management/analytics";
+import { apiClient, apiErrorMessage, getApiBaseUrl } from "@/lib/management/api-client";
 import { useAuth } from "@/components/auth/AuthContext";
 import { RoleRoute } from "@/components/auth/RoleRoute";
 import { BookingSection } from "./BookingSection";
@@ -84,29 +84,30 @@ export default function RestaurantManagementApp() {
     setLoadError("");
     try {
       const saved = typeof window !== "undefined" ? JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "{}") as { selectedRestaurantId?: string; orderType?: OrderType } : {};
-      const restaurantResponse = await apiClient.get<{ restaurants: Restaurant[] }>("/restaurants", { params: { limit: 100 } });
-      const nextRestaurants = restaurantResponse.data.restaurants;
-      const selectedId = nextRestaurants.some((restaurant) => restaurant.id === saved.selectedRestaurantId) ? saved.selectedRestaurantId ?? null : null;
-      const [nextOrders, nextReservations, nextFavourites, menuResponse, tableResponse] = await Promise.all([
-        selectedId ? getOrderList(selectedId) : Promise.resolve([]),
-        selectedId ? apiClient.get<{ reservations: Reservation[] }>("/reservations", { params: { restaurantId: selectedId, limit: 200 } }).then(({ data }) => data.reservations) : Promise.resolve([]),
-        selectedId ? apiClient.get<{ favourites: string[] }>("/favourites", { params: { restaurantId: selectedId } }).then(({ data }) => data.favourites) : Promise.resolve([]),
-        selectedId ? apiClient.get<{ items: MenuItem[] }>(`/restaurants/${selectedId}/menu`, { params: { limit: 250 } }).catch(() => null) : Promise.resolve(null),
-        selectedId ? apiClient.get<{ tables: RestaurantTable[] }>(`/restaurants/${selectedId}/tables`).catch(() => null) : Promise.resolve(null),
+      const candidateId = saved.selectedRestaurantId || null;
+      const [restaurantResponse, nextOrders, nextReservations, nextFavourites, menuResponse, tableResponse] = await Promise.all([
+        apiClient.get<{ restaurants: Restaurant[] }>("/restaurants", { params: { limit: 100 } }),
+        candidateId ? getOrderList(candidateId).catch(() => []) : Promise.resolve([]),
+        candidateId ? apiClient.get<{ reservations: Reservation[] }>("/reservations", { params: { restaurantId: candidateId, limit: 200 } }).then(({ data }) => data.reservations).catch(() => []) : Promise.resolve([]),
+        candidateId ? apiClient.get<{ favourites: string[] }>("/favourites", { params: { restaurantId: candidateId } }).then(({ data }) => data.favourites).catch(() => []) : Promise.resolve([]),
+        candidateId ? apiClient.get<{ items: MenuItem[] }>(`/restaurants/${candidateId}/menu`, { params: { limit: 250 } }).catch(() => null) : Promise.resolve(null),
+        candidateId ? apiClient.get<{ tables: RestaurantTable[] }>(`/restaurants/${candidateId}/tables`).catch(() => null) : Promise.resolve(null),
       ]);
-      const preferredReservation = nextReservations.find((reservation) => reservation.restaurantId === selectedId && ["RESERVED", "OCCUPIED"].includes(reservation.status));
+      const nextRestaurants = restaurantResponse.data.restaurants;
+      const selectedId = candidateId && nextRestaurants.some((restaurant) => restaurant.id === candidateId) ? candidateId : null;
+      const preferredReservation = selectedId ? nextReservations.find((reservation) => reservation.restaurantId === selectedId && ["RESERVED", "OCCUPIED"].includes(reservation.status)) : undefined;
       setRestaurants(nextRestaurants);
       setState({
-        menuItems: menuResponse?.data.items ?? [],
-        orders: nextOrders,
-        reservations: nextReservations,
-        favourites: nextFavourites,
+        menuItems: selectedId ? menuResponse?.data.items ?? [] : [],
+        orders: selectedId ? nextOrders : [],
+        reservations: selectedId ? nextReservations : [],
+        favourites: selectedId ? nextFavourites : [],
         cart: {},
         selectedRestaurantId: selectedId,
         orderType: selectedId ? saved.orderType ?? null : null,
         activeReservationId: preferredReservation?.id ?? null,
       });
-      setTables(tableResponse?.data.tables.map((table) => ({ ...table, restaurantId: selectedId! })) ?? []);
+      setTables(selectedId ? tableResponse?.data.tables.map((table) => ({ ...table, restaurantId: selectedId })) ?? [] : []);
       setSection(saved.orderType === "DINE_IN" && selectedId && !preferredReservation ? "reservation" : "menu");
     } catch (error) {
       setLoadError(apiErrorMessage(error, "The restaurant service could not be reached."));
@@ -135,7 +136,7 @@ export default function RestaurantManagementApp() {
       try {
         const { data } = await apiClient.post<{ token: string }>("/events/token", { restaurantId: state.selectedRestaurantId });
         if (stopped) return;
-        const base = process.env.NEXT_PUBLIC_API_BASE_URL || (process.env.NODE_ENV === "development" ? "http://127.0.0.1:4100/api/v1" : "/api/v1");
+        const base = getApiBaseUrl();
         stream?.close();
         stream = new EventSource(`${base}/events/stream?token=${encodeURIComponent(data.token)}`, { withCredentials: true });
         stream.addEventListener("order", () => { void refreshOrders(state.selectedRestaurantId!); });
@@ -144,14 +145,22 @@ export default function RestaurantManagementApp() {
     void connect();
     const renewal = window.setInterval(() => { stream?.close(); void connect(); }, 45_000);
     return () => { stopped = true; window.clearInterval(renewal); stream?.close(); };
-  }, [user, state?.selectedRestaurantId, refreshOrders]);
+  }, [user?.id, state?.selectedRestaurantId, refreshOrders]);
 
   const restaurant = state?.selectedRestaurantId ? restaurants.find((item) => item.id === state.selectedRestaurantId) ?? null : null;
-  const restaurantItems = useMemo(() => state && restaurant ? state.menuItems.filter((item) => item.restaurantId === restaurant.id && (restaurant.hasBar || !item.isBar)) : [], [state, restaurant]);
-  const restaurantOrders = useMemo(() => state && restaurant ? state.orders.filter((order) => order.restaurantId === restaurant.id) : [], [state, restaurant]);
-  const cartTotal = restaurantItems.reduce((sum, item) => sum + item.price * (state?.cart[item.id] ?? 0), 0);
+  const restaurantItems = useMemo(() => state?.menuItems && restaurant ? state.menuItems.filter((item) => item.restaurantId === restaurant.id && (restaurant.hasBar || !item.isBar)) : [], [state?.menuItems, restaurant]);
+  const restaurantOrders = useMemo(() => state?.orders && restaurant ? state.orders.filter((order) => order.restaurantId === restaurant.id) : [], [state?.orders, restaurant]);
+  const cartTotal = useMemo(() => restaurantItems.reduce((sum, item) => sum + item.price * (state?.cart[item.id] ?? 0), 0), [restaurantItems, state?.cart]);
   const activeReservation = state?.activeReservationId ? state.reservations.find((reservation) => reservation.id === state.activeReservationId && reservation.restaurantId === restaurant?.id && ["RESERVED", "OCCUPIED"].includes(reservation.status)) ?? null : null;
-  const soldCounts = useMemo(() => state && restaurant ? getCustomerRankings(state, restaurant.id) : new Map<string, number>(), [state, restaurant]);
+  const soldCounts = useMemo(() => {
+    if (!restaurant) return new Map<string, number>();
+    const sold = new Map<string, number>();
+    for (const order of restaurantOrders) {
+      if (order.status === "CANCELLED") continue;
+      for (const line of order.items) sold.set(line.menuItemId, (sold.get(line.menuItemId) ?? 0) + line.quantity - line.refundedQuantity);
+    }
+    return sold;
+  }, [restaurantOrders, restaurant]);
   const menuSoldCounts = useMemo(() => rankedRestaurantId === restaurant?.id ? new Map(rankedItems.map((item) => [item.id, item.orderCount])) : soldCounts, [rankedRestaurantId, rankedItems, restaurant?.id, soldCounts]);
   const customerFavouriteIds = rankedRestaurantId === restaurant?.id ? rankedItems.map((item) => item.id) : undefined;
   const visibleSpecialItemIds = specialRestaurantId === restaurant?.id ? specialItemIds : undefined;

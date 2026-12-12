@@ -2,6 +2,7 @@ import { Router } from "express";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { loadJose } from "../lib/jose-loader";
+import { jwtSecret } from "../lib/jwt-secret";
 import { authenticate } from "../middleware/auth";
 import { asyncHandler, HttpError, validateBody } from "../lib/errors";
 import { orderEvents } from "../lib/events";
@@ -9,12 +10,7 @@ import { resolveRestaurant } from "./restaurant.routes";
 
 export const eventsRoutes = Router();
 
-function accessSecret() {
-  const value = process.env.JWT_ACCESS_SECRET;
-  if (value && /^(replace|change|your-)/i.test(value)) throw new Error("JWT_ACCESS_SECRET must be a random secret.");
-  if (!value || value.length < 32) throw new Error("JWT_ACCESS_SECRET must contain at least 32 characters.");
-  return new TextEncoder().encode(value);
-}
+const accessSecret = () => jwtSecret("JWT_ACCESS_SECRET");
 
 eventsRoutes.post("/token", authenticate, validateBody(z.object({ restaurantId: z.string().min(1) })), asyncHandler(async (request, response) => {
   const restaurant = await resolveRestaurant(request.body.restaurantId);

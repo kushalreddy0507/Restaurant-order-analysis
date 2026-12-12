@@ -12,7 +12,7 @@ const categorySchema = z.object({ name: z.string().trim().min(2).max(60), descri
 categoryRoutes.use(authenticate);
 categoryRoutes.get("/", asyncHandler(async (request, response) => {
   const { page, limit, skip } = pagination(request, 100, 250);
-  const [categories, total] = await prisma.$transaction([
+  const [categories, total] = await Promise.all([
     prisma.category.findMany({ orderBy: { name: "asc" }, skip, take: limit, include: { _count: { select: { items: true } } } }),
     prisma.category.count(),
   ]);

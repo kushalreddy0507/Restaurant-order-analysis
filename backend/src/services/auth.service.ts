@@ -6,11 +6,12 @@ import { HttpError } from "../lib/errors";
 import { loadJose } from "../lib/jose-loader";
 import { prisma } from "../lib/prisma";
 import { jwtSecret } from "../lib/jwt-secret";
+import { invalidateCachedUser } from "../middleware/auth";
 
-const DUMMY_HASH = "$2b$12$jn9qer9fFGn.J2V.P3KdOe7Y0bmkBo9FHxdBOS0lFiGOlKfHyv5Wi";
+const DUMMY_HASH = "$2b$10$7M/knTfkWDz7r5LdszpD/u0.cf/yzoS/wtA3e5YW2ONozm4a3VD8W";
 
 export const tokenDigest = (token: string) => createHash("sha256").update(token).digest("hex");
-export const hashPassword = (password: string) => bcrypt.hash(password, 12);
+export const hashPassword = (password: string) => bcrypt.hash(password, 10);
 
 function safeUser(user: Pick<User, "id" | "name" | "email" | "role">) {
   return { id: user.id, name: user.name, email: user.email, role: user.role };
@@ -139,4 +140,5 @@ export async function resetPassword(rawToken: string, password: string) {
     await tx.user.update({ where: { id: reset.userId }, data: { passwordHash } });
     await tx.refreshToken.updateMany({ where: { userId: reset.userId, revokedAt: null }, data: { revokedAt: now } });
   });
+  invalidateCachedUser(reset.userId);
 }

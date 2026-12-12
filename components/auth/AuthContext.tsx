@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { apiClient, setAccessToken } from "@/lib/management/api-client";
+import { apiClient, hasAccessToken, restoreSession, setAccessToken } from "@/lib/management/api-client";
 
 export type AuthRole = "CUSTOMER" | "STAFF" | "ADMIN" | "MANAGER";
 export type AuthUser = { id: string; name: string; email: string; role: AuthRole };
@@ -23,6 +23,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
+      if (!hasAccessToken()) {
+        const restored = await restoreSession();
+        if (restored) {
+          setUser(restored);
+          return restored;
+        }
+      }
       const { data } = await apiClient.get<{ user: AuthUser }>("/auth/me");
       setUser(data.user);
       return data.user;

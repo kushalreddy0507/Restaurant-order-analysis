@@ -1,5 +1,6 @@
 import { OrderMode, OrderStatus, OrderSubType, OrderType, PaymentMethod, RefundStatus, Role, StockChangeType, Prisma } from "@prisma/client";
 import { HttpError } from "../lib/errors";
+import { invalidateAnalyticsCaches } from "../lib/analytics-cache";
 import { canDeductStock, nextOrderStatus } from "../lib/domain";
 import { prisma } from "../lib/prisma";
 import { publishOrderEvent } from "../lib/events";
@@ -91,10 +92,11 @@ export async function createOrder(actor: Actor, input: CreateOrderInput) {
       reservationId = reservation.id;
     }
 
-    const menuItems = await tx.menuItem.findMany({ where: { id: { in: [...merged.keys()] }, restaurantId: restaurant.id, isActive: true, ...(restaurant.hasBar ? {} : { isAlcoholic: false }) } });
-    if (menuItems.length !== merged.size) throw new HttpError(409, "MENU_ITEM_UNAVAILABLE", "One or more menu items are no longer available.");
+    const sortedEntries = [...merged.entries()].sort(([left], [right]) => left.localeCompare(right));
+    const menuItems = await tx.menuItem.findMany({ where: { id: { in: sortedEntries.map(([id]) => id) }, restaurantId: restaurant.id, isActive: true, ...(restaurant.hasBar ? {} : { isAlcoholic: false }) } });
+    if (menuItems.length !== sortedEntries.length) throw new HttpError(409, "MENU_ITEM_UNAVAILABLE", "One or more menu items are no longer available.");
     const byId = new Map(menuItems.map((item) => [item.id, item]));
-    for (const [menuItemId, quantity] of merged) {
+    for (const [menuItemId, quantity] of sortedEntries) {
       const item = byId.get(menuItemId)!;
       if (!canDeductStock(item.stockQuantity, quantity)) throw new HttpError(409, "OUT_OF_STOCK", `${item.name} does not have enough stock.`);
       const changed = await tx.menuItem.updateMany({ where: { id: item.id, stockQuantity: { gte: quantity } }, data: { stockQuantity: { decrement: quantity } } });
@@ -102,18 +104,22 @@ export async function createOrder(actor: Actor, input: CreateOrderInput) {
     }
 
     const legacyType: OrderType = input.mode === "DINE_IN" ? "DINE_IN" : input.subtype === "DELIVERY" ? "DELIVERY" : "TAKEAWAY";
-    const customer = actor.role === Role.CUSTOMER
-      ? await tx.customer.upsert({
-          where: { userId: actor.userId },
-          create: { userId: actor.userId, name: input.customerName?.trim() || actor.name },
-          update: { name: input.customerName?.trim() || actor.name },
-        })
+    const desiredName = input.customerName?.trim() || actor.name;
+    let customer = actor.role === Role.CUSTOMER
+      ? await tx.customer.findUnique({ where: { userId: actor.userId } })
       : input.customerId
         ? await tx.customer.findUnique({ where: { id: input.customerId } })
         : await tx.customer.create({ data: { name: input.customerName?.trim() || "Walk-in guest" } });
+    if (actor.role === Role.CUSTOMER) {
+      if (!customer) {
+        customer = await tx.customer.create({ data: { userId: actor.userId, name: desiredName } });
+      } else if (customer.name !== desiredName) {
+        customer = await tx.customer.update({ where: { id: customer.id }, data: { name: desiredName } });
+      }
+    }
     if (!customer) throw new HttpError(404, "CUSTOMER_NOT_FOUND", "Customer not found.");
     const customerName = input.customerName?.trim() || customer.name;
-    const orderLines = [...merged].map(([menuItemId, quantity]) => {
+    const orderLines = sortedEntries.map(([menuItemId, quantity]) => {
       const item = byId.get(menuItemId)!;
       return { menuItemId, quantity, unitPrice: item.price, unitCost: item.cost };
     });
@@ -137,9 +143,10 @@ export async function createOrder(actor: Actor, input: CreateOrderInput) {
       },
       include: { table: true, restaurant: { select: { slug: true } }, reservation: true, items: { include: { menuItem: { include: { category: true } } } } },
     });
-    await tx.stockLog.createMany({ data: [...merged].map(([menuItemId, quantity]) => ({ menuItemId, orderId: created.id, kind: StockChangeType.SALE, delta: -quantity, reason: `Order #${created.orderNumber}` })) });
+    await tx.stockLog.createMany({ data: sortedEntries.map(([menuItemId, quantity]) => ({ menuItemId, orderId: created.id, kind: StockChangeType.SALE, delta: -quantity, reason: `Order #${created.orderNumber}` })) });
     return created;
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  });
+  invalidateAnalyticsCaches();
 
   let queuePosition: number | undefined;
   if (order.mode === "ONLINE") {
@@ -166,8 +173,8 @@ export async function listOrders(actor: Actor, options: { restaurantId?: string;
     ...(options.status ? { status: options.status } : {}),
     ...(options.type === "DINE_IN" ? { mode: "DINE_IN" } : options.type === "ONLINE" ? { mode: "ONLINE" } : options.type === "TAKEAWAY" || options.type === "DELIVERY" ? { subType: options.type } : {}),
   };
-  const [rows, total] = await prisma.$transaction([
-      prisma.order.findMany({ where, orderBy: [{ createdAt: "desc" }, { orderNumber: "desc" }], skip: options.skip, take: options.limit, include: { table: true, restaurant: { select: { slug: true } }, reservation: true, items: { include: { menuItem: { include: { category: true } } } } } }),
+  const [rows, total] = await Promise.all([
+    prisma.order.findMany({ where, orderBy: [{ createdAt: "desc" }, { orderNumber: "desc" }], skip: options.skip, take: options.limit, include: { table: true, restaurant: { select: { slug: true } }, reservation: true, items: { include: { menuItem: { include: { category: true } } } } } }),
     prisma.order.count({ where }),
   ]);
   const activeOnline = rows.filter((row) => row.restaurantId && row.mode === "ONLINE" && ACTIVE_QUEUE_STATUSES.includes(row.status));
@@ -186,6 +193,7 @@ export async function getOrder(actor: Actor, orderId: string) {
 
 export async function updateOrderItems(actor: Actor, orderId: string, input: EditOrderItems) {
   const updated = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId}::uuid FOR UPDATE`;
     const order = await tx.order.findUnique({ where: { id: orderId }, include: { items: true, restaurant: true, payments: true, refunds: { select: { id: true }, take: 1 } } });
     if (!order || (actor.role === Role.CUSTOMER && order.userId !== actor.userId)) throw new HttpError(404, "ORDER_NOT_FOUND", "Order not found.");
     if (!PENDING_START_STATUSES.includes(order.status)) throw new HttpError(409, "ORDER_ITEMS_LOCKED", "Items can only be edited before preparation starts.");
@@ -244,7 +252,8 @@ export async function updateOrderItems(actor: Actor, orderId: string, input: Edi
     }
     if (pending[0]) await tx.payment.update({ where: { id: pending[0].id }, data: { amount: totalAmount } });
     return tx.order.findUniqueOrThrow({ where: { id: order.id }, include: orderView });
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  });
+  invalidateAnalyticsCaches();
 
   const result = mapOrder(updated);
   try {
@@ -262,6 +271,7 @@ export async function changeOrderStatus(actor: Actor, orderId: string, requested
     if (existing.status === "CANCELLED" && (actor.role !== Role.CUSTOMER || existing.userId === actor.userId)) return getOrder(actor, orderId);
     if (actor.role === Role.CUSTOMER && (existing.userId !== actor.userId || !["PLACED", "PENDING"].includes(existing.status))) throw new HttpError(403, "CANCEL_NOT_ALLOWED", "You can cancel your order before the kitchen starts preparing it.");
     await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${existing.id}::uuid FOR UPDATE`;
       const statuses: OrderStatus[] = actor.role === Role.CUSTOMER ? PENDING_START_STATUSES : ACTIVE_QUEUE_STATUSES;
       const changed = await tx.order.updateMany({ where: { id: existing.id, status: { in: statuses } }, data: { status: "CANCELLED" } });
       if (!changed.count) throw new HttpError(409, "ORDER_ALREADY_FINISHED", "This order can no longer be cancelled.");
@@ -272,7 +282,7 @@ export async function changeOrderStatus(actor: Actor, orderId: string, requested
         await tx.menuItem.update({ where: { id: item.menuItemId }, data: { stockQuantity: { increment: restock } } });
         await tx.stockLog.create({ data: { menuItemId: item.menuItemId, orderId: existing.id, kind: StockChangeType.ADJUSTMENT, delta: restock, reason: `Cancelled order #${existing.orderNumber}` } });
       }
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    });
   } else {
     if (![Role.ADMIN, Role.MANAGER, Role.STAFF].some((role) => role === actor.role)) throw new HttpError(403, "FORBIDDEN", "Only staff can update an order's progress.");
     const next = nextOrderStatus(existing.status, existing.mode === "DINE_IN");
@@ -285,10 +295,12 @@ export async function changeOrderStatus(actor: Actor, orderId: string, requested
         const oldest = await tx.order.findFirst({ where: { restaurantId: existing.restaurantId, mode: "ONLINE", status: { in: PENDING_START_STATUSES } }, orderBy: [{ createdAt: "asc" }, { orderNumber: "asc" }], select: { id: true } });
         if (oldest?.id !== existing.id) throw new HttpError(409, "FIFO_ORDER_REQUIRED", "Start the oldest pending online order first.");
       }
+      await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${existing.id}::uuid FOR UPDATE`;
       const changed = await tx.order.updateMany({ where: { id: existing.id, status: existing.status }, data: { status: requested, ...(requested === "SERVED" || requested === "DELIVERED" ? { completedAt: new Date() } : {}) } });
       if (!changed.count) throw new HttpError(409, "ORDER_CHANGED", "This order has already changed. Refresh the order list.");
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    });
   }
+  invalidateAnalyticsCaches();
   const order = await getOrder(actor.role === Role.CUSTOMER ? actor : { ...actor, role: Role.ADMIN }, existing.id);
   if (order.restaurantId) publishOrderEvent({ restaurantId: order.restaurantId, orderId: existing.id, userId: existing.userId ?? actor.userId, status: requested });
   return order;
@@ -314,12 +326,13 @@ export async function requestRefund(actor: Actor, orderId: string, reason: strin
       amount += Number(item.unitPrice) * quantity;
     }
     return tx.refund.create({ data: { orderId, requestedById: actor.userId, reason: reason.trim(), amount, status: RefundStatus.REQUESTED, items: { create: [...quantities].map(([orderItemId, quantity]) => ({ orderItemId, quantity, amount: Number(byId.get(orderItemId)!.unitPrice) * quantity })) } }, include: { items: true } });
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  });
 }
 
 export async function reviewRefund(actor: Actor, refundId: string, status: "APPROVED" | "REJECTED") {
-  return prisma.$transaction(async (tx) => {
-    const refund = await tx.refund.findUnique({ where: { id: refundId }, include: { order: true, items: { include: { orderItem: true } } } });
+  const reviewed = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "Refund" WHERE "id" = ${refundId}::uuid FOR UPDATE`;
+    const refund = await tx.refund.findUnique({ where: { id: refundId }, include: { order: true, items: { include: { orderItem: true }, orderBy: { orderItemId: "asc" } } } });
     if (!refund) throw new HttpError(404, "REFUND_NOT_FOUND", "Refund request not found.");
     if (refund.status !== "REQUESTED") throw new HttpError(409, "REFUND_ALREADY_REVIEWED", "This refund request has already been reviewed.");
     if (status === "APPROVED") {
@@ -331,7 +344,9 @@ export async function reviewRefund(actor: Actor, refundId: string, status: "APPR
       }
     }
     return tx.refund.update({ where: { id: refundId }, data: { status, reviewedById: actor.userId, reviewedAt: new Date() }, include: { items: true, order: { select: { orderNumber: true } } } });
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  });
+  invalidateAnalyticsCaches();
+  return reviewed;
 }
 
 export async function onlineQueue(actor: Actor, restaurantKey: string) {
@@ -350,7 +365,7 @@ export async function onlineQueue(actor: Actor, restaurantKey: string) {
 
 export async function getRefunds(options: { status?: RefundStatus; page: number; limit: number; skip: number }) {
   const where = options.status ? { status: options.status } : {};
-  const [refunds, total] = await prisma.$transaction([
+  const [refunds, total] = await Promise.all([
     prisma.refund.findMany({
       where,
       orderBy: { createdAt: "desc" },

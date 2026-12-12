@@ -1,4 +1,4 @@
-import "dotenv/config";
+import "./lib/env";
 import { app } from "./app";
 import { prisma } from "./lib/prisma";
 import { releaseNoShows } from "./services/reservations.service";

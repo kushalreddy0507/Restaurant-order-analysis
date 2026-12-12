@@ -46,6 +46,7 @@ export type Order = {
   createdAt: string;
   customerName: string;
   tableId?: string;
+  tableLabel?: string;
   reservationId?: string;
   queuePosition?: number;
   estimatedMinutes?: number;
@@ -63,6 +64,7 @@ export type Reservation = {
   date: string;
   time: string;
   tableId: string;
+  tableLabel?: string;
   status: ReservationStatus;
   createdAt: string;
 };

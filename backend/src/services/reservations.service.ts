@@ -1,11 +1,27 @@
 import { Prisma, Role } from "@prisma/client";
 import { HttpError } from "../lib/errors";
-import { NO_SHOW_GRACE_MINUTES, RESERVATION_SLOT_MINUTES, overlaps } from "../lib/domain";
+import { NO_SHOW_GRACE_MINUTES, RESERVATION_SLOT_MINUTES } from "../lib/domain";
 import { prisma } from "../lib/prisma";
 import { resolveRestaurant } from "../routes/restaurant.routes";
 
 type Actor = { userId: string; role: Role; name: string };
 type BookingInput = { restaurantId: string; tableId: string; partySize: number; date: string; time: string; guestName?: string };
+
+const NO_SHOW_SWEEP_INTERVAL_MS = 30_000;
+const lastSweepByScope = new Map<string, number>();
+
+function noShowCutoff() {
+  return new Date(Date.now() - NO_SHOW_GRACE_MINUTES * 60_000);
+}
+
+function activeReservationFilter(cutoff: Date): Prisma.ReservationWhereInput {
+  return {
+    OR: [
+      { status: "OCCUPIED" },
+      { status: "RESERVED", startAt: { gte: cutoff } },
+    ],
+  };
+}
 
 function offsetMinutes() {
   const match = /^([+-])(\d{2}):(\d{2})$/.exec(process.env.RESTAURANT_UTC_OFFSET ?? "+05:30");
@@ -33,13 +49,19 @@ function mapReservation(reservation: { id: string; bookingCode: string; restaura
   return { id: reservation.id, bookingCode: reservation.bookingCode, restaurantId: reservation.restaurant.slug, guestName: reservation.guestName, partySize: reservation.partySize, ...restaurantTimeFields(reservation.startAt), tableId: reservation.tableId, tableLabel: reservation.table.label, status: reservation.status, createdAt: reservation.createdAt.toISOString() };
 }
 
-async function expireNoShows(restaurantId?: string) {
-  const cutoff = new Date(Date.now() - NO_SHOW_GRACE_MINUTES * 60_000);
-  await prisma.reservation.updateMany({ where: { status: "RESERVED", startAt: { lt: cutoff }, ...(restaurantId ? { restaurantId } : {}) }, data: { status: "NO_SHOW" } });
+async function expireNoShows(restaurantId?: string, force = false) {
+  const scope = restaurantId ?? "__all__";
+  const now = Date.now();
+  if (!force && now - (lastSweepByScope.get(scope) ?? 0) < NO_SHOW_SWEEP_INTERVAL_MS) return;
+  lastSweepByScope.set(scope, now);
+  await prisma.reservation.updateMany({
+    where: { status: "RESERVED", startAt: { lt: noShowCutoff() }, ...(restaurantId ? { restaurantId } : {}) },
+    data: { status: "NO_SHOW" },
+  });
 }
 
 export async function releaseNoShows() {
-  await expireNoShows();
+  await expireNoShows(undefined, true);
 }
 
 export async function availableTables(input: { restaurantId: string; date: string; time: string; partySize: number; excludeReservationId?: string }) {
@@ -47,19 +69,40 @@ export async function availableTables(input: { restaurantId: string; date: strin
   if (!restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
   const startAt = parseRestaurantLocalTime(input.date, input.time);
   const endAt = new Date(startAt.getTime() + RESERVATION_SLOT_MINUTES * 60_000);
-  await expireNoShows(restaurant.id);
-  const tables = await prisma.restaurantTable.findMany({ where: { restaurantId: restaurant.id, isActive: true, capacity: { gte: input.partySize } }, orderBy: [{ capacity: "asc" }, { label: "asc" }] });
-  const conflicts = await prisma.reservation.findMany({ where: { restaurantId: restaurant.id, ...(input.excludeReservationId ? { id: { not: input.excludeReservationId } } : {}), tableId: { in: tables.map((table) => table.id) }, status: { in: ["RESERVED", "OCCUPIED"] }, startAt: { lt: endAt }, endAt: { gt: startAt } }, select: { tableId: true } });
+  const cutoff = noShowCutoff();
+
+  const tables = await prisma.restaurantTable.findMany({
+    where: { restaurantId: restaurant.id, isActive: true, capacity: { gte: input.partySize } },
+    orderBy: [{ capacity: "asc" }, { label: "asc" }],
+  });
+  if (!tables.length) {
+    return { restaurantId: restaurant.slug, startAt: startAt.toISOString(), endAt: endAt.toISOString(), tables: [] };
+  }
+
+  const conflicts = await prisma.reservation.findMany({
+    where: {
+      restaurantId: restaurant.id,
+      ...(input.excludeReservationId ? { id: { not: input.excludeReservationId } } : {}),
+      tableId: { in: tables.map((table) => table.id) },
+      AND: [activeReservationFilter(cutoff), { startAt: { lt: endAt }, endAt: { gt: startAt } }],
+    },
+    select: { tableId: true },
+  });
   const busy = new Set(conflicts.map((reservation) => reservation.tableId));
-  return { restaurantId: restaurant.slug, startAt: startAt.toISOString(), endAt: endAt.toISOString(), tables: tables.filter((table) => !busy.has(table.id)).map((table) => ({ id: table.id, label: table.label, capacity: table.capacity, status: "AVAILABLE" as const })) };
+  return {
+    restaurantId: restaurant.slug,
+    startAt: startAt.toISOString(),
+    endAt: endAt.toISOString(),
+    tables: tables.filter((table) => !busy.has(table.id)).map((table) => ({ id: table.id, label: table.label, capacity: table.capacity, status: "AVAILABLE" as const })),
+  };
 }
 
 export async function listReservations(actor: Actor, restaurantKey: string | undefined, page: number, limit: number, skip: number) {
   const restaurant = restaurantKey ? await resolveRestaurant(restaurantKey) : null;
   if (restaurantKey && !restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
-  await expireNoShows(restaurant?.id);
+  void expireNoShows(restaurant?.id).catch(() => undefined);
   const where: Prisma.ReservationWhereInput = { ...(actor.role === Role.CUSTOMER ? { userId: actor.userId } : {}), ...(restaurant ? { restaurantId: restaurant.id } : {}) };
-  const [rows, total] = await prisma.$transaction([
+  const [rows, total] = await Promise.all([
     prisma.reservation.findMany({ where, orderBy: [{ startAt: "asc" }, { createdAt: "desc" }], skip, take: limit, include: { restaurant: { select: { slug: true } }, table: { select: { label: true } } } }),
     prisma.reservation.count({ where }),
   ]);
@@ -72,16 +115,23 @@ export async function createReservation(actor: Actor, input: BookingInput) {
   const startAt = parseRestaurantLocalTime(input.date, input.time);
   if (startAt.getTime() < Date.now() - 5 * 60_000) throw new HttpError(400, "BOOKING_IN_PAST", "Choose a future time for the reservation.");
   const endAt = new Date(startAt.getTime() + RESERVATION_SLOT_MINUTES * 60_000);
-  await expireNoShows(restaurant.id);
+  const cutoff = noShowCutoff();
 
   const reservation = await prisma.$transaction(async (tx) => {
     const table = await tx.restaurantTable.findFirst({ where: { id: input.tableId, restaurantId: restaurant.id, isActive: true } });
     if (!table || table.capacity < input.partySize) throw new HttpError(409, "TABLE_NOT_AVAILABLE", "This table cannot seat the requested party.");
     await tx.$queryRaw`SELECT "id" FROM "RestaurantTable" WHERE "id" = ${table.id}::uuid FOR UPDATE`;
-    const conflict = await tx.reservation.findFirst({ where: { tableId: table.id, status: { in: ["RESERVED", "OCCUPIED"] }, startAt: { lt: endAt }, endAt: { gt: startAt } }, select: { id: true } });
+    await tx.reservation.updateMany({ where: { tableId: table.id, status: "RESERVED", startAt: { lt: cutoff } }, data: { status: "NO_SHOW" } });
+    const conflict = await tx.reservation.findFirst({
+      where: { tableId: table.id, status: { in: ["RESERVED", "OCCUPIED"] }, startAt: { lt: endAt }, endAt: { gt: startAt } },
+      select: { id: true },
+    });
     if (conflict) throw new HttpError(409, "TABLE_JUST_BOOKED", "That table was just booked. Choose another available table.");
-    return tx.reservation.create({ data: { restaurantId: restaurant.id, tableId: table.id, userId: actor.userId, guestName: input.guestName?.trim() || actor.name, partySize: input.partySize, startAt, endAt, status: "RESERVED" }, include: { restaurant: { select: { slug: true } }, table: { select: { label: true } } } });
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    return tx.reservation.create({
+      data: { restaurantId: restaurant.id, tableId: table.id, userId: actor.userId, guestName: input.guestName?.trim() || actor.name, partySize: input.partySize, startAt, endAt, status: "RESERVED" },
+      include: { restaurant: { select: { slug: true } }, table: { select: { label: true } } },
+    });
+  });
   return mapReservation(reservation);
 }
 
@@ -107,19 +157,21 @@ export async function updateReservation(actor: Actor, id: string, input: Partial
   const endAt = new Date(startAt.getTime() + RESERVATION_SLOT_MINUTES * 60_000);
   const tableId = input.tableId ?? existing.tableId;
   const partySize = input.partySize ?? existing.partySize;
-  await expireNoShows(restaurant.id);
-  const current = await prisma.reservation.findUnique({ where: { id }, select: { status: true } });
-  if (!current || current.status !== "RESERVED") throw new HttpError(409, "RESERVATION_CLOSED", "This reservation can no longer be changed.");
+  const cutoff = noShowCutoff();
+
   const updated = await prisma.$transaction(async (tx) => {
     const table = await tx.restaurantTable.findFirst({ where: { id: tableId, restaurantId: restaurant.id, isActive: true } });
     if (!table || table.capacity < partySize) throw new HttpError(409, "TABLE_NOT_AVAILABLE", "This table cannot seat the requested party.");
     await tx.$queryRaw`SELECT "id" FROM "RestaurantTable" WHERE "id" = ${table.id}::uuid FOR UPDATE`;
+    await tx.reservation.updateMany({ where: { tableId: table.id, status: "RESERVED", startAt: { lt: cutoff } }, data: { status: "NO_SHOW" } });
+    const current = await tx.reservation.findUnique({ where: { id }, select: { status: true } });
+    if (!current || current.status !== "RESERVED") throw new HttpError(409, "RESERVATION_CLOSED", "This reservation can no longer be changed.");
     const conflict = await tx.reservation.findFirst({ where: { id: { not: id }, tableId: table.id, status: { in: ["RESERVED", "OCCUPIED"] }, startAt: { lt: endAt }, endAt: { gt: startAt } }, select: { id: true } });
     if (conflict) throw new HttpError(409, "TABLE_JUST_BOOKED", "That table is no longer available for this time.");
     const changed = await tx.reservation.updateMany({ where: { id, status: "RESERVED" }, data: { restaurantId: restaurant.id, tableId: table.id, partySize, startAt, endAt, guestName: input.guestName?.trim() || existing.guestName } });
     if (!changed.count) throw new HttpError(409, "RESERVATION_CLOSED", "This reservation has already changed.");
     return tx.reservation.findUniqueOrThrow({ where: { id }, include: { restaurant: { select: { slug: true } }, table: { select: { label: true } } } });
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  });
   return mapReservation(updated);
 }
 

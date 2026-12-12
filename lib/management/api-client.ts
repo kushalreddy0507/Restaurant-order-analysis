@@ -1,19 +1,36 @@
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || (process.env.NODE_ENV === "development" ? "http://127.0.0.1:4100/api/v1" : "/api/v1");
+export function getApiBaseUrl() {
+  if (process.env.NEXT_PUBLIC_API_BASE_URL) return process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (process.env.NODE_ENV === "development") {
+    if (typeof window !== "undefined") {
+      const host = window.location.hostname === "localhost" ? "localhost" : "127.0.0.1";
+      return `http://${host}:4100/api/v1`;
+    }
+    return "http://127.0.0.1:4100/api/v1";
+  }
+  return "/api/v1";
+}
+
 const requestTimeoutMs = 20_000;
 let accessToken: string | null = null;
-let refreshPromise: Promise<string> | null = null;
+let refreshPromise: Promise<RefreshResult> | null = null;
 
 type QueryParams = Record<string, string | number | boolean | null | undefined>;
 type ApiResponse<T> = { data: T; status: number; headers: Headers };
 type ApiError = Error & { response?: { status: number; data: unknown } };
+export type SessionUserPayload = { id: string; name: string; email: string; role: "CUSTOMER" | "STAFF" | "ADMIN" | "MANAGER" };
+type RefreshResult = { accessToken: string; user?: SessionUserPayload };
 
 export function setAccessToken(token: string | null) {
   accessToken = token;
 }
 
+export function hasAccessToken() {
+  return Boolean(accessToken);
+}
+
 function requestUrl(path: string, params?: QueryParams) {
   const origin = typeof window === "undefined" ? "http://127.0.0.1:3000" : window.location.origin;
-  const base = new URL(`${apiBaseUrl.replace(/\/+$/, "")}/`, origin);
+  const base = new URL(`${getApiBaseUrl().replace(/\/+$/, "")}/`, origin);
   const url = new URL(path.replace(/^\/+/, ""), base);
   for (const [key, value] of Object.entries(params ?? {})) {
     if (value !== undefined && value !== null) url.searchParams.set(key, String(value));
@@ -53,15 +70,20 @@ async function fetchWithTimeout(url: URL, init: RequestInit) {
   }
 }
 
-async function refreshAccessToken() {
+async function refreshSession(): Promise<RefreshResult> {
   refreshPromise ??= (async () => {
     const response = await fetchWithTimeout(requestUrl("/auth/refresh"), { method: "POST", credentials: "include" });
-    const data = await readBody(response) as { accessToken?: string } | null;
+    const data = await readBody(response) as { accessToken?: string; user?: SessionUserPayload } | null;
     if (!response.ok || !data?.accessToken) throw responseError(response.status, data);
     accessToken = data.accessToken;
-    return data.accessToken;
+    return { accessToken: data.accessToken, user: data.user };
   })().finally(() => { refreshPromise = null; });
   return refreshPromise;
+}
+
+export async function restoreSession(): Promise<SessionUserPayload | null> {
+  const result = await refreshSession();
+  return result.user ?? null;
 }
 
 async function request<T>(method: string, path: string, body?: unknown, params?: QueryParams, retried = false): Promise<ApiResponse<T>> {
@@ -78,7 +100,7 @@ async function request<T>(method: string, path: string, body?: unknown, params?:
   const authEndpoint = /\/auth\/(login|register|refresh|logout|forgot-password|reset-password)$/.test(path);
   if (response.status === 401 && !retried && !authEndpoint) {
     try {
-      await refreshAccessToken();
+      await refreshSession();
       return request<T>(method, path, body, params, true);
     } catch (error) {
       accessToken = null;
