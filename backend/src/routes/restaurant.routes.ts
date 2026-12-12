@@ -62,10 +62,8 @@ restaurantRoutes.use(authenticate);
 restaurantRoutes.get("/", asyncHandler(async (request, response) => {
   const { page, limit, skip } = pagination(request, 50, 100);
   const where: Prisma.RestaurantWhereInput = request.auth?.role === Role.CUSTOMER ? {} : {};
-  const [rows, total] = await Promise.all([
-    prisma.restaurant.findMany({ where, orderBy: { name: "asc" }, skip, take: limit }),
-    prisma.restaurant.count({ where }),
-  ]);
+  const rows = await prisma.restaurant.findMany({ where, orderBy: { name: "asc" }, skip, take: limit });
+  const total = skip > 0 || rows.length === limit ? await prisma.restaurant.count({ where }) : rows.length;
   response.json({ restaurants: rows.map(restaurantCard), pagination: pageMeta(page, limit, total) });
 }));
 
@@ -111,10 +109,8 @@ restaurantRoutes.get("/:restaurantId/menu", asyncHandler(async (request, respons
     ...(Number.isFinite(minimum) || Number.isFinite(maximum) ? { price: { ...(Number.isFinite(minimum) ? { gte: minimum } : {}), ...(Number.isFinite(maximum) ? { lte: maximum } : {}) } } : {}),
   };
   const { page, limit, skip } = pagination(request, 100, 250);
-  const [rows, total] = await Promise.all([
-    prisma.menuItem.findMany({ where, orderBy: [{ category: { name: "asc" } }, { name: "asc" }], skip, take: limit, include: { category: { select: { name: true } } } }),
-    prisma.menuItem.count({ where }),
-  ]);
+  const rows = await prisma.menuItem.findMany({ where, orderBy: [{ category: { name: "asc" } }, { name: "asc" }], skip, take: limit, include: { category: { select: { name: true } } } });
+  const total = skip > 0 || rows.length === limit ? await prisma.menuItem.count({ where }) : rows.length;
   response.json({ items: rows.map((item) => ({ id: item.id, restaurantId: restaurant.slug, name: item.name, category: item.category.name, price: Number(item.price), costPrice: Number(item.cost), stockQuantity: item.stockQuantity, openingStock: item.openingStock, tags: item.tags, isVeg: item.isVeg, isBar: item.isAlcoholic, emoji: item.isAlcoholic ? "🥃" : item.isVeg ? "🥗" : "🍽️" })), pagination: pageMeta(page, limit, total) });
 }));
 

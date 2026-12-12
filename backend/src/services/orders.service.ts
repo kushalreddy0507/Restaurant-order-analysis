@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { OrderMode, OrderStatus, OrderSubType, OrderType, PaymentMethod, RefundStatus, Role, StockChangeType, Prisma } from "@prisma/client";
 import { HttpError } from "../lib/errors";
 import { invalidateAnalyticsCaches } from "../lib/analytics-cache";
@@ -23,13 +24,51 @@ type EditOrderItems = {
   items: Array<{ id?: string; menuItemId: string; quantity: number }>;
 };
 
-const orderView = { table: true, restaurant: { select: { slug: true } }, reservation: true, items: { include: { menuItem: { include: { category: true } } } } } satisfies Prisma.OrderInclude;
+const orderSelect = {
+  id: true,
+  orderNumber: true,
+  restaurantId: true,
+  userId: true,
+  type: true,
+  mode: true,
+  subType: true,
+  status: true,
+  createdAt: true,
+  customerName: true,
+  tableId: true,
+  reservationId: true,
+  totalAmount: true,
+  table: { select: { label: true } },
+  restaurant: { select: { slug: true } },
+  reservation: { select: { bookingCode: true } },
+  items: {
+    select: {
+      id: true,
+      menuItemId: true,
+      quantity: true,
+      refundedQuantity: true,
+      unitPrice: true,
+      unitCost: true,
+      menuItem: { select: { name: true, category: { select: { name: true } } } },
+    },
+  },
+} satisfies Prisma.OrderSelect;
 
+const TX_OPTIONS = { timeout: 15_000, maxWait: 10_000 };
 const ACTIVE_QUEUE_STATUSES: OrderStatus[] = ["PLACED", "PENDING", "PREPARING", "READY"];
 const PENDING_START_STATUSES: OrderStatus[] = ["PLACED", "PENDING"];
-const PAID_STATUSES: OrderStatus[] = ["SERVED", "DELIVERED", "COMPLETED"];
 
-export function mapOrder(order: Prisma.OrderGetPayload<{ include: { table: true; restaurant: { select: { slug: true } }; items: { include: { menuItem: { include: { category: true } } } }; reservation: true } }>) {
+const customerCache = new Map<string, { id: string; name: string; userId: string }>();
+
+function cacheCustomer(customer: { id: string; name: string; userId: string | null }) {
+  if (!customer.userId) return;
+  customerCache.set(customer.userId, { id: customer.id, name: customer.name, userId: customer.userId });
+  if (customerCache.size > 500) customerCache.delete(customerCache.keys().next().value!);
+}
+
+type OrderRow = Prisma.OrderGetPayload<{ select: typeof orderSelect }>;
+
+export function mapOrder(order: OrderRow) {
   return {
     id: order.id,
     orderNumber: String(order.orderNumber),
@@ -45,7 +84,16 @@ export function mapOrder(order: Prisma.OrderGetPayload<{ include: { table: true;
     reservationId: order.reservationId ?? undefined,
     bookingCode: order.reservation?.bookingCode,
     total: Number(order.totalAmount),
-    items: order.items.map((item) => ({ id: item.id, menuItemId: item.menuItemId, name: item.menuItem.name, category: item.menuItem.category.name, quantity: item.quantity, refundedQuantity: item.refundedQuantity, unitPrice: Number(item.unitPrice), unitCost: Number(item.unitCost) })),
+    items: order.items.map((item) => ({
+      id: item.id,
+      menuItemId: item.menuItemId,
+      name: item.menuItem.name,
+      category: item.menuItem.category.name,
+      quantity: item.quantity,
+      refundedQuantity: item.refundedQuantity,
+      unitPrice: Number(item.unitPrice),
+      unitCost: Number(item.unitCost),
+    })),
   };
 }
 
@@ -70,9 +118,43 @@ async function queuePositions(restaurantIds: string[], orderIds: string[]) {
   return positions;
 }
 
+async function resolveOrderCustomer(actor: Actor, input: CreateOrderInput): Promise<{ id: string; name: string; userId: string | null }> {
+  if (actor.role === Role.CUSTOMER) {
+    const desiredName = input.customerName?.trim() || actor.name;
+    const cached = customerCache.get(actor.userId);
+    if (cached && cached.name === desiredName) return cached;
+
+    const rows = await prisma.$queryRaw<Array<{ id: string; name: string; userId: string }>>`
+      INSERT INTO "Customer" ("id", "userId", "name")
+      VALUES (${randomUUID()}::uuid, ${actor.userId}::uuid, ${desiredName})
+      ON CONFLICT ("userId") DO UPDATE
+      SET "name" = EXCLUDED."name"
+      RETURNING "id", "name", "userId"
+    `;
+    const customer = rows[0];
+    cacheCustomer(customer);
+    return customer;
+  }
+
+  if (input.customerId) {
+    const found = await prisma.customer.findUnique({ where: { id: input.customerId }, select: { id: true, name: true, userId: true } });
+    if (!found) throw new HttpError(404, "CUSTOMER_NOT_FOUND", "Customer not found.");
+    return found;
+  }
+
+  return prisma.customer.create({
+    data: { name: input.customerName?.trim() || "Walk-in guest" },
+    select: { id: true, name: true, userId: true },
+  });
+}
+
 export async function createOrder(actor: Actor, input: CreateOrderInput) {
   if (!input.items.length) throw new HttpError(400, "ORDER_EMPTY", "Add at least one menu item.");
   if ((input.mode === "DINE_IN" && input.subtype) || (input.mode === "ONLINE" && !input.subtype)) throw new HttpError(400, "ORDER_TYPE_INVALID", "Choose dine-in or an online order type.");
+  if (input.mode === "DINE_IN" && (!input.reservationId || !input.tableId)) {
+    throw new HttpError(400, "RESERVATION_REQUIRED", "Dine-in orders must be linked to an active reservation and table.");
+  }
+
   const restaurant = await resolveRestaurant(input.restaurantId);
   if (!restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
 
@@ -80,51 +162,80 @@ export async function createOrder(actor: Actor, input: CreateOrderInput) {
   for (const item of input.items) merged.set(item.menuItemId, (merged.get(item.menuItemId) ?? 0) + item.quantity);
   if ([...merged.values()].some((quantity) => quantity < 1 || quantity > 100)) throw new HttpError(400, "QUANTITY_INVALID", "Each menu item quantity must be between 1 and 100.");
 
-  const order = await prisma.$transaction(async (tx) => {
+  const sortedEntries = [...merged.entries()].sort(([left], [right]) => left.localeCompare(right));
+  const itemIds = sortedEntries.map(([id]) => id);
+  const itemQtys = sortedEntries.map(([, qty]) => qty);
+
+  // Resolve customer before opening the transaction so we keep the interactive tx minimal.
+  const customer = await resolveOrderCustomer(actor, input);
+  const customerName = input.customerName?.trim() || customer.name;
+  const legacyType: OrderType = input.mode === "DINE_IN" ? "DINE_IN" : input.subtype === "DELIVERY" ? "DELIVERY" : "TAKEAWAY";
+
+  const committed = await prisma.$transaction(async (tx) => {
     let tableId: string | null = null;
+    let tableLabel: string | undefined;
     let reservationId: string | null = null;
+    let bookingCode: string | undefined;
+
     if (input.mode === "DINE_IN") {
-      if (!input.reservationId || !input.tableId) throw new HttpError(400, "RESERVATION_REQUIRED", "Dine-in orders must be linked to an active reservation and table.");
-      const reservation = await tx.reservation.findUnique({ where: { id: input.reservationId }, include: { table: true } });
-      if (!reservation || reservation.restaurantId !== restaurant.id || reservation.tableId !== input.tableId || !["RESERVED", "OCCUPIED"].includes(reservation.status)) throw new HttpError(409, "RESERVATION_INVALID", "Choose a valid reservation and table before ordering.");
-      if (actor.role === Role.CUSTOMER && reservation.userId !== actor.userId) throw new HttpError(403, "FORBIDDEN", "This reservation does not belong to your account.");
-      tableId = reservation.tableId;
-      reservationId = reservation.id;
-    }
-
-    const sortedEntries = [...merged.entries()].sort(([left], [right]) => left.localeCompare(right));
-    const menuItems = await tx.menuItem.findMany({ where: { id: { in: sortedEntries.map(([id]) => id) }, restaurantId: restaurant.id, isActive: true, ...(restaurant.hasBar ? {} : { isAlcoholic: false }) } });
-    if (menuItems.length !== sortedEntries.length) throw new HttpError(409, "MENU_ITEM_UNAVAILABLE", "One or more menu items are no longer available.");
-    const byId = new Map(menuItems.map((item) => [item.id, item]));
-    for (const [menuItemId, quantity] of sortedEntries) {
-      const item = byId.get(menuItemId)!;
-      if (!canDeductStock(item.stockQuantity, quantity)) throw new HttpError(409, "OUT_OF_STOCK", `${item.name} does not have enough stock.`);
-      const changed = await tx.menuItem.updateMany({ where: { id: item.id, stockQuantity: { gte: quantity } }, data: { stockQuantity: { decrement: quantity } } });
-      if (!changed.count) throw new HttpError(409, "OUT_OF_STOCK", `${item.name} sold out while the order was being placed.`);
-    }
-
-    const legacyType: OrderType = input.mode === "DINE_IN" ? "DINE_IN" : input.subtype === "DELIVERY" ? "DELIVERY" : "TAKEAWAY";
-    const desiredName = input.customerName?.trim() || actor.name;
-    let customer = actor.role === Role.CUSTOMER
-      ? await tx.customer.findUnique({ where: { userId: actor.userId } })
-      : input.customerId
-        ? await tx.customer.findUnique({ where: { id: input.customerId } })
-        : await tx.customer.create({ data: { name: input.customerName?.trim() || "Walk-in guest" } });
-    if (actor.role === Role.CUSTOMER) {
-      if (!customer) {
-        customer = await tx.customer.create({ data: { userId: actor.userId, name: desiredName } });
-      } else if (customer.name !== desiredName) {
-        customer = await tx.customer.update({ where: { id: customer.id }, data: { name: desiredName } });
+      const reservation = await tx.reservation.findUnique({
+        where: { id: input.reservationId! },
+        select: { id: true, restaurantId: true, tableId: true, userId: true, status: true, bookingCode: true, table: { select: { label: true } } },
+      });
+      if (!reservation || reservation.restaurantId !== restaurant.id || reservation.tableId !== input.tableId || !["RESERVED", "OCCUPIED"].includes(reservation.status)) {
+        throw new HttpError(409, "RESERVATION_INVALID", "Choose a valid reservation and table before ordering.");
       }
+      if (actor.role === Role.CUSTOMER && reservation.userId !== actor.userId) {
+        throw new HttpError(403, "FORBIDDEN", "This reservation does not belong to your account.");
+      }
+      tableId = reservation.tableId;
+      tableLabel = reservation.table.label;
+      reservationId = reservation.id;
+      bookingCode = reservation.bookingCode;
     }
-    if (!customer) throw new HttpError(404, "CUSTOMER_NOT_FOUND", "Customer not found.");
-    const customerName = input.customerName?.trim() || customer.name;
+
+    // Batch-validate and atomically deduct stock for every cart item in a single round-trip.
+    const updatedItems = await tx.$queryRaw<Array<{ id: string; name: string; price: Prisma.Decimal; cost: Prisma.Decimal; category: string }>>(Prisma.sql`
+      UPDATE "MenuItem" AS mi
+      SET "stockQuantity" = mi."stockQuantity" - req.qty,
+          "updatedAt" = NOW()
+      FROM UNNEST(${itemIds}::uuid[], ${itemQtys}::int[]) AS req(id, qty),
+           "Category" AS c
+      WHERE mi."id" = req.id
+        AND c."id" = mi."categoryId"
+        AND mi."restaurantId" = ${restaurant.id}::uuid
+        AND mi."isActive" = true
+        ${restaurant.hasBar ? Prisma.empty : Prisma.sql`AND mi."isAlcoholic" = false`}
+        AND mi."stockQuantity" >= req.qty
+      RETURNING mi."id", mi."name", mi."price", mi."cost", c."name" AS "category"
+    `);
+
+    if (updatedItems.length !== sortedEntries.length) {
+      const existing = await tx.menuItem.findMany({
+        where: { id: { in: itemIds }, restaurantId: restaurant.id, isActive: true, ...(restaurant.hasBar ? {} : { isAlcoholic: false }) },
+        select: { id: true, name: true, stockQuantity: true },
+      });
+      if (existing.length !== sortedEntries.length) {
+        throw new HttpError(409, "MENU_ITEM_UNAVAILABLE", "One or more menu items are no longer available.");
+      }
+      const byExistingId = new Map(existing.map((item) => [item.id, item]));
+      for (const [menuItemId, quantity] of sortedEntries) {
+        const found = byExistingId.get(menuItemId)!;
+        if (!canDeductStock(found.stockQuantity, quantity)) {
+          throw new HttpError(409, "OUT_OF_STOCK", `${found.name} does not have enough stock.`);
+        }
+      }
+      throw new HttpError(409, "OUT_OF_STOCK", "One or more menu items sold out while placing your order.");
+    }
+
+    const byId = new Map(updatedItems.map((item) => [item.id, item]));
     const orderLines = sortedEntries.map(([menuItemId, quantity]) => {
       const item = byId.get(menuItemId)!;
       return { menuItemId, quantity, unitPrice: item.price, unitCost: item.cost };
     });
-    const totalCents = orderLines.reduce((sum, item) => sum + Number(item.unitPrice) * 100 * item.quantity, 0);
-    const totalAmount = new Prisma.Decimal((Math.round(totalCents) / 100).toFixed(2));
+    const totalCents = orderLines.reduce((sum, item) => sum + Math.round(Number(item.unitPrice) * 100) * item.quantity, 0);
+    const totalAmount = new Prisma.Decimal((totalCents / 100).toFixed(2));
+
     const created = await tx.order.create({
       data: {
         restaurantId: restaurant.id,
@@ -141,27 +252,84 @@ export async function createOrder(actor: Actor, input: CreateOrderInput) {
         items: { create: orderLines },
         payments: { create: { amount: totalAmount, method: input.paymentMethod ?? PaymentMethod.CASH, status: "PENDING" } },
       },
-      include: { table: true, restaurant: { select: { slug: true } }, reservation: true, items: { include: { menuItem: { include: { category: true } } } } },
+      select: {
+        id: true,
+        orderNumber: true,
+        createdAt: true,
+        items: {
+          select: { id: true, menuItemId: true, quantity: true, refundedQuantity: true, unitPrice: true, unitCost: true },
+        },
+      },
     });
-    await tx.stockLog.createMany({ data: sortedEntries.map(([menuItemId, quantity]) => ({ menuItemId, orderId: created.id, kind: StockChangeType.SALE, delta: -quantity, reason: `Order #${created.orderNumber}` })) });
-    return created;
-  });
+
+    await tx.stockLog.createMany({
+      data: sortedEntries.map(([menuItemId, quantity]) => ({
+        menuItemId,
+        orderId: created.id,
+        kind: StockChangeType.SALE,
+        delta: -quantity,
+        reason: `Order #${created.orderNumber}`,
+      })),
+    });
+
+    return { created, byId, tableId, tableLabel, reservationId, bookingCode, totalAmount };
+  }, TX_OPTIONS);
+
   invalidateAnalyticsCaches();
 
+  const { created, byId, tableId, tableLabel, reservationId, bookingCode, totalAmount } = committed;
   let queuePosition: number | undefined;
-  if (order.mode === "ONLINE") {
+  if (input.mode === "ONLINE") {
     try {
-      queuePosition = await prisma.order.count({ where: { restaurantId: order.restaurantId, mode: "ONLINE", status: { in: ACTIVE_QUEUE_STATUSES }, OR: [{ createdAt: { lt: order.createdAt } }, { createdAt: order.createdAt, orderNumber: { lte: order.orderNumber } }] } });
+      queuePosition = await prisma.order.count({
+        where: {
+          restaurantId: restaurant.id,
+          mode: "ONLINE",
+          status: { in: ACTIVE_QUEUE_STATUSES },
+          OR: [{ createdAt: { lt: created.createdAt } }, { createdAt: created.createdAt, orderNumber: { lte: created.orderNumber } }],
+        },
+      });
     } catch (error) {
-      console.error("Order was committed, but queue position could not be calculated.", { orderId: order.id }, error);
+      console.error("Order was committed, but queue position could not be calculated.", { orderId: created.id }, error);
     }
   }
   try {
-    publishOrderEvent({ restaurantId: restaurant.slug, orderId: order.id, userId: actor.userId, status: order.status, queuePosition });
+    publishOrderEvent({ restaurantId: restaurant.slug, orderId: created.id, userId: actor.userId, status: "PLACED", queuePosition });
   } catch (error) {
-    console.error("Order was committed, but its live update could not be published.", { orderId: order.id }, error);
+    console.error("Order was committed, but its live update could not be published.", { orderId: created.id }, error);
   }
-  return { ...mapOrder(order), restaurantId: restaurant.slug, queuePosition, estimatedMinutes: queuePosition ? queuePosition * 15 : undefined };
+
+  return {
+    id: created.id,
+    orderNumber: String(created.orderNumber),
+    restaurantId: restaurant.slug,
+    type: input.mode === "DINE_IN" ? "DINE_IN" : input.subtype!,
+    mode: input.mode,
+    subtype: input.subtype ?? null,
+    status: "PLACED" as OrderStatus,
+    createdAt: created.createdAt.toISOString(),
+    customerName,
+    tableId: tableId ?? undefined,
+    tableLabel,
+    reservationId: reservationId ?? undefined,
+    bookingCode,
+    total: Number(totalAmount),
+    items: created.items.map((item) => {
+      const meta = byId.get(item.menuItemId)!;
+      return {
+        id: item.id,
+        menuItemId: item.menuItemId,
+        name: meta.name,
+        category: meta.category,
+        quantity: item.quantity,
+        refundedQuantity: item.refundedQuantity,
+        unitPrice: Number(item.unitPrice),
+        unitCost: Number(item.unitCost),
+      };
+    }),
+    queuePosition,
+    estimatedMinutes: queuePosition ? queuePosition * 15 : undefined,
+  };
 }
 
 export async function listOrders(actor: Actor, options: { restaurantId?: string; status?: OrderStatus; type?: string; page: number; limit: number; skip: number }) {
@@ -173,18 +341,25 @@ export async function listOrders(actor: Actor, options: { restaurantId?: string;
     ...(options.status ? { status: options.status } : {}),
     ...(options.type === "DINE_IN" ? { mode: "DINE_IN" } : options.type === "ONLINE" ? { mode: "ONLINE" } : options.type === "TAKEAWAY" || options.type === "DELIVERY" ? { subType: options.type } : {}),
   };
-  const [rows, total] = await Promise.all([
-    prisma.order.findMany({ where, orderBy: [{ createdAt: "desc" }, { orderNumber: "desc" }], skip: options.skip, take: options.limit, include: { table: true, restaurant: { select: { slug: true } }, reservation: true, items: { include: { menuItem: { include: { category: true } } } } } }),
-    prisma.order.count({ where }),
-  ]);
+  const rows = await prisma.order.findMany({
+    where,
+    orderBy: [{ createdAt: "desc" }, { orderNumber: "desc" }],
+    skip: options.skip,
+    take: options.limit,
+    select: orderSelect,
+  });
+  const needsCount = options.skip > 0 || rows.length === options.limit;
   const activeOnline = rows.filter((row) => row.restaurantId && row.mode === "ONLINE" && ACTIVE_QUEUE_STATUSES.includes(row.status));
-  const positions = await queuePositions(activeOnline.map((row) => row.restaurantId!), activeOnline.map((row) => row.id));
+  const [total, positions] = await Promise.all([
+    needsCount ? prisma.order.count({ where }) : Promise.resolve(rows.length),
+    queuePositions(activeOnline.map((row) => row.restaurantId!), activeOnline.map((row) => row.id)),
+  ]);
   const formatted = rows.map((row) => ({ ...mapOrder(row), queuePosition: positions.get(row.id), estimatedMinutes: positions.get(row.id) ? positions.get(row.id)! * 15 : undefined }));
   return { orders: formatted, pagination: { page: options.page, limit: options.limit, total, pages: Math.ceil(total / options.limit) } };
 }
 
 export async function getOrder(actor: Actor, orderId: string) {
-  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { table: true, restaurant: { select: { slug: true } }, reservation: true, items: { include: { menuItem: { include: { category: true } } } } } });
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: orderSelect });
   if (!order) throw new HttpError(404, "ORDER_NOT_FOUND", "Order not found.");
   if (actor.role === Role.CUSTOMER && order.userId !== actor.userId) throw new HttpError(404, "ORDER_NOT_FOUND", "Order not found.");
   const position = order.mode === "ONLINE" && ACTIVE_QUEUE_STATUSES.includes(order.status) ? await prisma.order.count({ where: { restaurantId: order.restaurantId, mode: "ONLINE", status: { in: ACTIVE_QUEUE_STATUSES }, OR: [{ createdAt: { lt: order.createdAt } }, { createdAt: order.createdAt, orderNumber: { lt: order.orderNumber } }] } }) + 1 : undefined;
@@ -233,7 +408,6 @@ export async function updateOrderItems(actor: Actor, orderId: string, input: Edi
     });
     const totalAmount = lines.reduce((total, line) => total.plus(line.unitPrice.times(line.quantity)), new Prisma.Decimal(0));
 
-    // Claim the order before moving stock so a competing edit, cancellation, or kitchen transition cannot use old quantities.
     await tx.order.update({ where: { id: order.id }, data: { totalAmount } });
     const stockChanges = [...deltas].filter(([, delta]) => delta !== 0).sort(([left], [right]) => left.localeCompare(right));
     for (const [menuItemId, delta] of stockChanges) {
@@ -251,8 +425,8 @@ export async function updateOrderItems(actor: Actor, orderId: string, input: Edi
       }
     }
     if (pending[0]) await tx.payment.update({ where: { id: pending[0].id }, data: { amount: totalAmount } });
-    return tx.order.findUniqueOrThrow({ where: { id: order.id }, include: orderView });
-  });
+    return tx.order.findUniqueOrThrow({ where: { id: order.id }, select: orderSelect });
+  }, TX_OPTIONS);
   invalidateAnalyticsCaches();
 
   const result = mapOrder(updated);
@@ -282,7 +456,7 @@ export async function changeOrderStatus(actor: Actor, orderId: string, requested
         await tx.menuItem.update({ where: { id: item.menuItemId }, data: { stockQuantity: { increment: restock } } });
         await tx.stockLog.create({ data: { menuItemId: item.menuItemId, orderId: existing.id, kind: StockChangeType.ADJUSTMENT, delta: restock, reason: `Cancelled order #${existing.orderNumber}` } });
       }
-    });
+    }, TX_OPTIONS);
   } else {
     if (![Role.ADMIN, Role.MANAGER, Role.STAFF].some((role) => role === actor.role)) throw new HttpError(403, "FORBIDDEN", "Only staff can update an order's progress.");
     const next = nextOrderStatus(existing.status, existing.mode === "DINE_IN");
@@ -298,7 +472,7 @@ export async function changeOrderStatus(actor: Actor, orderId: string, requested
       await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${existing.id}::uuid FOR UPDATE`;
       const changed = await tx.order.updateMany({ where: { id: existing.id, status: existing.status }, data: { status: requested, ...(requested === "SERVED" || requested === "DELIVERED" ? { completedAt: new Date() } : {}) } });
       if (!changed.count) throw new HttpError(409, "ORDER_CHANGED", "This order has already changed. Refresh the order list.");
-    });
+    }, TX_OPTIONS);
   }
   invalidateAnalyticsCaches();
   const order = await getOrder(actor.role === Role.CUSTOMER ? actor : { ...actor, role: Role.ADMIN }, existing.id);
@@ -326,7 +500,7 @@ export async function requestRefund(actor: Actor, orderId: string, reason: strin
       amount += Number(item.unitPrice) * quantity;
     }
     return tx.refund.create({ data: { orderId, requestedById: actor.userId, reason: reason.trim(), amount, status: RefundStatus.REQUESTED, items: { create: [...quantities].map(([orderItemId, quantity]) => ({ orderItemId, quantity, amount: Number(byId.get(orderItemId)!.unitPrice) * quantity })) } }, include: { items: true } });
-  });
+  }, TX_OPTIONS);
 }
 
 export async function reviewRefund(actor: Actor, refundId: string, status: "APPROVED" | "REJECTED") {
@@ -344,7 +518,7 @@ export async function reviewRefund(actor: Actor, refundId: string, status: "APPR
       }
     }
     return tx.refund.update({ where: { id: refundId }, data: { status, reviewedById: actor.userId, reviewedAt: new Date() }, include: { items: true, order: { select: { orderNumber: true } } } });
-  });
+  }, TX_OPTIONS);
   invalidateAnalyticsCaches();
   return reviewed;
 }
@@ -353,7 +527,7 @@ export async function onlineQueue(actor: Actor, restaurantKey: string) {
   const restaurant = await resolveRestaurant(restaurantKey);
   if (!restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
   const where: Prisma.OrderWhereInput = { restaurantId: restaurant.id, mode: "ONLINE", status: { in: ACTIVE_QUEUE_STATUSES }, ...(actor.role === Role.CUSTOMER ? { userId: actor.userId } : {}) };
-  const rows = await prisma.order.findMany({ where, orderBy: [{ createdAt: "asc" }, { orderNumber: "asc" }], include: { table: true, restaurant: { select: { slug: true } }, reservation: true, items: { include: { menuItem: { include: { category: true } } } } } });
+  const rows = await prisma.order.findMany({ where, orderBy: [{ createdAt: "asc" }, { orderNumber: "asc" }], select: orderSelect });
   const positions = actor.role === Role.CUSTOMER ? await queuePositions([restaurant.id], rows.map((row) => row.id)) : new Map<string, number>();
   const queue: Array<ReturnType<typeof mapOrder> & { queuePosition: number; estimatedMinutes: number }> = [];
   for (const [index, row] of rows.entries()) {
@@ -365,19 +539,17 @@ export async function onlineQueue(actor: Actor, restaurantKey: string) {
 
 export async function getRefunds(options: { status?: RefundStatus; page: number; limit: number; skip: number }) {
   const where = options.status ? { status: options.status } : {};
-  const [refunds, total] = await Promise.all([
-    prisma.refund.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip: options.skip,
-      take: options.limit,
-      include: {
-        order: { select: { orderNumber: true, restaurant: { select: { slug: true, name: true } } } },
-        requestedBy: { select: { name: true, email: true } },
-        items: { include: { orderItem: { include: { menuItem: { select: { name: true } } } } } },
-      },
-    }),
-    prisma.refund.count({ where }),
-  ]);
+  const refunds = await prisma.refund.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    skip: options.skip,
+    take: options.limit,
+    include: {
+      order: { select: { orderNumber: true, restaurant: { select: { slug: true, name: true } } } },
+      requestedBy: { select: { name: true, email: true } },
+      items: { include: { orderItem: { include: { menuItem: { select: { name: true } } } } } },
+    },
+  });
+  const total = options.skip > 0 || refunds.length === options.limit ? await prisma.refund.count({ where }) : refunds.length;
   return { refunds: refunds.map((refund) => ({ id: refund.id, orderNumber: refund.order.orderNumber, restaurant: refund.order.restaurant, requestedBy: refund.requestedBy, reason: refund.reason, status: refund.status, amount: Number(refund.amount), createdAt: refund.createdAt.toISOString(), items: refund.items.map((line) => ({ name: line.orderItem.menuItem.name, quantity: line.quantity, amount: Number(line.amount) })) })), pagination: { page: options.page, limit: options.limit, total, pages: Math.ceil(total / options.limit) } };
 }

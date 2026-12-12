@@ -52,6 +52,7 @@ export default function RestaurantManagementApp() {
   const [specialItemIds, setSpecialItemIds] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [liveEventsEnabled, setLiveEventsEnabled] = useState(true);
   const [section, setSection] = useState<AppSection>("menu");
   const [dashboardRange, setDashboardRange] = useState(initialRange);
   const [feedback, setFeedback] = useState("");
@@ -84,30 +85,33 @@ export default function RestaurantManagementApp() {
     setLoadError("");
     try {
       const saved = typeof window !== "undefined" ? JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "{}") as { selectedRestaurantId?: string; orderType?: OrderType } : {};
-      const candidateId = saved.selectedRestaurantId || null;
-      const [restaurantResponse, nextOrders, nextReservations, nextFavourites, menuResponse, tableResponse] = await Promise.all([
-        apiClient.get<{ restaurants: Restaurant[] }>("/restaurants", { params: { limit: 100 } }),
-        candidateId ? getOrderList(candidateId).catch(() => []) : Promise.resolve([]),
-        candidateId ? apiClient.get<{ reservations: Reservation[] }>("/reservations", { params: { restaurantId: candidateId, limit: 200 } }).then(({ data }) => data.reservations).catch(() => []) : Promise.resolve([]),
-        candidateId ? apiClient.get<{ favourites: string[] }>("/favourites", { params: { restaurantId: candidateId } }).then(({ data }) => data.favourites).catch(() => []) : Promise.resolve([]),
-        candidateId ? apiClient.get<{ items: MenuItem[] }>(`/restaurants/${candidateId}/menu`, { params: { limit: 250 } }).catch(() => null) : Promise.resolve(null),
-        candidateId ? apiClient.get<{ tables: RestaurantTable[] }>(`/restaurants/${candidateId}/tables`).catch(() => null) : Promise.resolve(null),
-      ]);
-      const nextRestaurants = restaurantResponse.data.restaurants;
-      const selectedId = candidateId && nextRestaurants.some((restaurant) => restaurant.id === candidateId) ? candidateId : null;
-      const preferredReservation = selectedId ? nextReservations.find((reservation) => reservation.restaurantId === selectedId && ["RESERVED", "OCCUPIED"].includes(reservation.status)) : undefined;
+      const candidateId = saved.selectedRestaurantId || "";
+      const { data } = await apiClient.get<{
+        restaurants?: Restaurant[];
+        selectedRestaurantId: string | null;
+        menuItems: MenuItem[];
+        tables: RestaurantTable[];
+        orders: Order[];
+        reservations: Reservation[];
+        favourites: string[];
+        events?: { stream: boolean };
+      }>("/workspace", { params: candidateId ? { restaurantId: candidateId } : undefined });
+      const nextRestaurants = data.restaurants ?? [];
+      const selectedId = data.selectedRestaurantId;
+      const preferredReservation = selectedId ? data.reservations.find((reservation) => reservation.restaurantId === selectedId && ["RESERVED", "OCCUPIED"].includes(reservation.status)) : undefined;
       setRestaurants(nextRestaurants);
+      setLiveEventsEnabled(data.events?.stream !== false);
       setState({
-        menuItems: selectedId ? menuResponse?.data.items ?? [] : [],
-        orders: selectedId ? nextOrders : [],
-        reservations: selectedId ? nextReservations : [],
-        favourites: selectedId ? nextFavourites : [],
+        menuItems: selectedId ? data.menuItems : [],
+        orders: selectedId ? data.orders : [],
+        reservations: selectedId ? data.reservations : [],
+        favourites: selectedId ? data.favourites : [],
         cart: {},
         selectedRestaurantId: selectedId,
         orderType: selectedId ? saved.orderType ?? null : null,
         activeReservationId: preferredReservation?.id ?? null,
       });
-      setTables(selectedId ? tableResponse?.data.tables.map((table) => ({ ...table, restaurantId: selectedId })) ?? [] : []);
+      setTables(selectedId ? data.tables.map((table) => ({ ...table, restaurantId: selectedId })) : []);
       setSection(saved.orderType === "DINE_IN" && selectedId && !preferredReservation ? "reservation" : "menu");
     } catch (error) {
       setLoadError(apiErrorMessage(error, "The restaurant service could not be reached."));
@@ -131,6 +135,12 @@ export default function RestaurantManagementApp() {
   useEffect(() => {
     if (!user || !state?.selectedRestaurantId) return;
     const restaurantId = state.selectedRestaurantId;
+    if (!liveEventsEnabled) {
+      const pollTimer = window.setInterval(() => {
+        if (document.visibilityState === "visible") void refreshOrders(restaurantId);
+      }, 30_000);
+      return () => window.clearInterval(pollTimer);
+    }
     let stream: EventSource | null = null;
     let pollTimer: number | null = null;
     let renewalTimer: number | null = null;
@@ -140,6 +150,7 @@ export default function RestaurantManagementApp() {
         const { data } = await apiClient.post<{ token: string; stream?: boolean }>("/events/token", { restaurantId });
         if (stopped) return;
         if (data.stream === false) {
+          setLiveEventsEnabled(false);
           if (pollTimer === null) {
             pollTimer = window.setInterval(() => {
               if (document.visibilityState === "visible") void refreshOrders(restaurantId);
@@ -163,7 +174,7 @@ export default function RestaurantManagementApp() {
       if (pollTimer !== null) window.clearInterval(pollTimer);
       stream?.close();
     };
-  }, [user?.id, state?.selectedRestaurantId, refreshOrders]);
+  }, [user?.id, state?.selectedRestaurantId, liveEventsEnabled, refreshOrders]);
 
   const restaurant = state?.selectedRestaurantId ? restaurants.find((item) => item.id === state.selectedRestaurantId) ?? null : null;
   const restaurantItems = useMemo(() => state?.menuItems && restaurant ? state.menuItems.filter((item) => item.restaurantId === restaurant.id && (restaurant.hasBar || !item.isBar)) : [], [state?.menuItems, restaurant]);
@@ -240,22 +251,24 @@ export default function RestaurantManagementApp() {
     setTables([]);
     setSection("menu");
     try {
-      const [menuResponse, tableResponse, orders, reservationResponse, favouriteResponse] = await Promise.all([
-        apiClient.get<{ items: MenuItem[] }>(`/restaurants/${id}/menu`, { params: { limit: 250 } }),
-        apiClient.get<{ tables: RestaurantTable[] }>(`/restaurants/${id}/tables`),
-        getOrderList(id),
-        apiClient.get<{ reservations: Reservation[] }>("/reservations", { params: { restaurantId: id, limit: 200 } }),
-        apiClient.get<{ favourites: string[] }>("/favourites", { params: { restaurantId: id } }),
-      ]);
+      const { data } = await apiClient.get<{
+        menuItems: MenuItem[];
+        tables: RestaurantTable[];
+        orders: Order[];
+        reservations: Reservation[];
+        favourites: string[];
+        events?: { stream: boolean };
+      }>("/workspace", { params: { restaurantId: id, includeRestaurants: false } });
       if (requestId !== restaurantLoadId.current) return;
+      if (data.events) setLiveEventsEnabled(data.events.stream);
       updateState((current) => ({
         ...current,
-        menuItems: menuResponse.data.items,
-        orders,
-        reservations: reservationResponse.data.reservations,
-        favourites: favouriteResponse.data.favourites,
+        menuItems: data.menuItems,
+        orders: data.orders,
+        reservations: data.reservations,
+        favourites: data.favourites,
       }));
-      setTables(tableResponse.data.tables.map((table) => ({ ...table, restaurantId: id })));
+      setTables(data.tables.map((table) => ({ ...table, restaurantId: id })));
     } catch (error) { setFeedback(apiErrorMessage(error, "Could not load restaurant tables.")); }
   }
 

@@ -26,10 +26,8 @@ paymentRoutes.get("/", asyncHandler(async (request, response) => {
     },
   };
   const { page, limit, skip } = pagination(request, 50, 200);
-  const [payments, total] = await Promise.all([
-    prisma.payment.findMany({ where, orderBy: [{ paymentDate: "desc" }, { createdAt: "desc" }, { id: "desc" }], skip, take: limit, include: { order: { select: { orderNumber: true, restaurant: { select: { id: true, name: true, slug: true } }, customerId: true, userId: true, totalAmount: true } } } }),
-    prisma.payment.count({ where }),
-  ]);
+  const payments = await prisma.payment.findMany({ where, orderBy: [{ paymentDate: "desc" }, { createdAt: "desc" }, { id: "desc" }], skip, take: limit, include: { order: { select: { orderNumber: true, restaurant: { select: { id: true, name: true, slug: true } }, customerId: true, userId: true, totalAmount: true } } } });
+  const total = skip > 0 || payments.length === limit ? await prisma.payment.count({ where }) : payments.length;
   response.json({ payments: payments.map((payment) => ({ ...payment, amount: Number(payment.amount), order: { ...payment.order, totalAmount: Number(payment.order.totalAmount) } })), pagination: pageMeta(page, limit, total) });
 }));
 

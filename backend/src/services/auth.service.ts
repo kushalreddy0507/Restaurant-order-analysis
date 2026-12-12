@@ -49,9 +49,22 @@ export async function registerUser(input: { name: string; email: string; passwor
 
 export async function loginUser(emailInput: string, password: string) {
   const email = emailInput.trim().toLowerCase();
-  const user = await prisma.user.findUnique({ where: { email } });
+  const [user] = await Promise.all([
+    prisma.user.findUnique({ where: { email }, select: { id: true, name: true, email: true, role: true, passwordHash: true } }),
+    loadJose(),
+  ]);
   const matches = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH).catch(() => false);
   if (!user || !matches) throw new HttpError(401, "INVALID_CREDENTIALS", "Email or password is incorrect.");
+
+  // Smoothly upgrade legacy cost-12 hashes to cost-10 so future logins verify ~4x faster.
+  if (user.passwordHash.startsWith("$2b$12$") || user.passwordHash.startsWith("$2a$12$")) {
+    const upgradedHash = await hashPassword(password);
+    const [issued] = await Promise.all([
+      issue(user),
+      prisma.user.update({ where: { id: user.id }, data: { passwordHash: upgradedHash } }).catch(() => undefined),
+    ]);
+    return issued;
+  }
   return issue(user);
 }
 

@@ -102,10 +102,8 @@ export async function listReservations(actor: Actor, restaurantKey: string | und
   if (restaurantKey && !restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
   void expireNoShows(restaurant?.id).catch(() => undefined);
   const where: Prisma.ReservationWhereInput = { ...(actor.role === Role.CUSTOMER ? { userId: actor.userId } : {}), ...(restaurant ? { restaurantId: restaurant.id } : {}) };
-  const [rows, total] = await Promise.all([
-    prisma.reservation.findMany({ where, orderBy: [{ startAt: "asc" }, { createdAt: "desc" }], skip, take: limit, include: { restaurant: { select: { slug: true } }, table: { select: { label: true } } } }),
-    prisma.reservation.count({ where }),
-  ]);
+  const rows = await prisma.reservation.findMany({ where, orderBy: [{ startAt: "asc" }, { createdAt: "desc" }], skip, take: limit, include: { restaurant: { select: { slug: true } }, table: { select: { label: true } } } });
+  const total = skip > 0 || rows.length === limit ? await prisma.reservation.count({ where }) : rows.length;
   return { reservations: rows.map(mapReservation), pagination: { page, limit, total, pages: Math.ceil(total / limit) } };
 }
 
@@ -118,20 +116,37 @@ export async function createReservation(actor: Actor, input: BookingInput) {
   const cutoff = noShowCutoff();
 
   const reservation = await prisma.$transaction(async (tx) => {
-    const table = await tx.restaurantTable.findFirst({ where: { id: input.tableId, restaurantId: restaurant.id, isActive: true } });
+    const locked = await tx.$queryRaw<Array<{ id: string; label: string; capacity: number }>>`
+      SELECT "id", "label", "capacity"
+      FROM "RestaurantTable"
+      WHERE "id" = ${input.tableId}::uuid AND "restaurantId" = ${restaurant.id}::uuid AND "isActive" = true
+      FOR UPDATE
+    `;
+    const table = locked[0];
     if (!table || table.capacity < input.partySize) throw new HttpError(409, "TABLE_NOT_AVAILABLE", "This table cannot seat the requested party.");
-    await tx.$queryRaw`SELECT "id" FROM "RestaurantTable" WHERE "id" = ${table.id}::uuid FOR UPDATE`;
-    await tx.reservation.updateMany({ where: { tableId: table.id, status: "RESERVED", startAt: { lt: cutoff } }, data: { status: "NO_SHOW" } });
-    const conflict = await tx.reservation.findFirst({
+
+    const overlapping = await tx.reservation.findFirst({
       where: { tableId: table.id, status: { in: ["RESERVED", "OCCUPIED"] }, startAt: { lt: endAt }, endAt: { gt: startAt } },
-      select: { id: true },
+      select: { id: true, status: true, startAt: true },
     });
-    if (conflict) throw new HttpError(409, "TABLE_JUST_BOOKED", "That table was just booked. Choose another available table.");
+    if (overlapping) {
+      if (overlapping.status === "RESERVED" && overlapping.startAt < cutoff) {
+        await tx.reservation.updateMany({ where: { tableId: table.id, status: "RESERVED", startAt: { lt: cutoff } }, data: { status: "NO_SHOW" } });
+        const remainingConflict = await tx.reservation.findFirst({
+          where: { tableId: table.id, status: { in: ["RESERVED", "OCCUPIED"] }, startAt: { lt: endAt }, endAt: { gt: startAt } },
+          select: { id: true },
+        });
+        if (remainingConflict) throw new HttpError(409, "TABLE_JUST_BOOKED", "That table was just booked. Choose another available table.");
+      } else {
+        throw new HttpError(409, "TABLE_JUST_BOOKED", "That table was just booked. Choose another available table.");
+      }
+    }
+
     return tx.reservation.create({
       data: { restaurantId: restaurant.id, tableId: table.id, userId: actor.userId, guestName: input.guestName?.trim() || actor.name, partySize: input.partySize, startAt, endAt, status: "RESERVED" },
       include: { restaurant: { select: { slug: true } }, table: { select: { label: true } } },
     });
-  });
+  }, { timeout: 15_000, maxWait: 10_000 });
   return mapReservation(reservation);
 }
 
@@ -160,18 +175,22 @@ export async function updateReservation(actor: Actor, id: string, input: Partial
   const cutoff = noShowCutoff();
 
   const updated = await prisma.$transaction(async (tx) => {
-    const table = await tx.restaurantTable.findFirst({ where: { id: tableId, restaurantId: restaurant.id, isActive: true } });
+    const locked = await tx.$queryRaw<Array<{ id: string; capacity: number }>>`
+      SELECT "id", "capacity"
+      FROM "RestaurantTable"
+      WHERE "id" = ${tableId}::uuid AND "restaurantId" = ${restaurant.id}::uuid AND "isActive" = true
+      FOR UPDATE
+    `;
+    const table = locked[0];
     if (!table || table.capacity < partySize) throw new HttpError(409, "TABLE_NOT_AVAILABLE", "This table cannot seat the requested party.");
-    await tx.$queryRaw`SELECT "id" FROM "RestaurantTable" WHERE "id" = ${table.id}::uuid FOR UPDATE`;
-    await tx.reservation.updateMany({ where: { tableId: table.id, status: "RESERVED", startAt: { lt: cutoff } }, data: { status: "NO_SHOW" } });
     const current = await tx.reservation.findUnique({ where: { id }, select: { status: true } });
     if (!current || current.status !== "RESERVED") throw new HttpError(409, "RESERVATION_CLOSED", "This reservation can no longer be changed.");
-    const conflict = await tx.reservation.findFirst({ where: { id: { not: id }, tableId: table.id, status: { in: ["RESERVED", "OCCUPIED"] }, startAt: { lt: endAt }, endAt: { gt: startAt } }, select: { id: true } });
+    const conflict = await tx.reservation.findFirst({ where: { id: { not: id }, tableId: table.id, status: { in: ["RESERVED", "OCCUPIED"] }, AND: [activeReservationFilter(cutoff), { startAt: { lt: endAt }, endAt: { gt: startAt } }] }, select: { id: true } });
     if (conflict) throw new HttpError(409, "TABLE_JUST_BOOKED", "That table is no longer available for this time.");
     const changed = await tx.reservation.updateMany({ where: { id, status: "RESERVED" }, data: { restaurantId: restaurant.id, tableId: table.id, partySize, startAt, endAt, guestName: input.guestName?.trim() || existing.guestName } });
     if (!changed.count) throw new HttpError(409, "RESERVATION_CLOSED", "This reservation has already changed.");
     return tx.reservation.findUniqueOrThrow({ where: { id }, include: { restaurant: { select: { slug: true } }, table: { select: { label: true } } } });
-  });
+  }, { timeout: 15_000, maxWait: 10_000 });
   return mapReservation(updated);
 }
 
