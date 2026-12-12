@@ -91,6 +91,19 @@
 
 .storyLink:focus-visible { outline: 2px solid var(--emerald); outline-offset: 3px; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .about [data-mise-photo="pending"] { opacity: 0; }
+
+  .about [data-mise-photo="revealed"] {
+    animation: photo-drop 620ms cubic-bezier(0.2, 0.65, 0.3, 1) var(--mise-reveal-delay, 0ms) both;
+  }
+}
+
+@keyframes photo-drop {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (max-width: 760px) {
   .overview,
   .story { grid-template-columns: minmax(0, 1fr); }
