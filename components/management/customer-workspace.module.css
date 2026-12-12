@@ -1,0 +1,181 @@
+.customer {
+  --customer-paper: #f9f3e7;
+  --customer-muted: #e0d8c8;
+  --customer-rule: rgb(249 243 231 / 28%);
+  --customer-radius: 9px;
+}
+
+.customer :global(.mg-topbar),
+.customer :global(.mg-nav) {
+  border-color: var(--customer-rule);
+  background: var(--mise-night);
+  color: var(--customer-paper);
+}
+
+.customer :global(.mg-topbar) {
+  background: radial-gradient(ellipse at 94% 0%, #294432, transparent 68%), var(--mise-night);
+  box-shadow: none;
+}
+
+.customer :global(.mg-brand strong),
+.customer :global(.mg-location-details > span:first-of-type),
+.customer :global(.mg-account) { color: var(--customer-paper); }
+
+.customer :global(.mg-brand small),
+.customer :global(.mg-location-details),
+.customer :global(.mg-service-chip) { color: var(--customer-muted); }
+
+.customer :global(.mg-brand strong span),
+.customer :global(.mg-location-details button),
+.customer :global(.mg-nav-spark) { color: var(--mise-gold); }
+
+.customer :global(.mg-brand-mark) {
+  flex: none;
+  border-color: var(--customer-rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mise-gold);
+  box-shadow: none;
+}
+
+.customer :global(.mg-service-chip),
+.customer :global(.mg-header-cart),
+.customer :global(.mg-signout) { border-color: var(--customer-rule); background: transparent; }
+.customer :global(.mg-header-cart),
+.customer :global(.mg-signout) { border-radius: 6px; color: var(--customer-paper); }
+.customer :global(.mg-header-cart b),
+.customer :global(.mg-account-avatar) { background: var(--mise-gold); color: var(--mise-night); }
+.customer :global(.mg-topbar .mg-live-dot) { background: var(--mise-gold); box-shadow: none; }
+
+.customer :global(.mg-nav) {
+  height: auto;
+  min-height: 58px;
+  justify-content: safe center;
+  align-items: center;
+  gap: 7px;
+  border-bottom-color: var(--champagne);
+  padding: 6px clamp(12px, 3vw, 32px);
+  scrollbar-color: var(--champagne) var(--mise-night);
+}
+
+.customer :global(.mg-nav button) {
+  min-height: 43px;
+  gap: 8px;
+  padding-inline: 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--customer-paper);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.customer :global(.mg-nav button:hover) { border-color: var(--mise-gold); }
+.customer :global(.mg-nav button.active) { border-color: var(--mise-gold); background: var(--mise-gold); color: var(--mise-night); }
+.customer :global(.mg-nav button.active .mg-nav-spark) { color: inherit; }
+.customer :global(.mg-nav button.active b) { background: var(--mise-night); color: var(--customer-paper); }
+.customer :global(.mg-topbar button:focus-visible),
+.customer :global(.mg-nav button:focus-visible) { outline: 2px solid var(--mise-gold); outline-offset: -2px; }
+.customer :global(.mg-nav button.active:focus-visible) { outline-color: var(--mise-night); }
+
+.customer :global(.mg-main) { padding-top: clamp(24px, 4vw, 50px); }
+.customer :global(.mg-content-page) { min-width: 0; }
+.customer :global(.mg-page-heading h1) {
+  color: var(--emerald-deep);
+  font-size: clamp(2.5rem, 5vw, 4.35rem);
+  line-height: 0.99;
+  letter-spacing: -0.045em;
+}
+.customer :global(.mg-page-heading p) { font-size: 0.9375rem; }
+
+.customer :global(.mg-panel),
+.customer :global(.mg-cart-panel),
+.customer :global(.mg-item-card),
+.customer :global(.mg-order-card),
+.customer :global(.mg-order-help) {
+  border-radius: var(--customer-radius);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+.customer :global(.mg-panel-heading h2),
+.customer :global(.mg-queue-heading h2) {
+  color: var(--emerald-deep);
+  font: 600 clamp(1.45rem, 2.5vw, 2rem)/1.08 var(--font-display);
+}
+
+.customer :global(.mg-item-art) {
+  width: 100%;
+  height: clamp(112px, 10vw, 150px);
+  aspect-ratio: auto;
+  background: radial-gradient(ellipse at 50% 53%, var(--white), transparent 75%), var(--cream);
+}
+.customer :global(.mg-item-title-row h3) {
+  color: var(--emerald-deep);
+  font: 600 clamp(1.1rem, 2vw, 1.6rem)/1.1 var(--font-display);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.customer :global(.mg-item-buy strong),
+.customer :global(.mg-order-meta strong) {
+  color: var(--emerald-deep);
+  font-variant-numeric: tabular-nums;
+}
+.customer :global(.mg-filter-panel) { min-width: 0; }
+.customer :global(.mg-cart-panel) { border-color: var(--champagne); padding: 16px; }
+.customer :global(.mg-cart-heading) {
+  margin: -16px -16px 0;
+  border-bottom-color: var(--champagne);
+  border-radius: 8px 8px 0 0;
+  background: var(--mise-night);
+  color: var(--customer-paper);
+}
+.customer :global(.mg-cart-heading h2) { color: var(--customer-paper); font-size: 1.7rem; }
+.customer :global(.mg-cart-heading .mg-kicker),
+.customer :global(.mg-cart-bag) { color: var(--mise-gold); }
+.customer :global(.mg-cart-heading h2 span) { background: var(--mise-gold); color: var(--mise-night); }
+.customer :global(.mg-cart-totals > div),
+.customer :global(.mg-booking-fields label > span),
+.customer :global(.mg-order-meta),
+.customer :global(.mg-order-number small),
+.customer :global(.mg-order-lines > div) { font-size: 0.8125rem; }
+.customer :global(.mg-order-lines > div) { flex-wrap: wrap; align-items: baseline; }
+.customer :global(.mg-order-lines > div > span:first-child) { flex: 1 1 12ch; }
+.customer :global(.mg-order-meta strong) { font-size: 0.9375rem; }
+
+.customer :global(.mg-table-tile.available) { background: var(--white); border-color: var(--emerald); }
+.customer :global(.mg-table-tile.available.selected) { background: var(--mise-gold); border-color: var(--champagne-ink); color: var(--mise-night); }
+.customer :global(.mg-table-tile.available.selected :is(span, small)) { color: var(--mise-night); }
+.customer :global(.mg-order-type-icon),
+.customer :global(.mg-reservation-calendar) { border-radius: 50%; background: var(--cream); }
+.customer :global(.mg-order-number strong) { color: var(--emerald-deep); font: 600 1.4rem/1 var(--font-display); }
+.customer :global(.mg-order-card-top) { flex-wrap: wrap; }
+.customer :global(.mg-footer > span:first-child) { display: block; }
+
+@media (max-width: 760px) {
+  .customer :global(.mg-topbar) { position: static; height: auto; }
+  .customer :global(.mg-header-context) { display: contents; }
+  .customer :global(.mg-brand) { grid-column: 1; grid-row: 1; justify-self: start; }
+  .customer :global(.mg-top-actions) { grid-column: 2; grid-row: 1; }
+  .customer :global(.mg-location) {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 4px;
+    border-top: 1px solid var(--customer-rule);
+  }
+  .customer :global(.mg-location-details) { font-size: 0.8125rem; gap: 8px; }
+  .customer :global(.mg-location-details > span:first-of-type) { max-width: none; }
+  .customer :global(.mg-location-details > button) { display: inline-flex; min-height: 38px; align-items: center; }
+  .customer :global(.mg-nav) { position: sticky; top: 0; display: flex; flex-direction: row; justify-content: flex-start; }
+  .customer :global(.mg-nav button) { padding-inline: 9px; font-size: 0.75rem; }
+  .customer :global(.mg-nav button svg) { width: 14px; }
+  .customer :global(.mg-account) { min-width: 0; }
+  .customer :global(.mg-menu-layout),
+  .customer :global(.mg-booking-layout),
+  .customer :global(.mg-orders-layout) { grid-template-columns: minmax(0, 1fr); }
+  .customer :global(.mg-table-layout) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .customer :global(.mg-back-floating) { display: none; }
+}
