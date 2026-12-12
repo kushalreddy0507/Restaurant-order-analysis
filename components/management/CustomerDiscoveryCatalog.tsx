@@ -1,20 +1,20 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { ArrowRight, BookOpen, Check, ChefHat, Gift, Heart, Shirt, ShoppingBag, Utensils } from "lucide-react";
+import { ArrowRight, Check, ChefHat, Heart } from "lucide-react";
 import { apiClient, apiErrorMessage } from "@/lib/management/api-client";
 import { MISE_RECIPE_LIBRARY, type RecipeCategory } from "@/lib/management/recipe-library";
 import type { Restaurant } from "@/lib/management/model";
-import { dishPhotoStyle } from "./dish-photography";
+import { dishPhotoStyle, eventPhotoStyle, merchandisePhotoStyle } from "./dish-photography";
 import styles from "./customer-discovery-catalog.module.css";
 
 const merchandise = [
-  { name: "Mise Studio T-shirt", category: "Wear", detail: "A relaxed cotton tee with a discreet embroidered Mise mark.", Icon: Shirt },
-  { name: "Kitchen apron", category: "Kitchen", detail: "A sturdy cross-back apron with deep pockets for the home cook.", Icon: Utensils },
-  { name: "Market tote", category: "Gifts", detail: "A reusable canvas tote for market mornings and takeaway nights.", Icon: ShoppingBag },
-  { name: "Mise recipe journal", category: "Kitchen", detail: "A cloth-bound notebook for family recipes and kitchen notes.", Icon: BookOpen },
-  { name: "Ceramic coffee cup", category: "Gifts", detail: "A hand-finished stoneware cup in the Mise deep-green palette.", Icon: ChefHat },
-  { name: "Dinner gift card", category: "Gifts", detail: "A thoughtful meal for someone you love; value and availability confirmed by branch.", Icon: Gift },
+  { name: "Mise Studio T-shirt", category: "Wear", detail: "A relaxed cotton tee with a discreet embroidered Mise mark." },
+  { name: "Kitchen apron", category: "Kitchen", detail: "A sturdy cross-back apron with deep pockets for the home cook." },
+  { name: "Market tote", category: "Gifts", detail: "A reusable canvas tote for market mornings and takeaway nights." },
+  { name: "Mise recipe journal", category: "Kitchen", detail: "A cloth-bound notebook for family recipes and kitchen notes." },
+  { name: "Ceramic coffee cup", category: "Gifts", detail: "A hand-finished stoneware cup in the Mise deep-green palette." },
+  { name: "Dinner gift card", category: "Gifts", detail: "A thoughtful meal for someone you love; value and availability confirmed by branch." },
 ];
 
 const eventFormats = [
@@ -83,10 +83,11 @@ export function CustomerDiscoveryCatalog({ customerName, restaurants, onChooseRe
             {savedGiftIdeas.length ? <span className={styles.savedCount}><Heart size={14} fill="currentColor" /> {savedGiftIdeas.length} saved</span> : null}
           </div>
           <div className={styles.productGrid}>
-            {filteredMerchandise.map(({ name, category, detail, Icon }) => {
+            {filteredMerchandise.map(({ name, category, detail }) => {
               const saved = savedGiftIdeas.includes(name);
+              const photoIndex = merchandise.findIndex((item) => item.name === name);
               return <article className={styles.productCard} key={name}>
-                <div className={styles.productArt}><span className={styles.productCategory}>{category}</span><Icon size={40} strokeWidth={1.15} aria-hidden="true" /></div>
+                <div className={styles.productArt} role="img" aria-label={`${name} product photo`} style={merchandisePhotoStyle(photoIndex)}><span className={styles.productCategory}>{category}</span></div>
                 <div className={styles.productInfo}><h3>{name}</h3><p>{detail}</p><button type="button" onClick={() => toggleGiftIdea(name)} aria-pressed={saved}>{saved ? <><Check size={15} /> Saved for later</> : <><Heart size={15} /> Save gift idea</>}</button></div>
               </article>;
             })}
@@ -102,10 +103,14 @@ export function CustomerDiscoveryCatalog({ customerName, restaurants, onChooseRe
         </div>
         <div className={styles.eventGrid}>
           {eventFormats.map(({ title, type, detail, note }, index) => <article className={styles.eventCard} key={title}>
-            <span className={styles.eventNumber}>0{index + 1}</span>
-            <span className={styles.kicker}>{type}</span>
-            <h3>{title}</h3><p>{detail}</p><small>{note}</small>
-            <button type="button" onClick={onChooseRestaurant}>Choose a branch <ArrowRight size={15} aria-hidden="true" /></button>
+            <div className={styles.eventPhoto} role="img" aria-label={`${title} event photo`} style={eventPhotoStyle(index)}>
+              <span className={styles.eventNumber}>0{index + 1}</span>
+              <span className={styles.kicker}>{type}</span>
+            </div>
+            <div className={styles.eventCopy}>
+              <h3>{title}</h3><p>{detail}</p><small>{note}</small>
+              <button type="button" onClick={onChooseRestaurant}>Choose a branch <ArrowRight size={15} aria-hidden="true" /></button>
+            </div>
           </article>)}
         </div>
       </section>

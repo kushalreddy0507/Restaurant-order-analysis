@@ -15,8 +15,9 @@
 .savedCount { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: #8b7041; font-size: .72rem; }
 .productGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
 .productCard { overflow: hidden; border: 1px solid #3a3a30; background: #22231d; }
-.productArt { position: relative; display: grid; min-height: 130px; place-items: center; background: radial-gradient(ellipse at 50% 110%, rgb(183 155 94 / 35%), transparent 67%), linear-gradient(145deg, #303329, #1c1e19); color: #dfd4b8; }
-.productCategory { position: absolute; top: 10px; left: 10px; color: #d5b772; font-size: .55rem; letter-spacing: .16em; text-transform: uppercase; }
+.productArt { position: relative; display: grid; min-height: 160px; place-items: center; background-position: center; background-size: cover; color: #dfd4b8; }
+.productArt::after { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(15 16 13 / 42%), transparent 42%, rgb(15 16 13 / 8%)); content: ""; }
+.productCategory { position: absolute; z-index: 1; top: 10px; left: 10px; border: 1px solid rgb(213 183 114 / 45%); background: rgb(20 21 17 / 68%); padding: 6px 8px; color: #e8d6a8; font-size: .55rem; letter-spacing: .16em; text-transform: uppercase; }
 .productInfo { padding: 14px; }
 .productInfo h3 { margin: 0; color: #f3efe5; font: 400 1.15rem/1.2 Georgia, serif; }
 .productInfo p { min-height: 60px; margin: 8px 0 13px; color: #c2c0b8; font-size: .74rem; line-height: 1.55; }
@@ -29,10 +30,14 @@
 .sectionHeading > p:not(.kicker) { max-width: 58ch; margin: 15px auto 0; color: #68665e; font-size: .9rem; line-height: 1.7; }
 .recipesSection .sectionHeading > p:not(.kicker) { color: #c2c0b8; }
 .eventGrid { display: grid; max-width: 1120px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-inline: auto; }
-.eventCard { position: relative; display: flex; min-height: 246px; flex-direction: column; align-items: flex-start; border: 1px solid #d8d0c0; background: #f8f5ed; padding: clamp(20px, 3vw, 32px); }
-.eventNumber { position: absolute; top: 18px; right: 20px; color: #aaa28f; font: 400 1.2rem Georgia, serif; }
+.eventCard { position: relative; display: flex; min-height: 390px; flex-direction: column; overflow: hidden; align-items: stretch; border: 1px solid #d8d0c0; background: #f8f5ed; padding: 0; }
+.eventPhoto { position: relative; height: 162px; flex: none; background-position: center; background-size: cover; }
+.eventPhoto::after { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(15 16 13 / 30%), transparent 43%, rgb(15 16 13 / 58%)); content: ""; }
+.eventNumber { position: absolute; z-index: 1; top: 16px; right: 18px; color: #fff8e9; font: 400 1.2rem Georgia, serif; text-shadow: 0 1px 6px rgb(0 0 0 / 60%); }
+.eventPhoto .kicker { position: absolute; z-index: 1; bottom: 13px; left: 20px; margin: 0; color: #f3e6c4; text-shadow: 0 1px 6px rgb(0 0 0 / 65%); }
+.eventCopy { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 21px clamp(20px, 3vw, 32px) 25px; }
 .eventCard h3 { margin: 0; color: #26251f; font: 400 clamp(1.5rem, 2.5vw, 2rem)/1.15 Georgia, serif; }
-.eventCard > p { margin: 11px 0; color: #69675f; font-size: .84rem; line-height: 1.6; }
+.eventCopy > p { margin: 11px 0; color: #69675f; font-size: .84rem; line-height: 1.6; }
 .eventCard small { color: #8a7041; font-size: .69rem; line-height: 1.45; }
 .eventCard button { display: inline-flex; min-height: 39px; align-items: center; gap: 8px; margin-top: auto; border: 0; background: transparent; padding: 15px 0 0; color: #766039; font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
 .eventCard button:hover { color: #25251f; }
