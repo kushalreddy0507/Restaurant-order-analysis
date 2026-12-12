@@ -10,6 +10,7 @@ import styles from "./customer-workspace.module.css";
 const MENU = { id: "menu", label: "Menu", icon: <Utensils size={16} /> } as const;
 const BOOKING = { id: "reservation", label: "Book a table", icon: <CalendarDays size={16} /> } as const;
 const ORDERS = { id: "orders", label: "My Orders", icon: <ShoppingBag size={16} /> } as const;
+const RECIPE_SUGGESTIONS = { id: "recipe-suggestions", label: "Recipe ideas", icon: <ChefHat size={16} /> } as const;
 const DISCOVERY: { id: AppSection; label: string; icon: ReactNode }[] = [
   { id: "customer-favourites", label: "Customer Favourites", icon: <span className="mg-nav-spark">✦</span> },
   { id: "specials", label: "Restaurant Specials", icon: <ChefHat size={16} /> },
@@ -37,7 +38,7 @@ export function ManagementShell({ children, restaurant, orderType, activeSection
   const navActive = !isCustomer && activeSection === "reservation" ? "menu" : activeSection;
   const navItems = isCustomer
     ? [MENU, ...(orderType === "DINE_IN" ? [BOOKING] : []), ORDERS, ...DISCOVERY]
-    : [MENU, ...DISCOVERY, ORDERS, ...(role === "ADMIN" ? [OPERATIONS] : [])];
+    : [MENU, ...DISCOVERY, ORDERS, ...(canManageStudio ? [RECIPE_SUGGESTIONS] : []), ...(role === "ADMIN" ? [OPERATIONS] : [])];
   const modeLabel = orderType === "DINE_IN" ? "Dine-in" : `Online · ${orderType === "TAKEAWAY" ? "Takeaway" : "Delivery"}`;
   const navigate = (section: AppSection) => {
     onSection(section);

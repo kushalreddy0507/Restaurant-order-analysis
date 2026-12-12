@@ -93,6 +93,7 @@ export type AppSection =
   | "specials"
   | "my-favourites"
   | "orders"
+  | "recipe-suggestions"
   | "dashboard"
   | "studio-analytics"
   | "reservation";

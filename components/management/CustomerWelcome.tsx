@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowRight, Bike, CalendarDays, ChefHat, Heart, LogOut, MapPin, RefreshCw, ShoppingBag, Sparkles, Utensils } from "lucide-react";
 import type { Restaurant } from "@/lib/management/model";
+import { CustomerDiscoveryCatalog } from "./CustomerDiscoveryCatalog";
 import styles from "./customer-welcome.module.css";
 
 type CustomerWelcomeProps = {
@@ -16,11 +17,11 @@ type CustomerWelcomeProps = {
 };
 
 const discoveries = [
-  { title: "Shop & order", label: "MENUS · ONLINE ORDERS", copy: "Browse restaurant menus, find seasonal picks and order from your chosen branch.", Icon: ShoppingBag, target: "#shop" },
-  { title: "Dine in & reserve", label: "TABLE BOOKINGS", copy: "Choose dine-in and reserve a table for your visit.", Icon: Utensils, target: "#moments" },
-  { title: "Takeaway & delivery", label: "ONLINE DINING", copy: "Pick collection or delivery when those services are available at your branch.", Icon: Bike, target: "#moments" },
+  { title: "Mise gifts & merchandise", label: "THE MISE MARKET", copy: "Explore branded tees, aprons, totes, recipe journals, cups and gift ideas.", Icon: ShoppingBag, target: "#shop" },
+  { title: "Menus & online orders", label: "BROWSE A BRANCH", copy: "Choose a restaurant to browse its menu and order from the dishes it offers.", Icon: Bike, target: "#choose-restaurant" },
+  { title: "Dine, collect or deliver", label: "WAYS TO ENJOY MISE", copy: "Reserve a table, choose takeaway or request delivery after selecting a branch.", Icon: Utensils, target: "#moments" },
   { title: "Recipes & ideas", label: "FROM OUR KITCHEN", copy: "Explore simple recipes and inspiration for the table.", Icon: ChefHat, target: "#recipes" },
-  { title: "Events & dining", label: "MAKE A MOMENT", copy: "Plan a get-together or find a Mise restaurant for your next occasion.", Icon: CalendarDays, target: "#moments" },
+  { title: "Events & dining", label: "MAKE A MOMENT", copy: "Plan a get-together or find a Mise restaurant for your next occasion.", Icon: CalendarDays, target: "#events" },
   { title: "Favourites & orders", label: "YOUR MISE", copy: "After choosing a branch, save dishes, see guest favourites and track orders.", Icon: Heart, target: "#your-mise" },
 ];
 
@@ -35,7 +36,7 @@ export function CustomerWelcome({ customerName, restaurants, branchesLoading, br
           <span><strong>mise<span>.</span></strong><small>RESTAURANT STUDIO</small></span>
         </a>
         <nav className={styles.nav} aria-label="Explore Mise">
-          <a href="#shop">Shop</a><a href="#recipes">Recipes</a><a href="#moments">Events</a><a href="#your-mise">Your Mise</a><a href="#choose-restaurant">Branches</a>
+          <a href="#shop">Shop</a><a href="#recipes">Recipes</a><a href="#events">Events</a><a href="#your-mise">Your Mise</a><a href="#choose-restaurant">Branches</a>
         </nav>
         <div className={styles.account}>
           <span>WELCOME, {firstName.toUpperCase()}</span>
@@ -80,34 +81,7 @@ export function CustomerWelcome({ customerName, restaurants, branchesLoading, br
           ))}
         </div>
       </section>
-
-      <section className={styles.shopSection} id="shop" aria-labelledby="shop-title">
-        <div className={styles.shopPhoto} role="img" aria-label="A beautifully set restaurant table" />
-        <div className={styles.shopCopy}>
-          <p className={styles.eyebrow}>01 / SHOP THE MENU</p>
-          <h2 id="shop-title">Something good<br /><em>is on the table.</em></h2>
-          <p>Browse each restaurant’s menu, find customer favourites and order for dine-in, collection or delivery. Menus and availability are shown after you choose a branch.</p>
-          <button type="button" className={styles.inlineAction} onClick={onChooseRestaurant}>Find a menu <ArrowRight size={16} aria-hidden="true" /></button>
-        </div>
-      </section>
-
-      <section className={styles.recipeSection} id="recipes" aria-labelledby="recipes-title">
-        <div className={styles.recipeIntro}>
-          <p className={styles.eyebrow}>02 / RECIPES &amp; IDEAS</p>
-          <h2 id="recipes-title">A little inspiration<br />from the <em>Mise kitchen.</em></h2>
-          <p>Good food can start anywhere: a few fresh ingredients, a well-loved recipe, or a table full of friends.</p>
-          <span className={styles.recipeStamp}><ChefHat size={17} aria-hidden="true" /> MADE FOR SHARING</span>
-        </div>
-        <article className={styles.recipeCard}>
-          <div className={styles.recipePhoto} role="img" aria-label="Fresh ingredients ready to cook" />
-          <div className={styles.recipeDetails}>
-            <span className={styles.cardLabel}>A SIMPLE SEASONAL PLATE · 25 MIN</span>
-            <h3>Herby tomatoes on toast</h3>
-            <p>Toast thick slices of sourdough. Toss ripe tomatoes with olive oil, lemon, sea salt and chopped herbs, then spoon over the warm bread with a little soft cheese.</p>
-            <span className={styles.recipeMeta}>Sourdough <i /> Ripe tomatoes <i /> Fresh herbs</span>
-          </div>
-        </article>
-      </section>
+      <CustomerDiscoveryCatalog customerName={customerName} onChooseRestaurant={onChooseRestaurant} />
 
       <section className={styles.momentsSection} id="moments" aria-labelledby="moments-title">
         <div className={styles.momentsPhoto} role="img" aria-label="A warm restaurant dining room" />

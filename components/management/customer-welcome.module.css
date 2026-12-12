@@ -63,6 +63,7 @@
 .sectionHeading { max-width: 680px; margin: 0 auto clamp(35px, 5vw, 60px); text-align: center; }
 .sectionHeading .eyebrow, .recipeIntro .eyebrow, .shopCopy .eyebrow, .momentsCopy .eyebrow { color: #8c7040; }
 .sectionHeading h2, .shopCopy h2, .recipeIntro h2, .momentsCopy h2, .personalSection h2, .chooseSection h2 { margin: 0; font: 400 clamp(2.5rem, 5vw, 4.5rem)/.99 Georgia, serif; letter-spacing: -.035em; }
+.sectionHeading h2 { color: #21231d; }
 .sectionHeading h2 em, .shopCopy h2 em, .recipeIntro h2 em, .momentsCopy h2 em, .personalSection h2 em, .chooseSection h2 em { color: #967b49; font-weight: 400; }
 .sectionHeading > p:last-child { max-width: 54ch; margin: 18px auto 0; color: #66665e; line-height: 1.65; }
 .discoveryGrid { display: grid; max-width: 1220px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-inline: auto; }
