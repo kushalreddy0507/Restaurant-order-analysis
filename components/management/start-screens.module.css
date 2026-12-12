@@ -1,0 +1,181 @@
+.page {
+  --start-paper: #f9f3e7;
+  --start-muted: #e0d8c8;
+  --start-rule: rgb(249 243 231 / 28%);
+  min-height: 100svh;
+  background: var(--ivory);
+  font-family: var(--font-body);
+}
+
+.frame { width: min(100% - clamp(36px, 12vw, 168px), 1220px); margin-inline: auto; }
+
+.header {
+  border-bottom: 1px solid var(--champagne);
+  background: radial-gradient(ellipse at 94% 0%, #294432, transparent 68%), var(--mise-night);
+  color: var(--start-paper);
+}
+
+.headerInner {
+  display: flex;
+  min-height: 76px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding-block: 8px;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--start-rule);
+  border-radius: 50%;
+  color: var(--mise-gold);
+  font: 600 1.5rem/1 var(--font-display);
+}
+.brand strong { display: block; font: 600 2rem/0.9 var(--font-display); }
+.brand strong span { color: var(--mise-gold); }
+.brand small { display: block; margin-top: 5px; color: var(--start-muted); font-size: 0.625rem; letter-spacing: 0.12em; text-transform: uppercase; }
+
+.studioLinks { display: flex; flex-wrap: wrap; gap: 8px; }
+.studioLinks a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid var(--start-rule);
+  border-radius: 6px;
+  color: var(--start-paper);
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+.studioLinks a:hover { border-color: var(--mise-gold); }
+.studioLinks a:focus-visible { outline: 2px solid var(--mise-gold); outline-offset: 3px; }
+
+.restaurants {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: clamp(26px, 6vw, 88px);
+  padding-block: clamp(36px, 6vw, 86px);
+}
+
+.diningPhoto {
+  min-height: clamp(320px, 39vw, 580px);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--mise-night) url("/mise/dining-room.webp") 69% center / cover no-repeat;
+}
+
+.restaurantOptions h1,
+.modeHeading h1 {
+  margin: 0;
+  color: var(--emerald-deep);
+  font-size: clamp(2.75rem, 5vw, 4.85rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.intro { max-width: 43ch; margin: 14px 0 24px; color: var(--sage-text); }
+.list { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+
+.restaurant,
+.mode {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.restaurant:hover,
+.mode:hover { border-color: var(--champagne-dark); background: var(--cream); }
+.restaurant:focus-visible,
+.mode:focus-visible,
+.back:focus-visible { outline: 2px solid var(--emerald); outline-offset: 3px; }
+
+.restaurant {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(10px, 2vw, 20px);
+  padding: clamp(12px, 2vw, 20px);
+}
+
+.monogram,
+.modeIcon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid var(--champagne);
+  border-radius: 50%;
+  background: var(--mise-night);
+  color: var(--mise-gold);
+}
+.monogram { font: 600 1.2rem/1 var(--font-display); }
+.restaurantCopy { display: grid; gap: 3px; color: var(--sage-text); font-size: 0.875rem; line-height: 1.45; overflow-wrap: anywhere; }
+.restaurantCopy strong,
+.mode strong {
+  color: var(--emerald-deep);
+  font: 600 clamp(1.5rem, 2.35vw, 2.15rem)/1 var(--font-display);
+}
+.location { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--champagne-ink); font-size: 0.875rem; font-weight: 600; }
+.restaurantEnd { display: grid; justify-items: end; gap: 9px; color: var(--emerald); }
+.barLabel { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--sage-text); font-size: 0.6875rem; white-space: nowrap; }
+.empty { border: 1px dashed var(--line); padding: 16px; border-radius: 9px; }
+
+.modes { padding-block: clamp(24px, 5vw, 62px); }
+.back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: var(--emerald-deep);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.modeHeading { margin-block: clamp(16px, 3vw, 34px) clamp(23px, 4vw, 44px); }
+.modeHeading .location { margin: 0 0 12px; }
+.modeGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); }
+.mode {
+  display: grid;
+  min-height: 234px;
+  grid-template-rows: auto auto 1fr auto;
+  align-items: start;
+  justify-items: start;
+  gap: 12px;
+  padding: clamp(16px, 2.6vw, 32px);
+}
+.modeDetail { color: var(--sage-text); font-size: 0.9375rem; line-height: 1.55; }
+.modeAction { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; color: var(--emerald-deep); font-size: 0.875rem; font-weight: 600; }
+.serviceNote { margin: 16px 0 0; color: var(--sage-text); font-size: 0.875rem; }
+
+@media (max-width: 760px) {
+  .headerInner { min-height: 64px; }
+  .restaurants { grid-template-columns: minmax(0, 1fr); }
+  .diningPhoto {
+    grid-row: 2;
+    min-height: clamp(180px, 54vw, 300px);
+    background-image: url("/mise/dining-room-mobile.webp");
+  }
+  .modeGrid { grid-template-columns: minmax(0, 1fr); }
+  .mode { min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .restaurant, .mode { transition: none; }
+}
