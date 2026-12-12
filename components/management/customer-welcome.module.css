@@ -1,0 +1,160 @@
+@font-face {
+  font-family: "Mise Tall";
+  src: url("/mise/barlow-condensed-600.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+.page {
+  --ink: #f8f6f0;
+  --muted: #c2c0b8;
+  --gold: #d5b772;
+  --night: #151612;
+  --panel: #1d1e19;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--font-body, Arial, sans-serif);
+}
+
+.header { position: relative; z-index: 2; display: flex; min-height: 78px; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid rgb(255 255 255 / 12%); padding: 10px clamp(20px, 6vw, 88px); background: rgb(21 22 18 / 94%); }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+.brandMark { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgb(213 183 114 / 60%); border-radius: 50%; color: var(--gold); font: 600 1.5rem/1 Georgia, serif; }
+.brand strong { display: block; font: 600 1.65rem/1 Georgia, serif; letter-spacing: -.04em; }
+.brand strong span, .footerBrand span { color: var(--gold); }
+.brand small { display: block; margin-top: 4px; color: var(--muted); font-size: .57rem; letter-spacing: .2em; }
+.nav { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(15px, 2.8vw, 38px); }
+.nav a, .account button, .footer button { color: var(--ink); font: 500 .72rem/1.2 var(--font-body, Arial, sans-serif); letter-spacing: .12em; text-decoration: none; text-transform: uppercase; }
+.nav a { padding: 10px 0; }
+.nav a:hover, .nav a:focus-visible { color: var(--gold); }
+.account { display: flex; align-items: center; gap: 15px; }
+.account > span { color: var(--gold); font-size: .6rem; letter-spacing: .14em; }
+.account button, .footer button { display: inline-flex; min-height: 40px; align-items: center; gap: 7px; border: 1px solid rgb(255 255 255 / 25%); border-radius: 3px; background: transparent; padding: 8px 11px; cursor: pointer; }
+.account button:hover, .footer button:hover { border-color: var(--gold); color: var(--gold); }
+
+.hero { display: grid; width: min(100% - clamp(40px, 12vw, 176px), 1320px); min-height: min(690px, calc(100svh - 78px)); grid-template-columns: minmax(0, .9fr) minmax(390px, 1.1fr); align-items: center; gap: clamp(30px, 6vw, 92px); margin-inline: auto; padding-block: clamp(52px, 8vw, 108px); }
+.heroCopy { position: relative; z-index: 1; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; color: var(--gold); font-size: .65rem; font-weight: 600; letter-spacing: .23em; }
+.hero h1 { margin: 0; font-family: "Mise Tall", "Arial Narrow", sans-serif; font-size: clamp(4.2rem, 8.4vw, 8.4rem); font-weight: 600; letter-spacing: .015em; line-height: .79; text-transform: uppercase; }
+.hero h1 span, .hero h1 strong { display: block; }
+.hero h1 span { color: var(--ink); font-size: .56em; line-height: 1.15; }
+.hero h1 strong { margin-top: .06em; color: #fff; font-weight: 600; text-shadow: 0 2px 0 #aea99b, 0 5px 0 #767267, 0 12px 24px rgb(0 0 0 / 55%); transform: perspective(500px) rotateX(3deg); transform-origin: left bottom; }
+.heroLine { margin: 26px 0 12px; color: #eee9dc; font: 400 clamp(1.2rem, 2vw, 1.65rem)/1.35 Georgia, serif; }
+.heroNote { max-width: 46ch; margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.7; }
+.textLink { display: inline-flex; align-items: center; gap: 10px; margin-top: 30px; color: var(--gold); font-size: .74rem; font-weight: 600; letter-spacing: .13em; text-decoration: none; text-transform: uppercase; }
+.textLink:hover svg { transform: translateY(3px); }
+.textLink svg { transition: transform 180ms ease; }
+.stage { position: relative; min-height: clamp(380px, 47vw, 590px); perspective: 1200px; transform-style: preserve-3d; }
+.stageGlow { position: absolute; inset: 14% 10% 7%; border-radius: 50%; background: #72603b; filter: blur(70px); opacity: .29; }
+.stagePhoto { position: absolute; inset: 4% 5% 5% 8%; border: 1px solid rgb(231 213 164 / 38%); border-radius: 4px; background: linear-gradient(180deg, rgb(0 0 0 / 2%) 35%, rgb(9 10 8 / 72%) 100%), url("/mise/dining-table-hero.webp") center / cover; box-shadow: 18px 25px 50px rgb(0 0 0 / 40%); transform: rotateY(-8deg) rotateX(2deg); transform-style: preserve-3d; }
+.stageCaption { position: absolute; right: 12%; bottom: 12%; display: grid; gap: 6px; text-align: right; text-shadow: 0 2px 12px rgb(0 0 0 / 55%); transform: translateZ(50px); }
+.stageCaption span, .floatingNote span { color: var(--gold); font-size: .58rem; letter-spacing: .19em; }
+.stageCaption strong { font: 400 clamp(2rem, 4vw, 3.7rem)/.9 Georgia, serif; }
+.floatingPhoto { position: absolute; z-index: 1; top: 10%; left: -2%; width: 30%; height: 30%; border: 5px solid var(--night); background: url("/mise/kitchen-pass.webp") center / cover; box-shadow: 12px 20px 35px rgb(0 0 0 / 45%); transform: translateZ(75px) rotateY(9deg) rotateZ(-5deg); }
+.floatingNote { position: absolute; z-index: 1; top: 20%; right: 0; display: grid; width: clamp(115px, 15vw, 175px); gap: 12px; border: 1px solid rgb(213 183 114 / 42%); background: #20211c; padding: 16px; box-shadow: 0 15px 38px rgb(0 0 0 / 35%); transform: translateZ(92px) rotateY(-6deg) rotateZ(3deg); }
+.floatingNote strong { font: 400 clamp(1.2rem, 2vw, 1.7rem)/1 Georgia, serif; }
+.floatingNote svg { color: var(--gold); }
+.stageIndex { position: absolute; right: 6%; bottom: 1%; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .62rem; letter-spacing: .12em; }
+.stageIndex i { display: block; width: 45px; height: 1px; background: var(--gold); }
+
+.discover { padding: clamp(66px, 9vw, 124px) clamp(24px, 8vw, 112px); background: #eeeadf; color: #21231d; }
+.sectionHeading { max-width: 680px; margin: 0 auto clamp(35px, 5vw, 60px); text-align: center; }
+.sectionHeading .eyebrow, .recipeIntro .eyebrow, .shopCopy .eyebrow, .momentsCopy .eyebrow { color: #8c7040; }
+.sectionHeading h2, .shopCopy h2, .recipeIntro h2, .momentsCopy h2, .personalSection h2, .chooseSection h2 { margin: 0; font: 400 clamp(2.5rem, 5vw, 4.5rem)/.99 Georgia, serif; letter-spacing: -.035em; }
+.sectionHeading h2 em, .shopCopy h2 em, .recipeIntro h2 em, .momentsCopy h2 em, .personalSection h2 em, .chooseSection h2 em { color: #967b49; font-weight: 400; }
+.sectionHeading > p:last-child { max-width: 54ch; margin: 18px auto 0; color: #66665e; line-height: 1.65; }
+.discoveryGrid { display: grid; max-width: 1220px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-inline: auto; }
+.discoveryCard { position: relative; display: flex; min-height: 276px; flex-direction: column; align-items: flex-start; border: 1px solid #d7d1c3; background: #f7f4ec; padding: clamp(18px, 2.3vw, 29px); color: #25251f; text-decoration: none; transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; transform-style: preserve-3d; }
+.discoveryCard:hover, .discoveryCard:focus-visible { border-color: #b99b5e; box-shadow: 0 16px 35px rgb(47 43 32 / 13%); transform: perspective(700px) rotateX(2deg) rotateY(-2deg) translateY(-3px); }
+.cardNumber { position: absolute; top: 17px; right: 18px; color: #aaa493; font: 400 1.1rem Georgia, serif; }
+.cardIcon { display: grid; width: 43px; height: 43px; place-items: center; margin-bottom: 27px; border: 1px solid #d8c99f; border-radius: 50%; color: #967b49; }
+.cardLabel { color: #8c7040; font-size: .57rem; font-weight: 600; letter-spacing: .17em; }
+.discoveryCard > strong { margin-top: 9px; font: 400 1.4rem/1.15 Georgia, serif; }
+.cardCopy { margin-top: 11px; color: #68675f; font-size: .83rem; line-height: 1.58; }
+.cardLink { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 17px; color: #695530; font-size: .7rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
+
+.shopSection, .momentsSection { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); align-items: center; gap: clamp(34px, 8vw, 118px); padding: clamp(70px, 10vw, 140px) clamp(24px, 11vw, 156px); }
+.shopPhoto, .momentsPhoto { min-height: clamp(300px, 39vw, 500px); border: 1px solid rgb(213 183 114 / 42%); background: linear-gradient(180deg, transparent 45%, rgb(13 14 11 / 40%)), url("/mise/dining-room.webp") center / cover; box-shadow: 20px 22px 0 rgb(213 183 114 / 10%); }
+.shopCopy > p:not(.eyebrow), .momentsCopy > p:not(.eyebrow) { max-width: 48ch; color: var(--muted); font-size: .94rem; line-height: 1.8; }
+.shopCopy h2, .momentsCopy h2 { color: var(--ink); }
+.inlineAction { display: inline-flex; min-height: 46px; align-items: center; gap: 12px; margin-top: 10px; border: 1px solid var(--gold); border-radius: 2px; background: transparent; padding: 10px 15px; color: var(--gold); font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.inlineAction:hover { background: var(--gold); color: var(--night); }
+
+.recipeSection { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); align-items: center; gap: clamp(32px, 7vw, 100px); padding: clamp(68px, 9vw, 125px) clamp(24px, 11vw, 156px); background: #eae5d9; color: #22231d; }
+.recipeIntro > p:not(.eyebrow) { max-width: 42ch; color: #69675f; line-height: 1.75; }
+.recipeStamp { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; color: #856c3c; font-size: .6rem; letter-spacing: .17em; }
+.recipeCard { overflow: hidden; border: 1px solid #d7d0c1; background: #f8f5ed; box-shadow: 0 20px 45px rgb(44 39 27 / 10%); }
+.recipePhoto { min-height: 205px; background: linear-gradient(90deg, rgb(0 0 0 / 12%), transparent), url("/mise/kitchen-pass.webp") center 46% / cover; }
+.recipeDetails { padding: clamp(20px, 3vw, 34px); }
+.recipeDetails .cardLabel { color: #8c7040; }
+.recipeDetails h3 { margin: 10px 0; font: 400 clamp(1.8rem, 3vw, 2.6rem)/1 Georgia, serif; }
+.recipeDetails p { max-width: 70ch; margin: 0; color: #66655e; font-size: .86rem; line-height: 1.7; }
+.recipeMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 20px; color: #88734d; font-size: .66rem; letter-spacing: .04em; }
+.recipeMeta i { width: 3px; height: 3px; border-radius: 50%; background: #b29b68; }
+
+.momentsSection { background: #1c1d18; }
+.momentsPhoto { background-image: linear-gradient(180deg, transparent 45%, rgb(13 14 11 / 40%)), url("/mise/dining-room-mobile.webp"); }
+.experienceList { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 25px; }
+.experienceList span, .personalLinks span { display: inline-flex; min-height: 38px; align-items: center; gap: 8px; border: 1px solid rgb(213 183 114 / 35%); padding: 8px 11px; color: #e3dfd3; font-size: .73rem; }
+.experienceList svg, .personalLinks svg { color: var(--gold); }
+
+.personalSection { padding: clamp(66px, 9vw, 125px) 24px; background: #eeeade; color: #23241f; text-align: center; }
+.personalIcon { display: grid; width: 51px; height: 51px; place-items: center; margin: 0 auto 20px; border: 1px solid #d4c59f; border-radius: 50%; color: #927643; }
+.personalSection .eyebrow, .chooseSection .eyebrow { justify-content: center; color: #8d7346; }
+.personalSection h2 { max-width: 760px; margin-inline: auto; }
+.personalSection > p:not(.eyebrow) { max-width: 55ch; margin: 17px auto 0; color: #69675f; line-height: 1.7; }
+.personalLinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 25px; }
+.personalLinks span { border-color: #d8d0be; color: #4f4d45; }
+
+.chooseSection { padding: clamp(76px, 10vw, 140px) 24px; background: radial-gradient(ellipse at 50% 115%, #343326, transparent 58%), #141510; text-align: center; }
+.chooseSection h2 { font-size: clamp(2.7rem, 6vw, 5.2rem); }
+.chooseSection > p:not(.eyebrow) { max-width: 54ch; margin: 16px auto 0; color: var(--muted); font-size: .92rem; line-height: 1.65; }
+.chooseButton { display: inline-flex; min-height: 52px; align-items: center; gap: 16px; margin-top: 28px; border: 1px solid var(--gold); border-radius: 2px; background: var(--gold); padding: 12px 20px; color: #191a15; font-size: .76rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+.chooseButton:hover { background: transparent; color: var(--gold); }
+.backToTop { display: flex; width: fit-content; align-items: center; gap: 7px; margin: 26px auto 0; color: var(--muted); font-size: .68rem; letter-spacing: .1em; text-decoration: none; text-transform: uppercase; }
+.backToTop svg { transform: rotate(180deg); }
+.footer { display: flex; min-height: 74px; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid rgb(255 255 255 / 12%); padding: 12px clamp(20px, 6vw, 88px); color: var(--muted); font-size: .76rem; }
+.footerBrand { color: var(--ink); font: 600 1.4rem Georgia, serif; text-decoration: none; }
+
+@media (max-width: 900px) {
+  .header { flex-wrap: wrap; }
+  .nav { order: 3; width: 100%; justify-content: flex-start; border-top: 1px solid rgb(255 255 255 / 10%); padding-top: 7px; }
+  .hero { grid-template-columns: minmax(0, .9fr) minmax(310px, 1.1fr); gap: 25px; }
+  .discoveryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shopSection, .momentsSection { padding-inline: 7vw; }
+  .recipeSection { padding-inline: 7vw; }
+}
+
+@media (max-width: 640px) {
+  .header { gap: 12px; padding-inline: 18px; }
+  .brandMark { width: 34px; height: 34px; }
+  .account { margin-left: auto; }
+  .account > span { display: none; }
+  .nav { gap: 19px; overflow-x: auto; }
+  .nav a { white-space: nowrap; font-size: .65rem; }
+  .hero { width: min(100% - 36px, 500px); grid-template-columns: 1fr; gap: 10px; padding-block: 60px 55px; }
+  .hero h1 { font-size: clamp(4.8rem, 19vw, 7rem); }
+  .heroLine { margin-top: 21px; }
+  .stage { min-height: 390px; margin-top: 20px; }
+  .stagePhoto { inset: 5% 3% 5% 7%; }
+  .floatingPhoto { top: 3%; left: -1%; width: 31%; height: 28%; }
+  .floatingNote { top: 15%; right: -1%; width: 120px; padding: 12px; }
+  .stageCaption { right: 10%; bottom: 11%; }
+  .discover { padding-inline: 18px; }
+  .discoveryGrid { grid-template-columns: 1fr; }
+  .discoveryCard { min-height: 220px; }
+  .cardIcon { margin-bottom: 19px; }
+  .shopSection, .momentsSection, .recipeSection { grid-template-columns: 1fr; gap: 30px; padding: 64px 22px; }
+  .shopPhoto, .momentsPhoto { min-height: 310px; }
+  .recipeSection { gap: 24px; }
+  .recipePhoto { min-height: 170px; }
+  .personalLinks { flex-direction: column; align-items: center; }
+  .footer { flex-wrap: wrap; justify-content: space-between; }
+  .footer > span { order: 3; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discoveryCard, .textLink svg, .chooseButton { transition: none; }
+}
