@@ -1,22 +1,30 @@
 "use client";
 
-import { ArrowDown, ArrowRight, CalendarDays, ChefHat, Heart, LogOut, ShoppingBag, Sparkles, Utensils } from "lucide-react";
+import { ArrowDown, ArrowRight, Bike, CalendarDays, ChefHat, Heart, LogOut, MapPin, RefreshCw, ShoppingBag, Sparkles, Utensils } from "lucide-react";
+import type { Restaurant } from "@/lib/management/model";
 import styles from "./customer-welcome.module.css";
 
 type CustomerWelcomeProps = {
   customerName: string;
+  restaurants: Restaurant[];
+  branchesLoading: boolean;
+  branchLoadError: string;
+  onRetryBranches: () => void;
   onChooseRestaurant: () => void;
+  onSelectBranch: (restaurant: Restaurant) => void;
   onLogout: () => void;
 };
 
 const discoveries = [
-  { title: "Shop the menu", label: "GOOD THINGS TO EAT", copy: "Find much-loved dishes and seasonal picks. Choose a branch to browse its menu and order for collection or delivery.", Icon: ShoppingBag, target: "#shop" },
-  { title: "Recipes & ideas", label: "FROM OUR KITCHEN", copy: "Pick up a little inspiration, with simple recipes and thoughtful ideas for the table.", Icon: ChefHat, target: "#recipes" },
-  { title: "Events & dining", label: "MAKE A MOMENT", copy: "Settle in for a meal, plan a get-together, or book a table at the Mise restaurant that suits you.", Icon: CalendarDays, target: "#moments" },
-  { title: "Favourites & orders", label: "YOUR MISE", copy: "Once you choose a branch, keep your favourites close and follow your orders from one place.", Icon: Heart, target: "#your-mise" },
+  { title: "Shop & order", label: "MENUS · ONLINE ORDERS", copy: "Browse restaurant menus, find seasonal picks and order from your chosen branch.", Icon: ShoppingBag, target: "#shop" },
+  { title: "Dine in & reserve", label: "TABLE BOOKINGS", copy: "Choose dine-in and reserve a table for your visit.", Icon: Utensils, target: "#moments" },
+  { title: "Takeaway & delivery", label: "ONLINE DINING", copy: "Pick collection or delivery when those services are available at your branch.", Icon: Bike, target: "#moments" },
+  { title: "Recipes & ideas", label: "FROM OUR KITCHEN", copy: "Explore simple recipes and inspiration for the table.", Icon: ChefHat, target: "#recipes" },
+  { title: "Events & dining", label: "MAKE A MOMENT", copy: "Plan a get-together or find a Mise restaurant for your next occasion.", Icon: CalendarDays, target: "#moments" },
+  { title: "Favourites & orders", label: "YOUR MISE", copy: "After choosing a branch, save dishes, see guest favourites and track orders.", Icon: Heart, target: "#your-mise" },
 ];
 
-export function CustomerWelcome({ customerName, onChooseRestaurant, onLogout }: CustomerWelcomeProps) {
+export function CustomerWelcome({ customerName, restaurants, branchesLoading, branchLoadError, onRetryBranches, onChooseRestaurant, onSelectBranch, onLogout }: CustomerWelcomeProps) {
   const firstName = customerName.trim().split(/\s+/)[0] || "there";
 
   return (
@@ -27,7 +35,7 @@ export function CustomerWelcome({ customerName, onChooseRestaurant, onLogout }: 
           <span><strong>mise<span>.</span></strong><small>RESTAURANT STUDIO</small></span>
         </a>
         <nav className={styles.nav} aria-label="Explore Mise">
-          <a href="#shop">Shop</a><a href="#recipes">Recipes</a><a href="#moments">Events</a><a href="#your-mise">Your Mise</a>
+          <a href="#shop">Shop</a><a href="#recipes">Recipes</a><a href="#moments">Events</a><a href="#your-mise">Your Mise</a><a href="#choose-restaurant">Branches</a>
         </nav>
         <div className={styles.account}>
           <span>WELCOME, {firstName.toUpperCase()}</span>
@@ -55,9 +63,9 @@ export function CustomerWelcome({ customerName, onChooseRestaurant, onLogout }: 
 
       <section className={styles.discover} id="discover" aria-labelledby="discover-title">
         <div className={styles.sectionHeading}>
-          <p className={styles.eyebrow}>A LITTLE MORE MISE</p>
-          <h2 id="discover-title">Find your next <em>favourite.</em></h2>
-          <p>Take a look around. Your menu, your table and your Mise favourites are just ahead.</p>
+          <p className={styles.eyebrow}>YOUR MISE · EVERY VISIT</p>
+          <h2 id="discover-title">Everything to explore.</h2>
+          <p>Here are all the customer options in one place. This welcome and the current branch list return every time you sign in.</p>
         </div>
         <div className={styles.discoveryGrid}>
           {discoveries.map(({ title, label, copy, Icon, target }, index) => (
@@ -120,10 +128,28 @@ export function CustomerWelcome({ customerName, onChooseRestaurant, onLogout }: 
       </section>
 
       <section className={styles.chooseSection} id="choose-restaurant" aria-labelledby="choose-title">
-        <p className={styles.eyebrow}>YOUR TABLE IS WAITING</p>
-        <h2 id="choose-title">Where shall we <em>meet you?</em></h2>
-        <p>Choose your Mise restaurant to see its menu, services and everything ready for your visit.</p>
-        <button type="button" className={styles.chooseButton} onClick={onChooseRestaurant}>Choose a branch <ArrowRight size={17} aria-hidden="true" /></button>
+        <p className={styles.eyebrow}>YOUR MISE LOCATIONS</p>
+        <h2 id="choose-title">Choose your <em>branch.</em></h2>
+        <p>These locations are refreshed when you sign in. Choose one to continue to its dine-in, takeaway and delivery options.</p>
+        {!branchesLoading && !branchLoadError && restaurants.length > 0 ? <p className={styles.branchCount}>{restaurants.length} {restaurants.length === 1 ? "branch" : "branches"} available</p> : null}
+        {branchesLoading ? (
+          <div className={styles.branchStatus} role="status">Loading current Mise locations…</div>
+        ) : branchLoadError ? (
+          <div className={styles.branchStatus} role="alert"><span>{branchLoadError}</span><button type="button" className={styles.retryButton} onClick={onRetryBranches}><RefreshCw size={15} aria-hidden="true" /> Retry branches</button></div>
+        ) : restaurants.length ? (
+          <div className={styles.branchGrid}>
+            {restaurants.map((restaurant) => (
+              <button type="button" className={styles.branchCard} key={restaurant.id} onClick={() => onSelectBranch(restaurant)}>
+                <span className={styles.branchMark} aria-hidden="true">{restaurant.mark}</span>
+                <span className={styles.branchCopy}><strong>{restaurant.name}</strong><small><MapPin size={14} aria-hidden="true" /> {restaurant.city}</small>{restaurant.description ? <span>{restaurant.description}</span> : null}</span>
+                <ArrowRight className={styles.branchArrow} size={18} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className={styles.branchStatus}>There are no Mise branches available right now.</p>
+        )}
+        <button type="button" className={styles.chooseButton} onClick={onChooseRestaurant}>Open branch selector <ArrowRight size={17} aria-hidden="true" /></button>
         <a className={styles.backToTop} href="#welcome">Back to the top <ArrowDown size={14} aria-hidden="true" /></a>
       </section>
 

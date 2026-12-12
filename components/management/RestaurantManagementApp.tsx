@@ -19,7 +19,6 @@ import { ModePicker, RestaurantPicker, type RestaurantLoadStatus } from "./Start
 import { StudioAnalytics } from "./StudioAnalytics";
 
 const STORAGE_KEY = "mise-restaurant-session-v1";
-const CUSTOMER_WELCOME_KEY = "mise-customer-welcome-seen-v1";
 const DashboardSection = dynamic(() => import("./DashboardSection").then((module) => module.DashboardSection), {
   loading: () => <div className="mg-loading" role="status"><LoaderCircle size={18} /> Loading dashboard…</div>,
 });
@@ -65,6 +64,7 @@ export default function RestaurantManagementApp() {
   const [specialItemIds, setSpecialItemIds] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const [welcomeResolved, setWelcomeResolved] = useState(false);
+  const [welcomeUserId, setWelcomeUserId] = useState<string | null>(null);
   const [showCustomerWelcome, setShowCustomerWelcome] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [restaurantLoad, setRestaurantLoad] = useState<{ restaurant: Restaurant; state: RestaurantLoadStatus } | null>(null);
@@ -136,15 +136,18 @@ export default function RestaurantManagementApp() {
     if (!user) {
       setShowCustomerWelcome(false);
       setWelcomeResolved(true);
+      setWelcomeUserId(null);
       return;
     }
     if (user.role !== "CUSTOMER") {
       setShowCustomerWelcome(false);
       setWelcomeResolved(true);
+      setWelcomeUserId(null);
       return;
     }
-    setShowCustomerWelcome(window.localStorage.getItem(`${CUSTOMER_WELCOME_KEY}:${user.id}`) !== "seen");
+    setShowCustomerWelcome(true);
     setWelcomeResolved(true);
+    setWelcomeUserId(user.id);
   }, [user?.id, user?.role]);
 
   useEffect(() => {
@@ -310,10 +313,10 @@ export default function RestaurantManagementApp() {
     updateState((current) => ({ ...current, selectedRestaurantId: null, orderType: null, activeReservationId: null, cart: {} }));
     setTables([]);
     setSection("menu");
+    if (user?.role === "CUSTOMER") setShowCustomerWelcome(true);
   }
 
   function startCustomerVisit() {
-    if (user) window.localStorage.setItem(`${CUSTOMER_WELCOME_KEY}:${user.id}`, "seen");
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ selectedRestaurantId: null, orderType: null }));
     restaurantLoadId.current += 1;
     setRestaurantLoad(null);
@@ -505,12 +508,21 @@ export default function RestaurantManagementApp() {
 
   async function signOut() { await logout(); router.replace("/management/entry"); }
 
-  if (user?.role === "CUSTOMER" && welcomeResolved && showCustomerWelcome) return <CustomerWelcome customerName={user.name} onChooseRestaurant={startCustomerVisit} onLogout={() => void signOut()} />;
+  if (user?.role === "CUSTOMER" && (!welcomeResolved || welcomeUserId !== user.id)) return <div className="mg-loading"><LoaderCircle size={25} /><span>Setting the table…</span></div>;
+  if (user?.role === "CUSTOMER" && showCustomerWelcome) return <CustomerWelcome
+    customerName={user.name}
+    restaurants={restaurants}
+    branchesLoading={!ready && !loadError}
+    branchLoadError={loadError}
+    onRetryBranches={() => void loadData()}
+    onChooseRestaurant={startCustomerVisit}
+    onSelectBranch={(choice) => { setShowCustomerWelcome(false); void chooseRestaurant(choice); }}
+    onLogout={() => void signOut()}
+  />;
   if (!ready || !state) {
     if (loadError) return <div className="mg-loading"><div><span>{loadError}</span><button className="mg-btn mg-btn-primary" onClick={() => void loadData()}><RefreshCw size={14} /> Retry connection</button></div></div>;
     return <div className="mg-loading"><LoaderCircle size={25} /><span>Setting the table…</span></div>;
   }
-  if (user?.role === "CUSTOMER" && !welcomeResolved) return <div className="mg-loading"><LoaderCircle size={25} /><span>Setting the table…</span></div>;
   if (!restaurants.length && !canManageStudio) return <div className="mg-loading">No restaurants have been seeded. Ask an administrator to load the restaurant dataset.</div>;
   if (restaurantLoad) {
     const { restaurant: choice, state: loadStatus } = restaurantLoad;

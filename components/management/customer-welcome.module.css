@@ -65,7 +65,7 @@
 .sectionHeading h2, .shopCopy h2, .recipeIntro h2, .momentsCopy h2, .personalSection h2, .chooseSection h2 { margin: 0; font: 400 clamp(2.5rem, 5vw, 4.5rem)/.99 Georgia, serif; letter-spacing: -.035em; }
 .sectionHeading h2 em, .shopCopy h2 em, .recipeIntro h2 em, .momentsCopy h2 em, .personalSection h2 em, .chooseSection h2 em { color: #967b49; font-weight: 400; }
 .sectionHeading > p:last-child { max-width: 54ch; margin: 18px auto 0; color: #66665e; line-height: 1.65; }
-.discoveryGrid { display: grid; max-width: 1220px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-inline: auto; }
+.discoveryGrid { display: grid; max-width: 1220px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-inline: auto; }
 .discoveryCard { position: relative; display: flex; min-height: 276px; flex-direction: column; align-items: flex-start; border: 1px solid #d7d1c3; background: #f7f4ec; padding: clamp(18px, 2.3vw, 29px); color: #25251f; text-decoration: none; transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; transform-style: preserve-3d; }
 .discoveryCard:hover, .discoveryCard:focus-visible { border-color: #b99b5e; box-shadow: 0 16px 35px rgb(47 43 32 / 13%); transform: perspective(700px) rotateX(2deg) rotateY(-2deg) translateY(-3px); }
 .cardNumber { position: absolute; top: 17px; right: 18px; color: #aaa493; font: 400 1.1rem Georgia, serif; }
@@ -111,6 +111,19 @@
 .chooseSection { padding: clamp(76px, 10vw, 140px) 24px; background: radial-gradient(ellipse at 50% 115%, #343326, transparent 58%), #141510; text-align: center; }
 .chooseSection h2 { font-size: clamp(2.7rem, 6vw, 5.2rem); }
 .chooseSection > p:not(.eyebrow) { max-width: 54ch; margin: 16px auto 0; color: var(--muted); font-size: .92rem; line-height: 1.65; }
+.branchCount { color: var(--gold) !important; font-size: .7rem !important; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.branchGrid { display: grid; max-width: 1060px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 32px auto 0; text-align: left; }
+.branchCard { display: grid; min-width: 0; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; border: 1px solid rgb(213 183 114 / 29%); border-radius: 3px; background: #1e1f19; padding: clamp(14px, 2vw, 22px); color: var(--ink); text-align: left; cursor: pointer; transition: border-color 160ms ease, transform 160ms ease, background-color 160ms ease; }
+.branchCard:hover, .branchCard:focus-visible { border-color: var(--gold); background: #25261f; transform: translateY(-2px); }
+.branchMark { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgb(213 183 114 / 48%); border-radius: 50%; color: var(--gold); font: 600 1.15rem Georgia, serif; }
+.branchCopy { display: grid; min-width: 0; gap: 5px; }
+.branchCopy strong { font: 400 1.3rem/1.1 Georgia, serif; }
+.branchCopy small { display: flex; align-items: center; gap: 4px; color: var(--gold); font-size: .73rem; }
+.branchCopy > span { color: var(--muted); font-size: .76rem; line-height: 1.45; }
+.branchArrow { color: var(--gold); }
+.branchStatus { display: flex; max-width: 680px; min-height: 72px; align-items: center; justify-content: center; gap: 16px; margin: 24px auto 0; border: 1px solid rgb(213 183 114 / 25%); padding: 15px; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+.retryButton { display: inline-flex; min-height: 40px; flex: none; align-items: center; gap: 7px; border: 1px solid var(--gold); background: transparent; padding: 8px 12px; color: var(--gold); font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.retryButton:hover { background: var(--gold); color: var(--night); }
 .chooseButton { display: inline-flex; min-height: 52px; align-items: center; gap: 16px; margin-top: 28px; border: 1px solid var(--gold); border-radius: 2px; background: var(--gold); padding: 12px 20px; color: #191a15; font-size: .76rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
 .chooseButton:hover { background: transparent; color: var(--gold); }
 .backToTop { display: flex; width: fit-content; align-items: center; gap: 7px; margin: 26px auto 0; color: var(--muted); font-size: .68rem; letter-spacing: .1em; text-decoration: none; text-transform: uppercase; }
@@ -147,6 +160,8 @@
   .discoveryCard { min-height: 220px; }
   .cardIcon { margin-bottom: 19px; }
   .shopSection, .momentsSection, .recipeSection { grid-template-columns: 1fr; gap: 30px; padding: 64px 22px; }
+  .branchGrid { grid-template-columns: 1fr; }
+  .branchStatus { flex-direction: column; }
   .shopPhoto, .momentsPhoto { min-height: 310px; }
   .recipeSection { gap: 24px; }
   .recipePhoto { min-height: 170px; }
