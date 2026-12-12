@@ -5,7 +5,7 @@ import { ArrowRight, Check, ChefHat, Heart } from "lucide-react";
 import { apiClient, apiErrorMessage } from "@/lib/management/api-client";
 import { MISE_RECIPE_LIBRARY, type RecipeCategory } from "@/lib/management/recipe-library";
 import type { Restaurant } from "@/lib/management/model";
-import { dishPhotoStyle, eventPhotoStyle, merchandisePhotoStyle } from "./dish-photography";
+import { dishPhotoCredit, dishPhotoStyle, eventPhotoStyle, merchandisePhotoStyle } from "./dish-photography";
 import styles from "./customer-discovery-catalog.module.css";
 
 const merchandise = [
@@ -27,6 +27,12 @@ const eventFormats = [
 const categories: Array<"All" | RecipeCategory> = ["All", "Breakfast", "Starters", "Mains", "Plant-based", "Desserts", "Drinks"];
 
 type SuggestionForm = { customerName: string; city: string; recipeName: string; phone: string };
+
+function DishPhotoCredit({ name, className }: { name: string; className: string }) {
+  const credit = dishPhotoCredit(name);
+  if (!credit) return null;
+  return <div className={className}><a href={credit.sourceUrl} target="_blank" rel="noreferrer" title={`${credit.title} · ${credit.creator}`}>Photo: {credit.creator}</a>{credit.licenseUrl ? <a href={credit.licenseUrl} target="_blank" rel="noreferrer" title={credit.license}>{credit.licenseLabel}</a> : <span>{credit.licenseLabel}</span>}</div>;
+}
 
 export function CustomerDiscoveryCatalog({ customerName, restaurants, onChooseRestaurant, onSelectBranch }: { customerName: string; restaurants: Restaurant[]; onChooseRestaurant: () => void; onSelectBranch: (restaurant: Restaurant) => void }) {
   const [merchandiseFilter, setMerchandiseFilter] = useState("All");
@@ -130,7 +136,10 @@ export function CustomerDiscoveryCatalog({ customerName, restaurants, onChooseRe
         </div>
         {filteredRecipes.length ? <div className={styles.recipeGrid}>
           {filteredRecipes.map((recipe) => <article className={styles.recipeCard} key={recipe.id}>
-            <div className={styles.recipePhoto} role="img" aria-label={`${recipe.title} photo`} style={dishPhotoStyle(recipe.title, recipe.category)} />
+            <div className={styles.recipePhoto} role="group" aria-label={`${recipe.title} photograph`}>
+              <span className={styles.recipePhotoImage} role="img" aria-label={`${recipe.title} photo`} style={dishPhotoStyle(recipe.title, recipe.category)} />
+              <DishPhotoCredit name={recipe.title} className={styles.photoCreditOverlay} />
+            </div>
             <div className={styles.recipeCardHead}><span>{recipe.category}</span><span>{recipe.minutes} min</span></div>
             <h3>{recipe.title}</h3><p>{recipe.description}</p>
             {recipe.menuItemId ? <div className={styles.recipeOrderLink}>
