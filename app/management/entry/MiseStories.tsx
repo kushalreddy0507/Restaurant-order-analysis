@@ -1,8 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 import styles from "./stories.module.css";
 
@@ -75,38 +73,6 @@ export function MiseStories() {
         </div>
       </div>
 
-      <div className={styles.story}>
-        <Image className={styles.storyImage} src="/mise/stories/terrace-dining.webp"
-          alt="" width={547} height={365} unoptimized data-mise-photo="" />
-        <div className={styles.copy}>
-          <p className={styles.label}>For diners</p>
-          <h3>Make a night of it, or bring dinner home.</h3>
-          <p>
-            Choose a restaurant and browse its menu. If you’re eating out, check table availability and
-            reserve for your group. If you’re staying in, order for pickup or delivery and see the status
-            of your order in one place.
-          </p>
-          <Link className={styles.storyLink} href="/management/sign-in">
-            Customer sign-in <ArrowRight size={17} aria-hidden="true" />
-          </Link>
-        </div>
-      </div>
-
-      <div className={`${styles.story} ${styles.manager}`}>
-        <Image className={styles.storyImage} src="/mise/kitchen-pass.webp"
-          alt="A chef finishing a plated dish at the kitchen pass" width={1200} height={800} unoptimized data-mise-photo="" />
-        <div className={styles.copy}>
-          <p className={styles.label}>For managers</p>
-          <h3>See what’s happening across service.</h3>
-          <p>
-            Update menus, manage reservations, and keep track of orders and payments. Open Revenue &amp;
-            Analytics to see how each location performed, then use the manager demo to try those tools with sample data.
-          </p>
-          <Link className={styles.storyLink} href="/management/manager-entry">
-            Manager workspace <ArrowRight size={17} aria-hidden="true" />
-          </Link>
-        </div>
-      </div>
     </section>
   );
 }
