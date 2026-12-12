@@ -100,22 +100,6 @@
 .actions .secondary:hover { border-color: var(--hero-accent); background: #25392e; }
 .hero a:focus-visible { outline: 2px solid var(--hero-accent); outline-offset: 4px; }
 
-.about {
-  display: grid;
-  max-width: 1440px;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
-  align-items: center;
-  gap: clamp(30px, 6vw, 94px);
-  margin-inline: auto;
-  padding: clamp(45px, 7vw, 108px) clamp(22px, 6vw, 92px);
-}
-.kitchen { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; }
-.aboutCopy h2 { margin: 0 0 25px; color: var(--emerald-deep); font-size: clamp(2.5rem, 4.25vw, 4.5rem); letter-spacing: -.045em; line-height: 1; text-wrap: balance; }
-.aboutCopy dl { display: grid; gap: 14px; margin: 0; }
-.aboutCopy dl > div { padding-top: 12px; border-top: 1px solid var(--line); }
-.aboutCopy dt { color: var(--emerald-deep); font-size: .9375rem; font-weight: 600; }
-.aboutCopy dd { max-width: 46ch; margin: 4px 0 0; color: var(--sage-text); font-size: .9375rem; }
-
 @keyframes welcome-in {
   from { opacity: 0; transform: translate3d(0, 14px, -40px) rotateX(11deg); }
   to { opacity: 1; transform: none; }
@@ -131,7 +115,6 @@
   .welcome h1 { font-size: clamp(3.25rem, 11vw, 5.3rem); }
   .welcome p { margin-block: 18px 20px; }
   .actions { display: grid; max-width: 390px; }
-  .about { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

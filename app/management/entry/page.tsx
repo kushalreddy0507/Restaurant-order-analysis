@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ChartNoAxesColumn, Utensils } from "lucide-react";
+import { MiseStories } from "./MiseStories";
 import styles from "./welcome.module.css";
 
 export const metadata: Metadata = {
@@ -41,23 +42,7 @@ export default function EntryPage() {
         </div>
       </div>
 
-      <section className={styles.about} id="about-mise" aria-labelledby="about-mise-title">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.kitchen} src="/mise/kitchen-pass.webp" alt="A chef finishing a plated dish at the kitchen pass" width={1200} height={800} loading="lazy" />
-        <div className={styles.aboutCopy}>
-          <h2 id="about-mise-title">From the dining room to the back office.</h2>
-          <dl>
-            <div>
-              <dt>For diners</dt>
-              <dd>Choose a restaurant, reserve a table, or order for pickup or delivery.</dd>
-            </div>
-            <div>
-              <dt>For managers</dt>
-              <dd>Manage menus, reservations, orders, and payments. See how your restaurant is doing with revenue reports and sales analytics.</dd>
-            </div>
-          </dl>
-        </div>
-      </section>
+      <MiseStories />
     </main>
   );
 }

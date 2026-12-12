@@ -1,0 +1,109 @@
+.about {
+  width: min(100% - clamp(44px, 12vw, 184px), 1260px);
+  margin-inline: auto;
+  padding-block: clamp(50px, 8vw, 112px);
+  scroll-margin-top: 16px;
+}
+
+.overview,
+.story {
+  display: grid;
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+}
+
+.overview { grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); }
+
+.copy .label {
+  margin: 0 0 12px;
+  color: var(--champagne-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.copy :is(h2, h3) {
+  margin: 0 0 16px;
+  color: var(--emerald-deep);
+  font-size: clamp(2.45rem, 4.2vw, 4.4rem);
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.copy h3 { font-size: clamp(2.2rem, 3.6vw, 3.8rem); }
+.copy p { max-width: 48ch; margin: 0; color: var(--sage-text); }
+
+.collage {
+  display: grid;
+  grid-template-areas:
+    "spread portrait terrace"
+    "toast portrait group";
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: clamp(112px, 12vw, 174px);
+  gap: clamp(7px, 1vw, 14px);
+}
+
+.collage img,
+.storyImage {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border-radius: 7px;
+  object-fit: cover;
+  background: var(--cream);
+}
+
+.collage img { height: 100%; }
+.spread { grid-area: spread; }
+.toast { grid-area: toast; }
+.portrait { grid-area: portrait; object-position: center 36%; }
+.terrace { grid-area: terrace; }
+.group { grid-area: group; }
+
+.story {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: clamp(35px, 7vw, 96px);
+  padding-top: clamp(35px, 7vw, 96px);
+  border-top: 1px solid var(--line);
+}
+
+.storyImage {
+  width: min(100%, 547px);
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+
+.manager .storyImage { grid-column: 2; grid-row: 1; }
+.manager .copy { grid-column: 1; grid-row: 1; }
+
+.storyLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--emerald-deep);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.storyLink:focus-visible { outline: 2px solid var(--emerald); outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .overview,
+  .story { grid-template-columns: minmax(0, 1fr); }
+
+  .collage {
+    grid-template-areas:
+      "spread portrait"
+      "toast portrait"
+      "terrace group";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: clamp(95px, 28vw, 170px);
+  }
+
+  .manager .storyImage,
+  .manager .copy { grid-column: auto; grid-row: auto; }
+}
