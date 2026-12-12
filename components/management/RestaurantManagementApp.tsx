@@ -130,21 +130,39 @@ export default function RestaurantManagementApp() {
 
   useEffect(() => {
     if (!user || !state?.selectedRestaurantId) return;
+    const restaurantId = state.selectedRestaurantId;
     let stream: EventSource | null = null;
+    let pollTimer: number | null = null;
+    let renewalTimer: number | null = null;
     let stopped = false;
     const connect = async () => {
       try {
-        const { data } = await apiClient.post<{ token: string }>("/events/token", { restaurantId: state.selectedRestaurantId });
+        const { data } = await apiClient.post<{ token: string; stream?: boolean }>("/events/token", { restaurantId });
         if (stopped) return;
+        if (data.stream === false) {
+          if (pollTimer === null) {
+            pollTimer = window.setInterval(() => {
+              if (document.visibilityState === "visible") void refreshOrders(restaurantId);
+            }, 30_000);
+          }
+          return;
+        }
         const base = getApiBaseUrl();
         stream?.close();
         stream = new EventSource(`${base}/events/stream?token=${encodeURIComponent(data.token)}`, { withCredentials: true });
-        stream.addEventListener("order", () => { void refreshOrders(state.selectedRestaurantId!); });
+        stream.addEventListener("order", () => { void refreshOrders(restaurantId); });
+        if (renewalTimer === null) {
+          renewalTimer = window.setInterval(() => { stream?.close(); void connect(); }, 45_000);
+        }
       } catch { /* The app remains usable if a live event stream is unavailable. */ }
     };
     void connect();
-    const renewal = window.setInterval(() => { stream?.close(); void connect(); }, 45_000);
-    return () => { stopped = true; window.clearInterval(renewal); stream?.close(); };
+    return () => {
+      stopped = true;
+      if (renewalTimer !== null) window.clearInterval(renewalTimer);
+      if (pollTimer !== null) window.clearInterval(pollTimer);
+      stream?.close();
+    };
   }, [user?.id, state?.selectedRestaurantId, refreshOrders]);
 
   const restaurant = state?.selectedRestaurantId ? restaurants.find((item) => item.id === state.selectedRestaurantId) ?? null : null;

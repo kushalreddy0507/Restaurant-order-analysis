@@ -18,7 +18,7 @@ eventsRoutes.post("/token", authenticate, validateBody(z.object({ restaurantId: 
   const { SignJWT } = await loadJose();
   const token = await new SignJWT({ tokenType: "order-events", restaurantId: restaurant.slug, role: request.auth!.role })
     .setProtectedHeader({ alg: "HS256" }).setSubject(request.auth!.userId).setJti(randomUUID()).setIssuedAt().setExpirationTime("60s").sign(accessSecret());
-  response.json({ token, expiresIn: 60 });
+  response.json({ token, expiresIn: 60, stream: !process.env.VERCEL });
 }));
 
 eventsRoutes.get("/stream", asyncHandler(async (request, response) => {
@@ -42,6 +42,11 @@ eventsRoutes.get("/stream", asyncHandler(async (request, response) => {
   response.setHeader("Cache-Control", "no-cache, no-transform");
   response.setHeader("Connection", "keep-alive");
   response.flushHeaders();
+  if (process.env.VERCEL) {
+    response.write(`retry: 30000\nevent: ready\ndata: ${JSON.stringify({ restaurantId, mode: "poll" })}\n\n`);
+    response.end();
+    return;
+  }
   response.write(`event: ready\ndata: ${JSON.stringify({ restaurantId })}\n\n`);
   const send = (event: { userId: string; [key: string]: unknown }) => {
     const data = role === "CUSTOMER" && event.userId !== userId
