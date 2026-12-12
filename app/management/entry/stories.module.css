@@ -26,12 +26,9 @@
 .copy :is(h2, h3) {
   margin: 0 0 16px;
   color: var(--emerald-deep);
-  font-size: clamp(2.45rem, 4.2vw, 4.4rem);
-  letter-spacing: -0.045em;
-  line-height: 1;
 }
 
-.copy h3 { font-size: clamp(2.2rem, 3.6vw, 3.8rem); }
+.copy h3 { font-size: 1.5rem; }
 .copy p { max-width: 48ch; margin: 0; color: var(--sage-text); }
 
 .collage {

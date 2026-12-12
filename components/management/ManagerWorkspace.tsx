@@ -34,18 +34,18 @@ export function ManagerWorkspace({ canDelete, demo, onExit }: { canDelete: boole
               <span><strong>mise<span>.</span></strong><small>Restaurant Studio</small></span>
             </div>
             {demo ? (
-              <button type="button" className={styles.exit} onClick={onExit}>Exit demo</button>
+              <button type="button" className={`mg-btn ${styles.exit}`} onClick={onExit}>Exit demo</button>
             ) : (
-              <Link className={styles.exit} href="/management">Customer view</Link>
+              <Link className={`mg-btn ${styles.exit}`} href="/management">Customer view</Link>
             )}
           </div>
           <div className={styles.intro}>
-            <p className={styles.title}>Manager workspace</p>
-            {demo ? <p className={styles.demoNote}><strong>Sample data</strong> Demo changes reset when you exit.</p> : null}
+            <strong className={styles.title}>Manager workspace</strong>
+            {demo ? <p className={styles.demoNote}><span className="mg-demo-badge">Sample data</span> Demo changes reset when you exit.</p> : null}
           </div>
-          <nav className={styles.tools} aria-label="Manager tools">
+          <nav className={`${styles.tools} mg-manager-tools`} aria-label="Manager tools">
             {sections.map(({ id, label, Icon }) => (
-              <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)}>
+              <button key={id} type="button" className="mg-btn" aria-pressed={section === id} onClick={() => setSection(id)}>
                 <Icon size={17} aria-hidden="true" /> {label}
               </button>
             ))}

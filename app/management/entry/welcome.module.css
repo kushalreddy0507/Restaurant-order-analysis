@@ -41,9 +41,9 @@
   color: var(--hero-accent);
   font: 600 1.5rem/1 var(--font-display);
 }
-.brand strong { display: block; font: 600 2rem/.85 var(--font-display); }
+.brand strong { display: block; font: 600 1.75rem/1 var(--font-display); }
 .brand strong span { color: var(--hero-accent); }
-.brand small { display: block; margin-top: 5px; color: var(--hero-muted); font-size: .625rem; letter-spacing: .12em; text-transform: uppercase; }
+.brand small { display: block; margin-top: 5px; color: var(--hero-muted); font-size: .625rem; letter-spacing: .18em; text-transform: uppercase; }
 .aboutLink { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; color: var(--hero-text); font-size: .875rem; text-decoration: none; }
 .aboutLink:hover { text-decoration: underline; }
 
@@ -68,20 +68,17 @@
   perspective: 900px;
 }
 .welcome h1 {
-  margin: 0;
+  margin: 12px 0 8px;
   color: var(--hero-text);
-  font-size: clamp(4rem, 7.5vw, 7.5rem);
-  font-weight: 500;
-  letter-spacing: -.055em;
-  line-height: .92;
-  text-wrap: wrap;
+  font: 500 clamp(2rem, 4vw, 3.25rem)/1.05 var(--font-display);
   animation: welcome-in 850ms cubic-bezier(.18, .67, .3, 1) both;
 }
-.welcome h1 em { color: var(--hero-accent); font-weight: inherit; }
-.welcome p { max-width: 32ch; margin: 26px 0 30px; color: var(--hero-muted); font-size: clamp(1rem, 1.4vw, 1.15rem); }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.welcome :global(.mg-kicker) { color: var(--hero-accent); }
+.welcome p { color: var(--hero-muted); }
+.actions { display: grid; max-width: 410px; gap: 10px; margin-top: 20px; }
 .actions a {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   min-height: 50px;
   align-items: center;
   justify-content: space-between;
@@ -89,8 +86,6 @@
   padding: 10px 15px;
   border: 1px solid transparent;
   border-radius: 6px;
-  font-size: .875rem;
-  font-weight: 600;
   text-decoration: none;
   transition: background-color 180ms ease, border-color 180ms ease;
 }
@@ -112,8 +107,6 @@
   .diningRoom img { object-position: center 49%; }
   .diningRoom::after { background: linear-gradient(180deg, transparent 65%, var(--hero-bg)); }
   .welcome { max-width: none; margin-inline: var(--gutter); padding: 10px 0 34px; }
-  .welcome h1 { font-size: clamp(3.25rem, 11vw, 5.3rem); }
-  .welcome p { margin-block: 18px 20px; }
   .actions { display: grid; max-width: 390px; }
 }
 

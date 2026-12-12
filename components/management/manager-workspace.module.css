@@ -40,9 +40,9 @@
   color: var(--mise-gold);
   font: 600 1.5rem/1 var(--font-display);
 }
-.brand strong { display: block; font: 600 1.9rem/0.9 var(--font-display); }
+.brand strong { display: block; font: 600 1.75rem/1 var(--font-display); }
 .brand strong span { color: var(--mise-gold); }
-.brand small { display: block; margin-top: 5px; color: var(--manager-muted); font-size: 0.625rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.brand small { display: block; margin-top: 5px; color: var(--manager-muted); font-size: 0.625rem; letter-spacing: 0.18em; text-transform: uppercase; }
 
 .exit {
   display: inline-flex;
@@ -53,18 +53,15 @@
   border: 1px solid var(--manager-rule);
   border-radius: 6px;
   color: var(--manager-paper);
-  font-size: 0.875rem;
   text-decoration: none;
   cursor: pointer;
 }
 .exit:hover { border-color: var(--mise-gold); }
 
-.intro { padding-block: clamp(20px, 4vw, 38px) 21px; }
+.intro { padding-block: 16px; }
 .title {
   margin: 0;
   color: var(--manager-paper);
-  font: 500 clamp(2.55rem, 5vw, 4.6rem)/0.98 var(--font-display);
-  letter-spacing: -0.045em;
 }
 .demoNote {
   display: flex;
@@ -75,7 +72,7 @@
   color: var(--manager-muted);
   font-size: 0.8125rem;
 }
-.demoNote strong { color: var(--mise-gold); font-weight: 600; }
+.demoNote :global(.mg-demo-badge) { background: var(--mise-gold); color: var(--mise-night); }
 
 .tools { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 17px; }
 .tools button {
@@ -88,9 +85,6 @@
   border: 1px solid var(--manager-rule);
   border-radius: 6px;
   color: var(--manager-paper);
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.25;
   cursor: pointer;
 }
 .tools button:hover { border-color: var(--mise-gold); }
@@ -102,12 +96,7 @@
 .content :global(.mg-page-heading h1) {
   margin: 0 0 6px;
   color: var(--emerald-deep);
-  font-size: clamp(2rem, 4vw, 3.45rem);
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  line-height: 1;
 }
-.content :global(.mg-page-heading p) { font-size: 0.9375rem; }
 .content :global(.mg-panel),
 .content :global(.mg-dashboard-filters),
 .content :global(.mg-metric-card) {
@@ -115,15 +104,10 @@
   background: var(--white);
   box-shadow: var(--shadow-sm);
 }
-.content :global(.mg-panel-heading h2) { color: var(--emerald-deep); font-family: var(--font-display); font-size: clamp(1.4rem, 2.2vw, 1.9rem); }
+.content :global(.mg-panel-heading h2) { color: var(--emerald-deep); }
 .content :global(.mg-dashboard-filters) { padding: 16px; }
-.content :global(.mg-simple-select) { font-size: 0.875rem; }
-.content :global(.mg-data-table th) { font-size: 0.75rem; }
-.content :global(.mg-data-table td) { font-size: 0.875rem; }
 .content :global(.mg-metric-card > strong) {
   color: var(--emerald-deep);
-  font: 600 clamp(1.55rem, 2.8vw, 2.55rem)/1 var(--font-display);
-  font-variant-numeric: lining-nums tabular-nums;
   overflow-wrap: anywhere;
 }
 .content :global(.mg-metric-icon) { border-radius: 50%; background: var(--cream); color: var(--emerald); }
@@ -140,7 +124,7 @@
 @media (max-width: 760px) {
   .topline { min-height: 62px; }
   .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .tools button { min-height: 58px; flex-direction: column; gap: 4px; padding: 6px; font-size: 0.75rem; }
+  .tools button { min-height: 58px; flex-direction: column; gap: 4px; padding: 6px; }
   .content :global(.mg-metric-card) { padding: 14px 12px; }
   .content :global(.mg-metric-card > p) { min-height: 34px; padding-right: 36px; }
   .content :global(.mg-metric-icon) { width: 31px; height: 31px; right: 10px; top: 12px; }

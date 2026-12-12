@@ -31,10 +31,18 @@ export function RestaurantPicker({ restaurants, onChoose, canManageStudio }: {
     <main className={styles.page}>
       <SelectionHeader canManageStudio={canManageStudio} />
       <div className={`${styles.frame} ${styles.restaurants}`}>
-        <div className={styles.diningPhoto} aria-hidden="true" />
+        <div className={`${styles.diningPhoto} mg-welcome-copy`}>
+          <span className="mg-kicker">GOOD FOOD STARTS HERE</span>
+          <h1>Make it a<br /><em>good meal.</em></h1>
+          <p>Choose a restaurant, find your favourites, and let us take care of the rest.</p>
+        </div>
         <section className={styles.restaurantOptions} aria-labelledby="restaurant-picker-title">
-          <h1 id="restaurant-picker-title">Choose a restaurant.</h1>
-          <p className={styles.intro}>Pick a location to see its menu and choose how you’d like to order.</p>
+          <div className={`${styles.intro} mg-picker-heading`}>
+            <div>
+              <h2 id="restaurant-picker-title">Where are we eating?</h2>
+              <p>Pick a place to get started.</p>
+            </div>
+          </div>
           {restaurants.length ? (
             <ul className={styles.list}>
               {restaurants.map((restaurant) => (
@@ -64,7 +72,7 @@ export function RestaurantPicker({ restaurants, onChoose, canManageStudio }: {
 }
 
 const diningOptions = [
-  { type: "DINE_IN", title: "Dine-in", detail: "Reserve a table for your group and order from there.", action: "Reserve a table", Icon: Utensils },
+  { type: "DINE_IN", title: "Offline · Dine-in", detail: "Find a table and settle in. Reserve a spot for your party, then order when you're ready.", action: "Reserve a table", Icon: Utensils },
   { type: "TAKEAWAY", title: "Takeaway", detail: "Order from the menu and collect your meal at the restaurant.", action: "Order for pickup", Icon: ShoppingBag },
   { type: "DELIVERY", title: "Delivery", detail: "Browse the menu and order a meal to be delivered.", action: "Order for delivery", Icon: Bike },
 ] as const;
@@ -79,12 +87,12 @@ export function ModePicker({ restaurant, onBack, onChoose, canManageStudio }: {
     <main className={styles.page}>
       <SelectionHeader canManageStudio={canManageStudio} />
       <div className={`${styles.frame} ${styles.modes}`}>
-        <button type="button" className={styles.back} onClick={onBack}>
+        <button type="button" className={`${styles.back} mg-back-link`} onClick={onBack}>
           <ArrowLeft size={17} aria-hidden="true" /> Back to restaurants
         </button>
-        <div className={styles.modeHeading}>
-          <p className={styles.location}>{restaurant.name} <span aria-hidden="true">·</span> {restaurant.city}</p>
-          <h1>How would you like to order?</h1>
+        <div className={`${styles.modeHeading} mg-mode-title`}>
+          <h1>How would you like<br /><em>to enjoy {restaurant.name}?</em></h1>
+          <p>Choose your experience. You can change this before placing your order.</p>
         </div>
         <div className={styles.modeGrid}>
           {diningOptions.map(({ type, title, detail, action, Icon }) => (
@@ -97,7 +105,7 @@ export function ModePicker({ restaurant, onBack, onChoose, canManageStudio }: {
           ))}
         </div>
         <p className={styles.serviceNote}>
-          {restaurant.hasBar ? "A bar menu is available when dining in." : "This restaurant does not serve alcohol."}
+          {restaurant.hasBar ? "Bar menu is available at this restaurant for dine-in." : "This family restaurant does not serve alcohol."}
         </p>
       </div>
     </main>

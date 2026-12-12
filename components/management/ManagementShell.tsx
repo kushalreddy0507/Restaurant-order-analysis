@@ -52,7 +52,7 @@ export function ManagementShell({ children, restaurant, orderType, activeSection
       <header className="mg-topbar flex items-center justify-between bg-white">
         <div className="mg-header-context flex min-w-0 flex-1 items-center gap-3 md:gap-6">
           <button className="mg-brand" onClick={leaveRestaurant} aria-label="Change restaurant">
-            <span className="mg-brand-mark" aria-hidden="true">{isCustomer ? "m" : <Store size={18} />}</span>
+            <span className="mg-brand-mark" aria-hidden="true"><Store size={18} /></span>
             <span><strong>mise<span>.</span></strong><small>RESTAURANT STUDIO</small></span>
           </button>
           <div className="mg-location"><div className="mg-location-details"><MapPin size={15} /><span>{restaurant.name}</span><i>·</i><span>{restaurant.city}</span><button onClick={leaveRestaurant}>Change</button></div><span className="mg-service-chip"><span className="mg-live-dot" />{modeLabel}</span></div>

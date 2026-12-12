@@ -5,7 +5,7 @@ import { MiseStories } from "./MiseStories";
 import styles from "./welcome.module.css";
 
 export const metadata: Metadata = {
-  title: "Mise Restaurant Studio",
+  title: "Choose how to sign in | Mise Restaurant Studio",
   description: "Reserve a table, order a meal, or open your restaurant’s management workspace.",
 };
 
@@ -29,14 +29,19 @@ export default function EntryPage() {
         </picture>
 
         <div className={styles.welcome}>
-          <h1>There’s a place<br /> <em>at the table.</em></h1>
-          <p>Find a table, order something good, or run the restaurant behind it all.</p>
+          <span className="mg-kicker">RESTAURANT STUDIO</span>
+          <h1>Welcome to Mise</h1>
+          <p className="mg-auth-detail">Choose a workspace to get started.</p>
           <nav className={styles.actions} aria-label="Choose your workspace">
-            <Link className={styles.primary} href="/management/sign-in">
-              <Utensils size={17} aria-hidden="true" /> Customer sign-in <ArrowRight size={16} aria-hidden="true" />
+            <Link className={`mg-btn mg-entry-choice ${styles.primary}`} href="/management/sign-in" aria-labelledby="customer-entry-title" aria-describedby="customer-entry-summary">
+              <Utensils size={18} aria-hidden="true" />
+              <span><strong id="customer-entry-title">Customer sign-in</strong><small id="customer-entry-summary">Order food, book a table, or view your orders.</small></span>
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link className={styles.secondary} href="/management/manager-entry">
-              <ChartNoAxesColumn size={17} aria-hidden="true" /> Manager workspace <ArrowRight size={16} aria-hidden="true" />
+            <Link className={`mg-btn mg-entry-choice ${styles.secondary}`} href="/management/manager-entry" aria-labelledby="manager-entry-title" aria-describedby="manager-entry-summary">
+              <ChartNoAxesColumn size={18} aria-hidden="true" />
+              <span><strong id="manager-entry-title">Manager workspace</strong><small id="manager-entry-summary">Try the demo or sign in for live data.</small></span>
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </nav>
         </div>
