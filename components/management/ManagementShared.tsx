@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import clsx from "clsx";
 import { ArrowRight, Check, CircleAlert, Heart, Leaf, Wine } from "lucide-react";
 import type { MenuItem } from "@/lib/management/model";
+import { dishPhotoStyle } from "./dish-photography";
 
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
   return <section className={clsx("mg-panel", className)}>{children}</section>;
@@ -39,7 +40,7 @@ export function ItemCard({ item, countSold, ribbon, countInCart = 0, isFavourite
   return (
     <article className={`mg-item-card ${outOfStock ? "is-out-of-stock" : ""}`}>
       <div className="mg-item-art">
-        <span className="mg-item-emoji" aria-hidden="true">{item.emoji}</span>
+        <span className="mg-item-photo" role="img" aria-label={`${item.name} photo`} style={dishPhotoStyle(item.name, item.category)} />
         <button className={`mg-heart ${isFavourite ? "is-active" : ""}`} onClick={onToggleFavourite} aria-label={isFavourite ? "Remove from favourites" : "Add to favourites"}>
           <Heart size={17} fill={isFavourite ? "currentColor" : "none"} />
         </button>

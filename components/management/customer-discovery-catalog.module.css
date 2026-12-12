@@ -45,7 +45,8 @@
 .recipeTools .filterRow button { border-color: #4e4e42; color: #e2dfd5; }
 .recipeTools .filterRow button:hover, .recipeTools .filterRow button:focus-visible, .recipeTools .filterRow button.activeFilter { border-color: #d5b772; background: #d5b772; color: #1c1d18; }
 .recipeGrid { display: grid; max-width: 1120px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin-inline: auto; }
-.recipeCard { border: 1px solid #3b3c32; background: #23241e; padding: 17px; }
+.recipeCard { overflow: hidden; border: 1px solid #3b3c32; background: #23241e; padding: 17px; }
+.recipePhoto { height: 174px; margin: -17px -17px 15px; background-repeat: no-repeat; }
 .recipeCardHead { display: flex; justify-content: space-between; gap: 8px; color: #d5b772; font-size: .58rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 .recipeCard h3 { margin: 14px 0 7px; color: #f4f0e6; font: 400 1.28rem/1.2 Georgia, serif; }
 .recipeCard > p { min-height: 49px; margin: 0 0 12px; color: #c2c0b8; font-size: .77rem; line-height: 1.55; }
