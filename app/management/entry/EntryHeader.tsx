@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Menu, Search, ShoppingBag, X } from "lucide-react";
+import { ArrowUpRight, ChartNoAxesColumn, ChevronDown, Menu, Search, ShoppingBag, Utensils, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import styles from "./welcome.module.css";
@@ -16,7 +16,7 @@ const links = [
   { label: "Features", href: "#features", description: "Manager workspace, orders and revenue analytics" },
 ];
 
-type Panel = "navigation" | "language" | "cart" | "search" | "login";
+type Panel = "navigation" | "language" | "cart" | "search";
 
 export function EntryHeader() {
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -25,6 +25,9 @@ export function EntryHeader() {
   const navigation = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
+  const loginButton = useRef<HTMLButtonElement>(null);
+  const loginDialog = useRef<HTMLDialogElement>(null);
+  const customerLink = useRef<HTMLAnchorElement>(null);
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const results = links.filter(({ label, description }) => words.every((word) => `${label} ${description}`.toLowerCase().includes(word)));
 
@@ -56,6 +59,12 @@ export function EntryHeader() {
     setPanel(panel === next ? null : next);
   }
 
+  function openLogin() {
+    setPanel(null);
+    loginDialog.current?.showModal();
+    customerLink.current?.focus();
+  }
+
   return (
     <header ref={header} className={styles.header}>
       <div className={styles.headerInner}>
@@ -76,7 +85,7 @@ export function EntryHeader() {
           <button type="button" className={styles.utility} onClick={(event) => toggle("search", event)} aria-label="Search" aria-expanded={panel === "search"} aria-controls="mise-search">
             <Search size={18} aria-hidden="true" />
           </button>
-          <button type="button" className={`${styles.utility} ${styles.login}`} onClick={(event) => toggle("login", event)} aria-expanded={panel === "login"} aria-controls="mise-login">
+          <button ref={loginButton} type="button" className={`${styles.utility} ${styles.login}`} onClick={openLogin} aria-haspopup="dialog" aria-controls="mise-login">
             Login <ChevronDown size={14} aria-hidden="true" />
           </button>
           <button type="button" className={`${styles.utility} ${styles.menuToggle}`} onClick={(event) => toggle("navigation", event)} aria-label={panel === "navigation" ? "Close navigation" : "Open navigation"} aria-expanded={panel === "navigation"} aria-controls="mise-navigation">
@@ -84,10 +93,33 @@ export function EntryHeader() {
           </button>
         </div>
 
-        <div id="mise-login" className={styles.panel} hidden={panel !== "login"}>
-          <Link href="/management/sign-in" onClick={() => setPanel(null)}>Customer sign-in</Link>
-          <Link href="/management/manager-entry" onClick={() => setPanel(null)}>Manager workspace</Link>
-        </div>
+        <dialog
+          id="mise-login"
+          ref={loginDialog}
+          className={styles.loginDialog}
+          aria-labelledby="mise-login-title"
+          onClose={() => loginButton.current?.focus()}
+          onClick={(event) => { if (event.target === event.currentTarget) loginDialog.current?.close(); }}
+        >
+          <div className={styles.loginContent}>
+            <div className={styles.loginHeading}>
+              <h2 id="mise-login-title">Choose how to sign in</h2>
+              <button type="button" className={styles.utility} aria-label="Close sign-in choices" onClick={() => loginDialog.current?.close()}><X size={22} aria-hidden="true" /></button>
+            </div>
+            <div className={styles.loginChoices}>
+              <Link ref={customerLink} href="/management/sign-in" aria-labelledby="mise-customer-title" aria-describedby="mise-customer-detail" onClick={() => loginDialog.current?.close()}>
+                <Utensils size={22} aria-hidden="true" />
+                <span><strong id="mise-customer-title">Customer</strong><small id="mise-customer-detail">Book a table or order food.</small></span>
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </Link>
+              <Link href="/management/sign-in?next=%2Fmanagement%2Fmanager" aria-labelledby="mise-manager-title" aria-describedby="mise-manager-detail" onClick={() => loginDialog.current?.close()}>
+                <ChartNoAxesColumn size={22} aria-hidden="true" />
+                <span><strong id="mise-manager-title">Manager</strong><small id="mise-manager-detail">Manage your restaurant.</small></span>
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </dialog>
         <div id="mise-language" className={styles.panel} hidden={panel !== "language"}>
           <span className={styles.panelLabel}>Language</span>
           <button type="button" onClick={() => { setPanel(null); trigger.current?.focus(); }} aria-current="true">English</button>

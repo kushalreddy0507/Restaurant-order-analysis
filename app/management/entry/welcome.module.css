@@ -1,19 +1,4 @@
-@font-face {
-  font-family: "Barlow Condensed";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/mise/barlow-condensed-600.woff2") format("woff2");
-}
-
 .page {
-  --entry-background: #0e0e0d;
-  --entry-surface: #191815;
-  --entry-text: #faf8f3;
-  --entry-muted: #c3bdb3;
-  --entry-accent: #e7c58f;
-  --entry-line: #443e36;
-  --entry-display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
   --entry-frame: min(100% - clamp(36px, 9vw, 140px), 1280px);
   min-height: 100svh;
   background: var(--entry-background);
@@ -71,7 +56,41 @@
 }
 .utility[aria-expanded="true"] { color: var(--entry-accent); }
 .login { padding-inline: 13px; border-color: var(--entry-line); }
-.login:hover, .login[aria-expanded="true"] { border-color: var(--entry-accent); }
+.login:hover { border-color: var(--entry-accent); }
+.loginDialog {
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 28px), 460px);
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--entry-line);
+  border-radius: 12px;
+  background: var(--entry-surface);
+  color: var(--entry-text);
+  box-shadow: 0 24px 80px #0009;
+}
+.loginDialog::backdrop { background: #090807c9; }
+.loginContent { padding: clamp(18px, 4vw, 28px); }
+.loginHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.loginHeading h2 { margin: 0; color: var(--entry-text); font: 600 clamp(1.75rem, 5vw, 2.45rem)/1 var(--entry-display); text-transform: uppercase; }
+.loginChoices { display: grid; gap: 10px; }
+.loginChoices a {
+  display: grid;
+  min-height: 70px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--entry-line);
+  border-radius: 8px;
+  background: var(--entry-background);
+  color: var(--entry-accent);
+  text-decoration: none;
+}
+.loginChoices a:hover { border-color: var(--entry-accent); }
+.loginChoices strong { display: block; color: var(--entry-text); font-size: 1rem; }
+.loginChoices small { display: block; margin-top: 3px; color: var(--entry-muted); font-size: 0.82rem; }
 .menuToggle, .shortLanguage { display: none; }
 .panel {
   position: absolute;

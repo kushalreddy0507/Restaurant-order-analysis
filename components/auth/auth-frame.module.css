@@ -1,0 +1,59 @@
+.shell {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 100svh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  background: var(--entry-background);
+  color: var(--entry-text);
+  color-scheme: dark;
+}
+
+.shell :is(a, button):focus-visible { outline: 2px solid var(--entry-accent); outline-offset: 4px; }
+.header { display: flex; width: min(100% - 40px, 1280px); min-height: 68px; align-items: center; justify-content: space-between; gap: 14px; margin-inline: auto; border-bottom: 1px solid var(--entry-line); }
+.brand { color: var(--entry-text); font: 600 2.2rem/1 var(--font-display, Georgia, serif); letter-spacing: -0.07em; text-decoration: none; }
+.brand span, .homeLink:hover { color: var(--entry-accent); }
+.homeLink { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; color: var(--entry-muted); font-size: 0.85rem; text-decoration: none; }
+.formCard {
+  width: min(100% - 32px, 400px);
+  place-self: center;
+  padding: clamp(18px, 4vw, 24px);
+  margin-block: 24px;
+  border: 1px solid var(--entry-line);
+  border-radius: 12px;
+  background: var(--entry-background);
+  box-shadow: 0 18px 56px #0006;
+}
+.formCard h1 { margin: 0; color: var(--entry-text); font: 600 clamp(2.15rem, 5vw, 2.85rem)/1 var(--entry-display); text-align: center; text-transform: uppercase; text-wrap: balance; }
+.detail { margin: 8px 0 0; color: var(--entry-muted); font-size: 0.875rem; line-height: 1.55; text-align: center; text-wrap: balance; }
+.photo { position: absolute; z-index: -1; inset: 0; overflow: hidden; }
+.photo img { object-fit: cover; object-position: center 60%; }
+.photo::after { position: absolute; inset: 0; background: linear-gradient(180deg, #0e0e0de8 0%, #0e0e0d85 50%, #0e0e0dac 100%); content: ""; }
+
+.shell :global(.mg-auth-form) { gap: 10px; margin-top: 16px; }
+.shell :global(.mg-auth-field) { gap: 4px; color: var(--entry-text); font-size: 0.875rem; }
+.shell :global(.mg-auth-input) { min-height: 46px; border-color: #716657; border-radius: 8px; background: var(--entry-surface); color: var(--entry-muted); }
+.shell :global(.mg-auth-input:focus-within) { border-color: var(--entry-accent); box-shadow: 0 0 0 2px #e7c58f2b; }
+.shell :global(.mg-auth-input input) { min-height: 44px; color: var(--entry-text); font-size: 1rem; }
+.shell :global(.mg-auth-input input::placeholder) { color: var(--entry-muted); }
+.shell :global(.mg-auth-input > svg) { flex: none; }
+.shell :global(.mg-auth-submit) { min-height: 46px; border-color: var(--entry-accent); border-radius: 8px; background: var(--entry-accent); color: #17130e; }
+.shell :global(.mg-auth-submit:hover:not(:disabled)) { background: #f6d7a7; color: #17130e; }
+.shell :global(.mg-auth-inline) { margin-top: -3px; }
+.shell :global(.mg-auth-switch) { margin-top: 10px; color: var(--entry-muted); text-align: center; }
+.shell :global(.mg-auth-switch a), .shell :global(.mg-auth-inline a) { color: var(--entry-accent); text-decoration: underline; text-underline-offset: 3px; }
+.shell :global(.mg-auth-notice.error) { border-color: #a05349; background: #3c211d; color: #ffd1cb; }
+.shell :global(.mg-auth-notice.success) { border-color: #52745e; background: #182b21; color: #c7efd4; }
+.shell :global(.mg-demo-code-note) { margin-top: 16px; border-color: var(--entry-line); background: var(--entry-surface); color: var(--entry-muted); }
+.shell :global(.mg-demo-code-note p), .shell :global(.mg-demo-code-note strong) { color: var(--entry-text); }
+.shell :global(.mg-demo-code-note button) { border-color: #716657; background: var(--entry-background); color: var(--entry-accent); }
+
+.passwordToggle { display: grid; min-width: 44px; min-height: 44px; flex: none; place-items: center; margin-inline-end: -8px; border: 0; border-radius: 6px; background: transparent; color: var(--entry-muted); cursor: pointer; }
+.passwordToggle:hover { color: var(--entry-accent); }
+
+@media (max-width: 720px) {
+  .photo { display: none; }
+  .header { min-height: 60px; }
+  .formCard { margin-block: 16px; background: var(--entry-surface); }
+}

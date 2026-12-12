@@ -38,7 +38,7 @@ export function ManagerEntry() {
 
   if (opened) return <ManagerDemo onExit={() => { setOpened(false); setCode(""); }} />;
 
-  return <AuthFrame eyebrow="MANAGER ACCESS" title="Open the manager workspace" detail="Try revenue, customers, menus, orders, and payments with a sample restaurant group.">
+  return <AuthFrame title="Manager demo" detail="Explore menus, orders, and revenue with sample data.">
     <div className="mg-demo-code-note">
       <p id="demo-code-hint">Demo restaurant code <strong className="font-mono">{DEMO_RESTAURANT_CODE}</strong></p>
       <button className="mg-btn mg-btn-ghost" type="button" onClick={useDemoCode}>Use demo code</button>
@@ -49,6 +49,5 @@ export function ManagerEntry() {
       <button ref={openButton} className="mg-auth-submit" type="submit">Open manager demo</button>
     </form>
     <p className="mg-auth-switch"><Link href="/management/sign-in?next=%2Fmanagement%2Fmanager">Sign in to live management</Link></p>
-    <p className="mg-auth-switch"><Link href="/management/entry">Back to sign-in options</Link></p>
   </AuthFrame>;
 }
