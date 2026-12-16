@@ -8,6 +8,8 @@ type Actor = { userId: string; role: Role; name: string };
 type BookingInput = { restaurantId: string; tableId: string; partySize: number; date: string; time: string; guestName?: string };
 
 const NO_SHOW_SWEEP_INTERVAL_MS = 30_000;
+const OPENING_MINUTE = 11 * 60;
+const LAST_SEATING_MINUTE = 22 * 60;
 const lastSweepByScope = new Map<string, number>();
 
 function noShowCutoff() {
@@ -31,6 +33,7 @@ function offsetMinutes() {
 }
 
 export function parseRestaurantLocalTime(date: string, time: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) throw new HttpError(400, "BOOKING_TIME_INVALID", "Provide a valid date and time.");
   const [year, month, day] = date.split("-").map(Number);
   const [hour, minute] = time.split(":").map(Number);
   if (!year || !month || !day || !Number.isInteger(hour) || !Number.isInteger(minute) || hour > 23 || minute > 59) throw new HttpError(400, "BOOKING_TIME_INVALID", "Provide a valid date and time.");
@@ -38,6 +41,19 @@ export function parseRestaurantLocalTime(date: string, time: string) {
   if (calendarDate.getUTCFullYear() !== year || calendarDate.getUTCMonth() !== month - 1 || calendarDate.getUTCDate() !== day) throw new HttpError(400, "BOOKING_TIME_INVALID", "Provide a valid calendar date.");
   const local = Date.UTC(year, month - 1, day, hour, minute);
   return new Date(local - offsetMinutes() * 60_000);
+}
+
+export function validateReservationSlot(date: string, time: string) {
+  const startAt = parseRestaurantLocalTime(date, time);
+  const [hour, minute] = time.split(":").map(Number);
+  const minuteOfDay = hour * 60 + minute;
+  if (minute % 30 !== 0 || minuteOfDay < OPENING_MINUTE || minuteOfDay > LAST_SEATING_MINUTE) {
+    throw new HttpError(400, "BOOKING_OUTSIDE_HOURS", "Choose a reservation time between 11:00 and 22:00 in 30-minute steps.");
+  }
+  if (startAt.getTime() < Date.now()) {
+    throw new HttpError(400, "BOOKING_IN_PAST", "Choose a future time for the reservation.");
+  }
+  return startAt;
 }
 
 function restaurantTimeFields(value: Date) {
@@ -67,7 +83,7 @@ export async function releaseNoShows() {
 export async function availableTables(input: { restaurantId: string; date: string; time: string; partySize: number; excludeReservationId?: string }) {
   const restaurant = await resolveRestaurant(input.restaurantId);
   if (!restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
-  const startAt = parseRestaurantLocalTime(input.date, input.time);
+  const startAt = validateReservationSlot(input.date, input.time);
   const endAt = new Date(startAt.getTime() + RESERVATION_SLOT_MINUTES * 60_000);
   const cutoff = noShowCutoff();
 
@@ -110,8 +126,7 @@ export async function listReservations(actor: Actor, restaurantKey: string | und
 export async function createReservation(actor: Actor, input: BookingInput) {
   const restaurant = await resolveRestaurant(input.restaurantId);
   if (!restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
-  const startAt = parseRestaurantLocalTime(input.date, input.time);
-  if (startAt.getTime() < Date.now() - 5 * 60_000) throw new HttpError(400, "BOOKING_IN_PAST", "Choose a future time for the reservation.");
+  const startAt = validateReservationSlot(input.date, input.time);
   const endAt = new Date(startAt.getTime() + RESERVATION_SLOT_MINUTES * 60_000);
   const cutoff = noShowCutoff();
 
@@ -167,8 +182,7 @@ export async function updateReservation(actor: Actor, id: string, input: Partial
   const restaurant = input.restaurantId ? await resolveRestaurant(input.restaurantId) : existing.restaurant;
   if (!restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
   const currentLocalTime = restaurantTimeFields(existing.startAt);
-  const startAt = input.date || input.time ? parseRestaurantLocalTime(input.date ?? currentLocalTime.date, input.time ?? currentLocalTime.time) : existing.startAt;
-  if (startAt.getTime() < Date.now() - 5 * 60_000) throw new HttpError(400, "BOOKING_IN_PAST", "Choose a future time for the reservation.");
+  const startAt = validateReservationSlot(input.date ?? currentLocalTime.date, input.time ?? currentLocalTime.time);
   const endAt = new Date(startAt.getTime() + RESERVATION_SLOT_MINUTES * 60_000);
   const tableId = input.tableId ?? existing.tableId;
   const partySize = input.partySize ?? existing.partySize;

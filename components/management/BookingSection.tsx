@@ -63,11 +63,13 @@ export function BookingSection({ restaurantId, tables, reservations, activeReser
   const restaurantReservations = reservations.filter((reservation) => reservation.restaurantId === restaurantId && !["CANCELLED", "NO_SHOW"].includes(reservation.status)).sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`));
 
   const isSlotInPast = (candidateDate: string, candidateTime: string) => {
-    if (candidateDate !== todayKey) return false;
+    if (candidateDate < todayKey) return true;
+    if (candidateDate > todayKey) return false;
     const now = new Date();
     const [h, m] = candidateTime.split(":").map(Number);
     return h * 60 + m < now.getHours() * 60 + now.getMinutes() - 4;
   };
+  const invalidSlot = isSlotInPast(date, time) || !TIME_SLOTS.includes(time);
 
   useEffect(() => {
     let current = true;
@@ -92,7 +94,7 @@ export function BookingSection({ restaurantId, tables, reservations, activeReser
   }, [editing]);
 
   async function submitReservation() {
-    if (submitting || !guestName.trim() || !selectedTableId) return;
+    if (submitting || invalidSlot || !guestName.trim() || !available.some((table) => table.id === selectedTableId)) return;
     setSubmitting(true);
     try {
       const saved = await onReserve({ id: editing?.id, guestName: guestName.trim(), partySize, date, time, tableId: selectedTableId });
@@ -119,14 +121,16 @@ export function BookingSection({ restaurantId, tables, reservations, activeReser
       {message ? <div className="mg-inline-success"><Check size={15} /> {message}<button onClick={() => setMessage("")} aria-label="Dismiss"><X size={14} /></button></div> : null}
       <div className="mg-booking-layout">
         <Panel className="mg-booking-form"><PanelHeading title={editing ? "Change your booking" : "Find a table"} hint="Tell us a little about your visit." />
-          <div className="mg-booking-fields"><label><span>Guest name</span><input className="mg-input" value={guestName} onChange={(event) => setGuestName(event.target.value)} placeholder="Name for the reservation" /></label><label><span>Party size</span><select className="mg-input" value={partySize} onChange={(event) => setPartySize(Number(event.target.value))}>{[1,2,3,4,5,6,7,8].map((size) => <option key={size} value={size}>{size} {size === 1 ? "guest" : "guests"}</option>)}</select></label><label><span>Date</span><input className="mg-input" type="date" min={todayKey} value={date} onChange={(event) => {
+          <div className="mg-booking-fields"><label><span>Guest name</span><input className="mg-input" value={guestName} onChange={(event) => setGuestName(event.target.value)} placeholder="Name for the reservation" /></label><label><span>Party size</span><select className="mg-input" value={partySize} onChange={(event) => { setPartySize(Number(event.target.value)); setAvailable([]); setSelectedTableId(""); }}>{[1,2,3,4,5,6,7,8].map((size) => <option key={size} value={size}>{size} {size === 1 ? "guest" : "guests"}</option>)}</select></label><label><span>Date</span><input className="mg-input" type="date" min={todayKey} value={date} onChange={(event) => {
             const nextDate = event.target.value;
             setDate(nextDate);
+            setAvailable([]);
+            setSelectedTableId("");
             if (nextDate === todayKey && isSlotInPast(nextDate, time)) {
               const nextValid = TIME_SLOTS.find((slot) => !isSlotInPast(nextDate, slot));
               if (nextValid) setTime(nextValid);
             }
-          }} /></label><label><span>Time</span><select className="mg-input" value={time} onChange={(event) => setTime(event.target.value)}>{TIME_SLOTS.map((value) => { const past = isSlotInPast(date, value); return <option key={value} value={value} disabled={past}>{new Date(`2000-01-01T${value}:00`).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}{past ? " (Past)" : ""}</option>; })}</select></label></div>
+          }} /></label><label><span>Time</span><select className="mg-input" value={time} onChange={(event) => { setTime(event.target.value); setAvailable([]); setSelectedTableId(""); }}>{TIME_SLOTS.map((value) => { const past = isSlotInPast(date, value); return <option key={value} value={value} disabled={past}>{new Date(`2000-01-01T${value}:00`).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}{past ? " (Past)" : ""}</option>; })}</select></label></div>
           <div className="mg-availability-header"><div><strong>Table layout</strong><small>{available.length} table{available.length === 1 ? "" : "s"} fit your party at this time</small>{availabilityError ? <small className="mg-out">{availabilityError}</small> : null}</div><span><i className="mg-table-dot free" /> Available <i className="mg-table-dot reserved" /> Reserved</span></div>
           <div className="mg-table-layout">{tables.filter((table) => table.restaurantId === restaurantId).map((table) => {
             const reserved = getTableReservation(table.id, reservations, restaurantId, date, time);
@@ -134,7 +138,7 @@ export function BookingSection({ restaurantId, tables, reservations, activeReser
             const status = reserved?.status === "OCCUPIED" ? "Occupied" : reserved ? "Reserved" : isAvailable ? "Available" : "Too small";
             return <button key={table.id} className={`mg-table-tile ${isAvailable ? "available" : reserved?.status === "OCCUPIED" ? "occupied" : reserved ? "reserved" : "too-small"} ${selectedTableId === table.id ? "selected" : ""}`} onClick={() => isAvailable && setSelectedTableId(table.id)} disabled={!isAvailable}><span className="mg-table-surface">{table.label}</span><span><Users size={12} /> {table.capacity} seats</span><small>{status}</small></button>;
           })}</div>
-          <div className="mg-booking-footer">{editing ? <button className="mg-btn mg-btn-ghost" onClick={cancelEditing}>Cancel editing</button> : <span><Clock3 size={14} /> Reservations include a 90-minute seating window.</span>}<button className="mg-btn mg-btn-primary" onClick={submitReservation} disabled={submitting || !guestName.trim() || !selectedTableId}>{submitting ? "Reserving…" : editing ? "Save changes" : "Confirm reservation"}<ArrowRight size={15} /></button></div>
+          <div className="mg-booking-footer">{editing ? <button className="mg-btn mg-btn-ghost" onClick={cancelEditing}>Cancel editing</button> : <span><Clock3 size={14} /> Reservations include a 90-minute seating window.</span>}<button className="mg-btn mg-btn-primary" onClick={submitReservation} disabled={submitting || invalidSlot || !guestName.trim() || !available.some((table) => table.id === selectedTableId)}>{submitting ? "Reserving…" : editing ? "Save changes" : "Confirm reservation"}<ArrowRight size={15} /></button></div>
         </Panel>
           <Panel className="mg-reservations-panel"><PanelHeading title="Your bookings" hint="Manage upcoming visits." />{restaurantReservations.length ? <div className="mg-reservation-list">{restaurantReservations.map((reservation) => <div className="mg-reservation-row" key={reservation.id}><span className="mg-reservation-calendar"><span>{new Date(`${reservation.date}T12:00:00`).toLocaleDateString("en-IN", { month: "short" }).toUpperCase()}</span><strong>{new Date(`${reservation.date}T12:00:00`).getDate()}</strong></span><div className="mg-reservation-copy"><strong>{reservation.guestName}</strong><small>{reservation.time} · {reservation.partySize} guests · {reservation.tableLabel ?? reservation.tableId.slice(-3)}</small><small className="mg-booking-id">{reservation.bookingCode ?? reservation.id}</small></div><div className="mg-reservation-actions"><StatusPill tone={reservation.status === "OCCUPIED" ? "purple" : "green"}>{reservation.status === "OCCUPIED" ? "Seated" : "Reserved"}</StatusPill>{reservation.status === "RESERVED" ? <><button onClick={() => setEditing(reservation)} aria-label={`Edit ${reservation.bookingCode ?? reservation.id}`}><Edit3 size={14} /></button><button onClick={() => onCancel(reservation.id)} aria-label={`Cancel ${reservation.bookingCode ?? reservation.id}`}><X size={14} /></button>{canManageReservations ? <button className="mg-seat-btn" onClick={() => onSeat(reservation.id)}>Seat guest</button> : null}</> : null}</div></div>)}</div> : <div className="mg-empty mg-reservation-empty"><span>⌂</span><strong>No bookings yet</strong><small>Once you reserve a table, you’ll be able to manage it here.</small></div>}</Panel>
       </div>

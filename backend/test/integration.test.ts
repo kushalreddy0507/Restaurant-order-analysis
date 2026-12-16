@@ -48,12 +48,12 @@ test("PostgreSQL auth, reservation conflict, and stock deduction flows", { skip:
 
     const offsetMatch = /^([+-])([0-9]{2}):([0-9]{2})$/.exec(process.env.RESTAURANT_UTC_OFFSET ?? "+05:30");
     const offset = offsetMatch ? (offsetMatch[1] === "-" ? -1 : 1) * (Number(offsetMatch[2]) * 60 + Number(offsetMatch[3])) : 330;
-    const local = new Date(Date.now() + 3 * 60 * 60_000 + offset * 60_000);
-    const date = local.toISOString().slice(0, 10);
-    const time = local.toISOString().slice(11, 16);
-    const overlapLocal = new Date(local.getTime() + 30 * 60_000);
-    const overlappingDate = overlapLocal.toISOString().slice(0, 10);
-    const overlappingTime = overlapLocal.toISOString().slice(11, 16);
+    const localTomorrow = new Date(Date.now() + offset * 60_000);
+    localTomorrow.setUTCDate(localTomorrow.getUTCDate() + 1);
+    const date = localTomorrow.toISOString().slice(0, 10);
+    const time = "19:00";
+    const overlappingDate = date;
+    const overlappingTime = "19:30";
     const firstReservation = await createReservation(
       { userId: customer.user.id, role: Role.CUSTOMER, name: customer.user.name },
       { restaurantId: slug, tableId: table.id, partySize: 2, date, time },
