@@ -1,8 +1,9 @@
 import SAMPLE_FIXTURE from "./sample-data.json";
+import { classicRecipes } from "./classic-recipes";
 
 export type RecipeCategory = "Breakfast" | "Starters" | "Mains" | "Plant-based" | "Desserts" | "Drinks";
 
-type RecipeContent = {
+export type RecipeContent = {
   id: string;
   title: string;
   category: RecipeCategory;
@@ -113,7 +114,7 @@ for (const item of SAMPLE_FIXTURE.menuItems) {
   offersByTitle.set(item.name, offers);
 }
 
-export const MISE_RECIPE_LIBRARY: MiseRecipe[] = [...originalRecipes, ...premiumMenuRecipes].map((recipe) => ({
+export const MISE_RECIPE_LIBRARY: MiseRecipe[] = [...originalRecipes, ...classicRecipes, ...premiumMenuRecipes].map((recipe) => ({
   ...recipe,
   offers: offersByTitle.get(recipe.title) ?? [],
 }));
