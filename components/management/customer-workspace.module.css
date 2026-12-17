@@ -96,9 +96,6 @@
 }
 
 .customer :global(.mg-item-art) {
-  width: 100%;
-  height: clamp(112px, 10vw, 150px);
-  aspect-ratio: auto;
   background: radial-gradient(ellipse at 50% 53%, var(--white), transparent 75%), var(--cream);
 }
 .customer :global(.mg-item-title-row h3) {
