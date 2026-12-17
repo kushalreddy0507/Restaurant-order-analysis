@@ -35,6 +35,13 @@ function tomorrowKey() {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
+function recipeDuration(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  if (!hours) return `${minutes} min`;
+  return remainder ? `${hours} hr ${remainder} min` : `${hours} hr`;
+}
+
 function RecipePhoto({ recipe }: { recipe: MiseRecipe }) {
   const photo = dishPhoto(recipe.title);
   if (!photo) return null;
@@ -233,7 +240,7 @@ export function CustomerDiscoveryCatalog({ customerName, restaurants, onSelectBr
         {filteredRecipes.length ? <div className={styles.recipeGrid}>
           {filteredRecipes.map((recipe) => <article className={styles.recipeCard} key={recipe.id}>
             <RecipePhoto recipe={recipe} />
-            <div className={styles.recipeCardHead}><span>{recipe.category}</span><span>{recipe.minutes} min</span></div>
+            <div className={styles.recipeCardHead}><span>{recipe.category}</span><span>{recipeDuration(recipe.minutes)}</span></div>
             <h3>{recipe.title}</h3><p>{recipe.description}</p>
             <RecipeOrderLink recipe={recipe} restaurants={restaurants} onSelectBranch={onSelectBranch} />
             <details><summary>Ingredients &amp; method</summary><strong>Ingredients</strong><ul>{recipe.ingredients.map((ingredient) => <li key={ingredient}>{ingredient}</li>)}</ul><strong>Method</strong><ol>{recipe.method.map((step) => <li key={step}>{step}</li>)}</ol></details>
