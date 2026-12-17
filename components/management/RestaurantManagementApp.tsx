@@ -71,6 +71,7 @@ export default function RestaurantManagementApp() {
   const [restaurantLoad, setRestaurantLoad] = useState<{ restaurant: Restaurant; state: RestaurantLoadStatus } | null>(null);
   const [liveEventsEnabled, setLiveEventsEnabled] = useState(true);
   const [section, setSection] = useState<AppSection>("menu");
+  const [menuQuery, setMenuQuery] = useState("");
   const [dashboardRange, setDashboardRange] = useState(initialRange);
   const [feedback, setFeedback] = useState("");
 
@@ -308,7 +309,14 @@ export default function RestaurantManagementApp() {
     setSection(type === "DINE_IN" ? "reservation" : "menu");
   }
 
+  function changeSection(next: AppSection) {
+    // Keep a recipe selection through the dine-in booking step.
+    if (next !== section && !(section === "reservation" && next === "menu")) setMenuQuery("");
+    setSection(next);
+  }
+
   function changeRestaurant() {
+    setMenuQuery("");
     restaurantLoadId.current += 1;
     setRestaurantLoad(null);
     updateState((current) => ({ ...current, selectedRestaurantId: null, orderType: null, activeReservationId: null, cart: {} }));
@@ -318,6 +326,7 @@ export default function RestaurantManagementApp() {
   }
 
   function startCustomerVisit() {
+    setMenuQuery("");
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ selectedRestaurantId: null, orderType: null }));
     restaurantLoadId.current += 1;
     setRestaurantLoad(null);
@@ -518,7 +527,7 @@ export default function RestaurantManagementApp() {
     branchLoadError={loadError}
     onRetryBranches={() => void loadData()}
     onChooseRestaurant={startCustomerVisit}
-    onSelectBranch={(choice) => { setShowCustomerWelcome(false); void chooseRestaurant(choice); }}
+    onSelectBranch={(choice, dish) => { setMenuQuery(dish ?? ""); setShowCustomerWelcome(false); void chooseRestaurant(choice); }}
     onLogout={() => void signOut()}
   />;
   if (!ready || !state) {
@@ -541,9 +550,9 @@ export default function RestaurantManagementApp() {
   const tableReservation = activeReservation ? `${activeReservation.bookingCode ?? activeReservation.id} · ${activeReservation.time}` : undefined;
   const viewForSection = section === "customer-favourites" ? "customer-favourites" : section === "specials" ? "specials" : section === "my-favourites" ? "my-favourites" : "menu";
 
-  return <ManagementShell restaurant={restaurant} orderType={state.orderType} activeSection={section} cartCount={Object.values(state.cart).reduce((sum, count) => sum + count, 0)} role={user!.role} userName={user!.name} onSection={setSection} onChangeRestaurant={changeRestaurant} onLogout={() => void signOut()} reservationLabel={tableReservation}>
+  return <ManagementShell restaurant={restaurant} orderType={state.orderType} activeSection={section} cartCount={Object.values(state.cart).reduce((sum, count) => sum + count, 0)} role={user!.role} userName={user!.name} onSection={changeSection} onChangeRestaurant={changeRestaurant} onLogout={() => void signOut()} reservationLabel={tableReservation}>
     {section === "reservation" ? <BookingSection restaurantId={restaurant.id} tables={tables} reservations={state.reservations} activeReservationId={state.activeReservationId} canManageReservations={isStaff} onReserve={reserveTable} onCancel={cancelReservation} onSeat={seatReservation} onContinue={() => setSection("menu")} /> : null}
-    {["menu", "customer-favourites", "specials", "my-favourites"].includes(section) ? <MenuSection items={restaurantItems} view={viewForSection} soldCounts={menuSoldCounts} favourites={state.favourites} onToggleFavourite={(itemId) => void toggleFavourite(itemId)} onAdd={addToCart} hasBar={restaurant.hasBar} cart={state.cart} onRemove={removeFromCart} cartTotal={cartTotal} onCheckout={() => setSection("orders")} checkoutBusy={placingOrder} orderType={state.orderType} hasActiveReservation={Boolean(activeReservation)} customerFavouriteIds={customerFavouriteIds} specialItemIds={visibleSpecialItemIds} isCustomer={user?.role === "CUSTOMER"} /> : null}
+    {["menu", "customer-favourites", "specials", "my-favourites"].includes(section) ? <MenuSection items={restaurantItems} query={menuQuery} setQuery={setMenuQuery} view={viewForSection} soldCounts={menuSoldCounts} favourites={state.favourites} onToggleFavourite={(itemId) => void toggleFavourite(itemId)} onAdd={addToCart} hasBar={restaurant.hasBar} cart={state.cart} onRemove={removeFromCart} cartTotal={cartTotal} onCheckout={() => setSection("orders")} checkoutBusy={placingOrder} orderType={state.orderType} hasActiveReservation={Boolean(activeReservation)} customerFavouriteIds={customerFavouriteIds} specialItemIds={visibleSpecialItemIds} isCustomer={user?.role === "CUSTOMER"} /> : null}
     {section === "orders" ? <OrdersSection key={restaurant.id} restaurantId={restaurant.id} state={state} currentItems={restaurantItems} cartTotal={cartTotal} canManageOrders={isStaff} canSelectCustomer={canManageStudio} canRequestRefund={user?.role === "CUSTOMER"} onAdd={addToCart} onRemove={removeFromCart} onCheckout={placeOrder} checkoutBusy={placingOrder} onAdvance={(id) => void advanceOrder(id)} onCancel={(id) => void cancelOrder(id)} onRequestRefund={(orderId, itemId, reason) => void requestRefund(orderId, itemId, reason)} onOrderEdit={orderItemsSaved} /> : null}
     {section === "recipe-suggestions" && canManageStudio ? <RoleRoute allow={["ADMIN", "MANAGER"]}><RecipeSuggestionsSection /></RoleRoute> : null}
     {section === "dashboard" && isAdmin ? <RoleRoute allow={["ADMIN"]}><DashboardSection state={state} restaurantId={restaurant.id} range={dashboardRange} onRange={setDashboardRange} onRefund={(itemId) => void refundOneUnit(itemId)} onDownload={downloadDataset} refundRequests={refundRequests} onReviewRefund={(id, status) => void reviewRefund(id, status)} apiData={dashboardData} analyticsLoading={dashboardLoading} analyticsError={dashboardError} /></RoleRoute> : null}

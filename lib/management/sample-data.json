@@ -3321,6 +3321,1910 @@
       "isVeg": false,
       "isBar": true,
       "emoji": "🍸"
+    },
+    {
+      "id": "R01-I051",
+      "restaurantId": "R01",
+      "name": "Herby tomatoes on toast",
+      "description": "Juicy tomatoes, soft cheese and garden herbs over crisp sourdough.",
+      "category": "Breakfast",
+      "price": 330,
+      "costPrice": 112,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍅"
+    },
+    {
+      "id": "R01-I052",
+      "restaurantId": "R01",
+      "name": "Masala soft-scrambled eggs",
+      "description": "Soft eggs with warming spice, coriander and buttered toast.",
+      "category": "Breakfast",
+      "price": 295,
+      "costPrice": 100,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍳"
+    },
+    {
+      "id": "R01-I053",
+      "restaurantId": "R01",
+      "name": "Lemon breakfast potatoes",
+      "description": "Golden potatoes with lemon, garlic and a little smoked paprika.",
+      "category": "Breakfast",
+      "price": 240,
+      "costPrice": 82,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥔"
+    },
+    {
+      "id": "R01-I054",
+      "restaurantId": "R01",
+      "name": "Warm berry oat bowl",
+      "description": "Creamy oats topped with warm berries, seeds and honey.",
+      "category": "Breakfast",
+      "price": 350,
+      "costPrice": 119,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥣"
+    },
+    {
+      "id": "R01-I055",
+      "restaurantId": "R01",
+      "name": "Roasted pumpkin and coconut soup",
+      "description": "Silky roast pumpkin with coconut, ginger and lime.",
+      "category": "Starters",
+      "price": 310,
+      "costPrice": 105,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥣"
+    },
+    {
+      "id": "R01-I056",
+      "restaurantId": "R01",
+      "name": "Crispy spiced cauliflower",
+      "description": "Roasted florets with a cool lemon-yoghurt dip.",
+      "category": "Starters",
+      "price": 320,
+      "costPrice": 109,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥦"
+    },
+    {
+      "id": "R01-I057",
+      "restaurantId": "R01",
+      "name": "Mango and charred corn salsa",
+      "description": "Sweet mango, warm corn, lime and fresh chilli.",
+      "category": "Starters",
+      "price": 280,
+      "costPrice": 95,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🌽"
+    },
+    {
+      "id": "R01-I058",
+      "restaurantId": "R01",
+      "name": "Garlic butter mushrooms",
+      "description": "Browned mushrooms with thyme and toasted country bread.",
+      "category": "Starters",
+      "price": 340,
+      "costPrice": 116,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R01-I059",
+      "restaurantId": "R01",
+      "name": "Lemon and herb roast chicken",
+      "description": "A simple roast with crisp skin, lemon and rosemary.",
+      "category": "Mains",
+      "price": 620,
+      "costPrice": 211,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍗"
+    },
+    {
+      "id": "R01-I060",
+      "restaurantId": "R01",
+      "name": "Tomato butter paneer",
+      "description": "Paneer in a mellow tomato sauce with ginger and warm spices.",
+      "category": "Mains",
+      "price": 360,
+      "costPrice": 122,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍛"
+    },
+    {
+      "id": "R01-I061",
+      "restaurantId": "R01",
+      "name": "Miso-glazed salmon",
+      "description": "Sweet-savoury salmon with sesame greens and rice.",
+      "category": "Mains",
+      "price": 1380,
+      "costPrice": 469,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🐟"
+    },
+    {
+      "id": "R01-I062",
+      "restaurantId": "R01",
+      "name": "Wild mushroom risotto",
+      "description": "Creamy rice with browned mushrooms, thyme and parmesan.",
+      "category": "Mains",
+      "price": 820,
+      "costPrice": 279,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R01-I063",
+      "restaurantId": "R01",
+      "name": "Coconut chickpea curry",
+      "description": "Chickpeas simmered with coconut, tomato and spinach.",
+      "category": "Mains",
+      "price": 350,
+      "costPrice": 119,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍛"
+    },
+    {
+      "id": "R01-I064",
+      "restaurantId": "R01",
+      "name": "Lamb kofta with mint yoghurt",
+      "description": "Spiced lamb skewers with cool mint yoghurt and flatbread.",
+      "category": "Mains",
+      "price": 760,
+      "costPrice": 258,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍢"
+    },
+    {
+      "id": "R01-I065",
+      "restaurantId": "R01",
+      "name": "Roast vegetable grain bowl",
+      "description": "Seasonal vegetables, grains and tahini-lemon dressing.",
+      "category": "Healthy",
+      "price": 420,
+      "costPrice": 143,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥗"
+    },
+    {
+      "id": "R01-I066",
+      "restaurantId": "R01",
+      "name": "Crispy tofu rice bowl",
+      "description": "Golden tofu, crunchy vegetables and sesame-soy dressing.",
+      "category": "Healthy",
+      "price": 440,
+      "costPrice": 150,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R01-I067",
+      "restaurantId": "R01",
+      "name": "Lemon dill orzo",
+      "description": "Bright orzo with peas, dill and a little crumbled feta.",
+      "category": "Mains",
+      "price": 480,
+      "costPrice": 163,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍋"
+    },
+    {
+      "id": "R01-I068",
+      "restaurantId": "R01",
+      "name": "Spinach and feta filo pie",
+      "description": "Crisp filo layered around spinach, herbs and salty feta.",
+      "category": "Mains",
+      "price": 450,
+      "costPrice": 153,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🥧"
+    },
+    {
+      "id": "R01-I069",
+      "restaurantId": "R01",
+      "name": "Tomato and cheddar toastie",
+      "description": "A crisp, buttery sandwich with sharp cheddar and tomato relish.",
+      "category": "Mains",
+      "price": 290,
+      "costPrice": 99,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥪"
+    },
+    {
+      "id": "R01-I070",
+      "restaurantId": "R01",
+      "name": "Cardamom rice pudding",
+      "description": "Slow-cooked rice with cardamom, pistachio and orange.",
+      "category": "Desserts",
+      "price": 260,
+      "costPrice": 88,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R01-I071",
+      "restaurantId": "R01",
+      "name": "Chocolate olive-oil cake",
+      "description": "A tender dark chocolate cake with a glossy olive-oil finish.",
+      "category": "Desserts",
+      "price": 390,
+      "costPrice": 133,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍰"
+    },
+    {
+      "id": "R01-I072",
+      "restaurantId": "R01",
+      "name": "Cinnamon apple crumble",
+      "description": "Soft baked apples under a buttery oat and cinnamon topping.",
+      "category": "Desserts",
+      "price": 330,
+      "costPrice": 112,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍏"
+    },
+    {
+      "id": "R01-I073",
+      "restaurantId": "R01",
+      "name": "Mango coconut sorbet",
+      "description": "A quick frozen mango treat with coconut and lime.",
+      "category": "Desserts",
+      "price": 280,
+      "costPrice": 95,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥭"
+    },
+    {
+      "id": "R01-I074",
+      "restaurantId": "R01",
+      "name": "No-bake berry cheesecake pots",
+      "description": "Creamy vanilla filling layered with berries and biscuit crumbs.",
+      "category": "Desserts",
+      "price": 350,
+      "costPrice": 119,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍓"
+    },
+    {
+      "id": "R01-I075",
+      "restaurantId": "R01",
+      "name": "Fresh mint lemonade",
+      "description": "A bright house-style lemonade with mint and crushed ice.",
+      "category": "Drinks",
+      "price": 160,
+      "costPrice": 54,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍋"
+    },
+    {
+      "id": "R01-I076",
+      "restaurantId": "R01",
+      "name": "Ginger and spice tea",
+      "description": "A warming pot with fresh ginger, cinnamon and black tea.",
+      "category": "Drinks",
+      "price": 140,
+      "costPrice": 48,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍵"
+    },
+    {
+      "id": "R01-I077",
+      "restaurantId": "R01",
+      "name": "Cucumber lime cooler",
+      "description": "Cucumber, lime and sparkling water for a crisp alcohol-free drink.",
+      "category": "Drinks",
+      "price": 180,
+      "costPrice": 61,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥒"
+    },
+    {
+      "id": "R01-I078",
+      "restaurantId": "R01",
+      "name": "Cinnamon hot chocolate",
+      "description": "Dark chocolate melted into warm milk with cinnamon.",
+      "category": "Drinks",
+      "price": 240,
+      "costPrice": 82,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "☕"
+    },
+    {
+      "id": "R02-I051",
+      "restaurantId": "R02",
+      "name": "Herby tomatoes on toast",
+      "description": "Juicy tomatoes, soft cheese and garden herbs over crisp sourdough.",
+      "category": "Breakfast",
+      "price": 330,
+      "costPrice": 112,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍅"
+    },
+    {
+      "id": "R02-I052",
+      "restaurantId": "R02",
+      "name": "Masala soft-scrambled eggs",
+      "description": "Soft eggs with warming spice, coriander and buttered toast.",
+      "category": "Breakfast",
+      "price": 295,
+      "costPrice": 100,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍳"
+    },
+    {
+      "id": "R02-I053",
+      "restaurantId": "R02",
+      "name": "Lemon breakfast potatoes",
+      "description": "Golden potatoes with lemon, garlic and a little smoked paprika.",
+      "category": "Breakfast",
+      "price": 240,
+      "costPrice": 82,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥔"
+    },
+    {
+      "id": "R02-I054",
+      "restaurantId": "R02",
+      "name": "Warm berry oat bowl",
+      "description": "Creamy oats topped with warm berries, seeds and honey.",
+      "category": "Breakfast",
+      "price": 350,
+      "costPrice": 119,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥣"
+    },
+    {
+      "id": "R02-I055",
+      "restaurantId": "R02",
+      "name": "Roasted pumpkin and coconut soup",
+      "description": "Silky roast pumpkin with coconut, ginger and lime.",
+      "category": "Starters",
+      "price": 310,
+      "costPrice": 105,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥣"
+    },
+    {
+      "id": "R02-I056",
+      "restaurantId": "R02",
+      "name": "Crispy spiced cauliflower",
+      "description": "Roasted florets with a cool lemon-yoghurt dip.",
+      "category": "Starters",
+      "price": 320,
+      "costPrice": 109,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥦"
+    },
+    {
+      "id": "R02-I057",
+      "restaurantId": "R02",
+      "name": "Mango and charred corn salsa",
+      "description": "Sweet mango, warm corn, lime and fresh chilli.",
+      "category": "Starters",
+      "price": 280,
+      "costPrice": 95,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🌽"
+    },
+    {
+      "id": "R02-I058",
+      "restaurantId": "R02",
+      "name": "Garlic butter mushrooms",
+      "description": "Browned mushrooms with thyme and toasted country bread.",
+      "category": "Starters",
+      "price": 340,
+      "costPrice": 116,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R02-I059",
+      "restaurantId": "R02",
+      "name": "Lemon and herb roast chicken",
+      "description": "A simple roast with crisp skin, lemon and rosemary.",
+      "category": "Mains",
+      "price": 620,
+      "costPrice": 211,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍗"
+    },
+    {
+      "id": "R02-I060",
+      "restaurantId": "R02",
+      "name": "Tomato butter paneer",
+      "description": "Paneer in a mellow tomato sauce with ginger and warm spices.",
+      "category": "Mains",
+      "price": 360,
+      "costPrice": 122,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍛"
+    },
+    {
+      "id": "R02-I061",
+      "restaurantId": "R02",
+      "name": "Miso-glazed salmon",
+      "description": "Sweet-savoury salmon with sesame greens and rice.",
+      "category": "Mains",
+      "price": 1380,
+      "costPrice": 469,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🐟"
+    },
+    {
+      "id": "R02-I062",
+      "restaurantId": "R02",
+      "name": "Wild mushroom risotto",
+      "description": "Creamy rice with browned mushrooms, thyme and parmesan.",
+      "category": "Mains",
+      "price": 820,
+      "costPrice": 279,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R02-I063",
+      "restaurantId": "R02",
+      "name": "Coconut chickpea curry",
+      "description": "Chickpeas simmered with coconut, tomato and spinach.",
+      "category": "Mains",
+      "price": 350,
+      "costPrice": 119,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍛"
+    },
+    {
+      "id": "R02-I064",
+      "restaurantId": "R02",
+      "name": "Lamb kofta with mint yoghurt",
+      "description": "Spiced lamb skewers with cool mint yoghurt and flatbread.",
+      "category": "Mains",
+      "price": 760,
+      "costPrice": 258,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍢"
+    },
+    {
+      "id": "R02-I065",
+      "restaurantId": "R02",
+      "name": "Roast vegetable grain bowl",
+      "description": "Seasonal vegetables, grains and tahini-lemon dressing.",
+      "category": "Healthy",
+      "price": 420,
+      "costPrice": 143,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥗"
+    },
+    {
+      "id": "R02-I066",
+      "restaurantId": "R02",
+      "name": "Crispy tofu rice bowl",
+      "description": "Golden tofu, crunchy vegetables and sesame-soy dressing.",
+      "category": "Healthy",
+      "price": 440,
+      "costPrice": 150,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R02-I067",
+      "restaurantId": "R02",
+      "name": "Lemon dill orzo",
+      "description": "Bright orzo with peas, dill and a little crumbled feta.",
+      "category": "Mains",
+      "price": 480,
+      "costPrice": 163,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍋"
+    },
+    {
+      "id": "R02-I068",
+      "restaurantId": "R02",
+      "name": "Spinach and feta filo pie",
+      "description": "Crisp filo layered around spinach, herbs and salty feta.",
+      "category": "Mains",
+      "price": 450,
+      "costPrice": 153,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🥧"
+    },
+    {
+      "id": "R02-I069",
+      "restaurantId": "R02",
+      "name": "Tomato and cheddar toastie",
+      "description": "A crisp, buttery sandwich with sharp cheddar and tomato relish.",
+      "category": "Mains",
+      "price": 290,
+      "costPrice": 99,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥪"
+    },
+    {
+      "id": "R02-I070",
+      "restaurantId": "R02",
+      "name": "Cardamom rice pudding",
+      "description": "Slow-cooked rice with cardamom, pistachio and orange.",
+      "category": "Desserts",
+      "price": 260,
+      "costPrice": 88,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R02-I071",
+      "restaurantId": "R02",
+      "name": "Chocolate olive-oil cake",
+      "description": "A tender dark chocolate cake with a glossy olive-oil finish.",
+      "category": "Desserts",
+      "price": 390,
+      "costPrice": 133,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍰"
+    },
+    {
+      "id": "R02-I072",
+      "restaurantId": "R02",
+      "name": "Cinnamon apple crumble",
+      "description": "Soft baked apples under a buttery oat and cinnamon topping.",
+      "category": "Desserts",
+      "price": 330,
+      "costPrice": 112,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍏"
+    },
+    {
+      "id": "R02-I073",
+      "restaurantId": "R02",
+      "name": "Mango coconut sorbet",
+      "description": "A quick frozen mango treat with coconut and lime.",
+      "category": "Desserts",
+      "price": 280,
+      "costPrice": 95,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥭"
+    },
+    {
+      "id": "R02-I074",
+      "restaurantId": "R02",
+      "name": "No-bake berry cheesecake pots",
+      "description": "Creamy vanilla filling layered with berries and biscuit crumbs.",
+      "category": "Desserts",
+      "price": 350,
+      "costPrice": 119,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍓"
+    },
+    {
+      "id": "R02-I075",
+      "restaurantId": "R02",
+      "name": "Fresh mint lemonade",
+      "description": "A bright house-style lemonade with mint and crushed ice.",
+      "category": "Drinks",
+      "price": 160,
+      "costPrice": 54,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍋"
+    },
+    {
+      "id": "R02-I076",
+      "restaurantId": "R02",
+      "name": "Ginger and spice tea",
+      "description": "A warming pot with fresh ginger, cinnamon and black tea.",
+      "category": "Drinks",
+      "price": 140,
+      "costPrice": 48,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍵"
+    },
+    {
+      "id": "R02-I077",
+      "restaurantId": "R02",
+      "name": "Cucumber lime cooler",
+      "description": "Cucumber, lime and sparkling water for a crisp alcohol-free drink.",
+      "category": "Drinks",
+      "price": 180,
+      "costPrice": 61,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥒"
+    },
+    {
+      "id": "R02-I078",
+      "restaurantId": "R02",
+      "name": "Cinnamon hot chocolate",
+      "description": "Dark chocolate melted into warm milk with cinnamon.",
+      "category": "Drinks",
+      "price": 240,
+      "costPrice": 82,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "☕"
+    },
+    {
+      "id": "R03-I051",
+      "restaurantId": "R03",
+      "name": "Herby tomatoes on toast",
+      "description": "Juicy tomatoes, soft cheese and garden herbs over crisp sourdough.",
+      "category": "Breakfast",
+      "price": 330,
+      "costPrice": 112,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍅"
+    },
+    {
+      "id": "R03-I052",
+      "restaurantId": "R03",
+      "name": "Masala soft-scrambled eggs",
+      "description": "Soft eggs with warming spice, coriander and buttered toast.",
+      "category": "Breakfast",
+      "price": 295,
+      "costPrice": 100,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍳"
+    },
+    {
+      "id": "R03-I053",
+      "restaurantId": "R03",
+      "name": "Lemon breakfast potatoes",
+      "description": "Golden potatoes with lemon, garlic and a little smoked paprika.",
+      "category": "Breakfast",
+      "price": 240,
+      "costPrice": 82,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥔"
+    },
+    {
+      "id": "R03-I054",
+      "restaurantId": "R03",
+      "name": "Warm berry oat bowl",
+      "description": "Creamy oats topped with warm berries, seeds and honey.",
+      "category": "Breakfast",
+      "price": 350,
+      "costPrice": 119,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥣"
+    },
+    {
+      "id": "R03-I055",
+      "restaurantId": "R03",
+      "name": "Roasted pumpkin and coconut soup",
+      "description": "Silky roast pumpkin with coconut, ginger and lime.",
+      "category": "Starters",
+      "price": 310,
+      "costPrice": 105,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥣"
+    },
+    {
+      "id": "R03-I056",
+      "restaurantId": "R03",
+      "name": "Crispy spiced cauliflower",
+      "description": "Roasted florets with a cool lemon-yoghurt dip.",
+      "category": "Starters",
+      "price": 320,
+      "costPrice": 109,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥦"
+    },
+    {
+      "id": "R03-I057",
+      "restaurantId": "R03",
+      "name": "Mango and charred corn salsa",
+      "description": "Sweet mango, warm corn, lime and fresh chilli.",
+      "category": "Starters",
+      "price": 280,
+      "costPrice": 95,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🌽"
+    },
+    {
+      "id": "R03-I058",
+      "restaurantId": "R03",
+      "name": "Garlic butter mushrooms",
+      "description": "Browned mushrooms with thyme and toasted country bread.",
+      "category": "Starters",
+      "price": 340,
+      "costPrice": 116,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R03-I059",
+      "restaurantId": "R03",
+      "name": "Lemon and herb roast chicken",
+      "description": "A simple roast with crisp skin, lemon and rosemary.",
+      "category": "Mains",
+      "price": 620,
+      "costPrice": 211,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍗"
+    },
+    {
+      "id": "R03-I060",
+      "restaurantId": "R03",
+      "name": "Tomato butter paneer",
+      "description": "Paneer in a mellow tomato sauce with ginger and warm spices.",
+      "category": "Mains",
+      "price": 360,
+      "costPrice": 122,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍛"
+    },
+    {
+      "id": "R03-I061",
+      "restaurantId": "R03",
+      "name": "Miso-glazed salmon",
+      "description": "Sweet-savoury salmon with sesame greens and rice.",
+      "category": "Mains",
+      "price": 1380,
+      "costPrice": 469,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🐟"
+    },
+    {
+      "id": "R03-I062",
+      "restaurantId": "R03",
+      "name": "Wild mushroom risotto",
+      "description": "Creamy rice with browned mushrooms, thyme and parmesan.",
+      "category": "Mains",
+      "price": 820,
+      "costPrice": 279,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R03-I063",
+      "restaurantId": "R03",
+      "name": "Coconut chickpea curry",
+      "description": "Chickpeas simmered with coconut, tomato and spinach.",
+      "category": "Mains",
+      "price": 350,
+      "costPrice": 119,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍛"
+    },
+    {
+      "id": "R03-I064",
+      "restaurantId": "R03",
+      "name": "Lamb kofta with mint yoghurt",
+      "description": "Spiced lamb skewers with cool mint yoghurt and flatbread.",
+      "category": "Mains",
+      "price": 760,
+      "costPrice": 258,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍢"
+    },
+    {
+      "id": "R03-I065",
+      "restaurantId": "R03",
+      "name": "Roast vegetable grain bowl",
+      "description": "Seasonal vegetables, grains and tahini-lemon dressing.",
+      "category": "Healthy",
+      "price": 420,
+      "costPrice": 143,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥗"
+    },
+    {
+      "id": "R03-I066",
+      "restaurantId": "R03",
+      "name": "Crispy tofu rice bowl",
+      "description": "Golden tofu, crunchy vegetables and sesame-soy dressing.",
+      "category": "Healthy",
+      "price": 440,
+      "costPrice": 150,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R03-I067",
+      "restaurantId": "R03",
+      "name": "Lemon dill orzo",
+      "description": "Bright orzo with peas, dill and a little crumbled feta.",
+      "category": "Mains",
+      "price": 480,
+      "costPrice": 163,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍋"
+    },
+    {
+      "id": "R03-I068",
+      "restaurantId": "R03",
+      "name": "Spinach and feta filo pie",
+      "description": "Crisp filo layered around spinach, herbs and salty feta.",
+      "category": "Mains",
+      "price": 450,
+      "costPrice": 153,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🥧"
+    },
+    {
+      "id": "R03-I069",
+      "restaurantId": "R03",
+      "name": "Tomato and cheddar toastie",
+      "description": "A crisp, buttery sandwich with sharp cheddar and tomato relish.",
+      "category": "Mains",
+      "price": 290,
+      "costPrice": 99,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥪"
+    },
+    {
+      "id": "R03-I070",
+      "restaurantId": "R03",
+      "name": "Cardamom rice pudding",
+      "description": "Slow-cooked rice with cardamom, pistachio and orange.",
+      "category": "Desserts",
+      "price": 260,
+      "costPrice": 88,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R03-I071",
+      "restaurantId": "R03",
+      "name": "Chocolate olive-oil cake",
+      "description": "A tender dark chocolate cake with a glossy olive-oil finish.",
+      "category": "Desserts",
+      "price": 390,
+      "costPrice": 133,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍰"
+    },
+    {
+      "id": "R03-I072",
+      "restaurantId": "R03",
+      "name": "Cinnamon apple crumble",
+      "description": "Soft baked apples under a buttery oat and cinnamon topping.",
+      "category": "Desserts",
+      "price": 330,
+      "costPrice": 112,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍏"
+    },
+    {
+      "id": "R03-I073",
+      "restaurantId": "R03",
+      "name": "Mango coconut sorbet",
+      "description": "A quick frozen mango treat with coconut and lime.",
+      "category": "Desserts",
+      "price": 280,
+      "costPrice": 95,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥭"
+    },
+    {
+      "id": "R03-I074",
+      "restaurantId": "R03",
+      "name": "No-bake berry cheesecake pots",
+      "description": "Creamy vanilla filling layered with berries and biscuit crumbs.",
+      "category": "Desserts",
+      "price": 350,
+      "costPrice": 119,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍓"
+    },
+    {
+      "id": "R03-I075",
+      "restaurantId": "R03",
+      "name": "Fresh mint lemonade",
+      "description": "A bright house-style lemonade with mint and crushed ice.",
+      "category": "Drinks",
+      "price": 160,
+      "costPrice": 54,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍋"
+    },
+    {
+      "id": "R03-I076",
+      "restaurantId": "R03",
+      "name": "Ginger and spice tea",
+      "description": "A warming pot with fresh ginger, cinnamon and black tea.",
+      "category": "Drinks",
+      "price": 140,
+      "costPrice": 48,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍵"
+    },
+    {
+      "id": "R03-I077",
+      "restaurantId": "R03",
+      "name": "Cucumber lime cooler",
+      "description": "Cucumber, lime and sparkling water for a crisp alcohol-free drink.",
+      "category": "Drinks",
+      "price": 180,
+      "costPrice": 61,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥒"
+    },
+    {
+      "id": "R03-I078",
+      "restaurantId": "R03",
+      "name": "Cinnamon hot chocolate",
+      "description": "Dark chocolate melted into warm milk with cinnamon.",
+      "category": "Drinks",
+      "price": 240,
+      "costPrice": 82,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "☕"
+    },
+    {
+      "id": "R04-I051",
+      "restaurantId": "R04",
+      "name": "Herby tomatoes on toast",
+      "description": "Juicy tomatoes, soft cheese and garden herbs over crisp sourdough.",
+      "category": "Breakfast",
+      "price": 330,
+      "costPrice": 112,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍅"
+    },
+    {
+      "id": "R04-I052",
+      "restaurantId": "R04",
+      "name": "Masala soft-scrambled eggs",
+      "description": "Soft eggs with warming spice, coriander and buttered toast.",
+      "category": "Breakfast",
+      "price": 295,
+      "costPrice": 100,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍳"
+    },
+    {
+      "id": "R04-I053",
+      "restaurantId": "R04",
+      "name": "Lemon breakfast potatoes",
+      "description": "Golden potatoes with lemon, garlic and a little smoked paprika.",
+      "category": "Breakfast",
+      "price": 240,
+      "costPrice": 82,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥔"
+    },
+    {
+      "id": "R04-I054",
+      "restaurantId": "R04",
+      "name": "Warm berry oat bowl",
+      "description": "Creamy oats topped with warm berries, seeds and honey.",
+      "category": "Breakfast",
+      "price": 350,
+      "costPrice": 119,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥣"
+    },
+    {
+      "id": "R04-I055",
+      "restaurantId": "R04",
+      "name": "Roasted pumpkin and coconut soup",
+      "description": "Silky roast pumpkin with coconut, ginger and lime.",
+      "category": "Starters",
+      "price": 310,
+      "costPrice": 105,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥣"
+    },
+    {
+      "id": "R04-I056",
+      "restaurantId": "R04",
+      "name": "Crispy spiced cauliflower",
+      "description": "Roasted florets with a cool lemon-yoghurt dip.",
+      "category": "Starters",
+      "price": 320,
+      "costPrice": 109,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥦"
+    },
+    {
+      "id": "R04-I057",
+      "restaurantId": "R04",
+      "name": "Mango and charred corn salsa",
+      "description": "Sweet mango, warm corn, lime and fresh chilli.",
+      "category": "Starters",
+      "price": 280,
+      "costPrice": 95,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🌽"
+    },
+    {
+      "id": "R04-I058",
+      "restaurantId": "R04",
+      "name": "Garlic butter mushrooms",
+      "description": "Browned mushrooms with thyme and toasted country bread.",
+      "category": "Starters",
+      "price": 340,
+      "costPrice": 116,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R04-I059",
+      "restaurantId": "R04",
+      "name": "Lemon and herb roast chicken",
+      "description": "A simple roast with crisp skin, lemon and rosemary.",
+      "category": "Mains",
+      "price": 620,
+      "costPrice": 211,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍗"
+    },
+    {
+      "id": "R04-I060",
+      "restaurantId": "R04",
+      "name": "Tomato butter paneer",
+      "description": "Paneer in a mellow tomato sauce with ginger and warm spices.",
+      "category": "Mains",
+      "price": 360,
+      "costPrice": 122,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍛"
+    },
+    {
+      "id": "R04-I061",
+      "restaurantId": "R04",
+      "name": "Miso-glazed salmon",
+      "description": "Sweet-savoury salmon with sesame greens and rice.",
+      "category": "Mains",
+      "price": 1380,
+      "costPrice": 469,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🐟"
+    },
+    {
+      "id": "R04-I062",
+      "restaurantId": "R04",
+      "name": "Wild mushroom risotto",
+      "description": "Creamy rice with browned mushrooms, thyme and parmesan.",
+      "category": "Mains",
+      "price": 820,
+      "costPrice": 279,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍄"
+    },
+    {
+      "id": "R04-I063",
+      "restaurantId": "R04",
+      "name": "Coconut chickpea curry",
+      "description": "Chickpeas simmered with coconut, tomato and spinach.",
+      "category": "Mains",
+      "price": 350,
+      "costPrice": 119,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍛"
+    },
+    {
+      "id": "R04-I064",
+      "restaurantId": "R04",
+      "name": "Lamb kofta with mint yoghurt",
+      "description": "Spiced lamb skewers with cool mint yoghurt and flatbread.",
+      "category": "Mains",
+      "price": 760,
+      "costPrice": 258,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍢"
+    },
+    {
+      "id": "R04-I065",
+      "restaurantId": "R04",
+      "name": "Roast vegetable grain bowl",
+      "description": "Seasonal vegetables, grains and tahini-lemon dressing.",
+      "category": "Healthy",
+      "price": 420,
+      "costPrice": 143,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥗"
+    },
+    {
+      "id": "R04-I066",
+      "restaurantId": "R04",
+      "name": "Crispy tofu rice bowl",
+      "description": "Golden tofu, crunchy vegetables and sesame-soy dressing.",
+      "category": "Healthy",
+      "price": 440,
+      "costPrice": 150,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R04-I067",
+      "restaurantId": "R04",
+      "name": "Lemon dill orzo",
+      "description": "Bright orzo with peas, dill and a little crumbled feta.",
+      "category": "Mains",
+      "price": 480,
+      "costPrice": 163,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍋"
+    },
+    {
+      "id": "R04-I068",
+      "restaurantId": "R04",
+      "name": "Spinach and feta filo pie",
+      "description": "Crisp filo layered around spinach, herbs and salty feta.",
+      "category": "Mains",
+      "price": 450,
+      "costPrice": 153,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🥧"
+    },
+    {
+      "id": "R04-I069",
+      "restaurantId": "R04",
+      "name": "Tomato and cheddar toastie",
+      "description": "A crisp, buttery sandwich with sharp cheddar and tomato relish.",
+      "category": "Mains",
+      "price": 290,
+      "costPrice": 99,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥪"
+    },
+    {
+      "id": "R04-I070",
+      "restaurantId": "R04",
+      "name": "Cardamom rice pudding",
+      "description": "Slow-cooked rice with cardamom, pistachio and orange.",
+      "category": "Desserts",
+      "price": 260,
+      "costPrice": 88,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍚"
+    },
+    {
+      "id": "R04-I071",
+      "restaurantId": "R04",
+      "name": "Chocolate olive-oil cake",
+      "description": "A tender dark chocolate cake with a glossy olive-oil finish.",
+      "category": "Desserts",
+      "price": 390,
+      "costPrice": 133,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": false,
+      "isBar": false,
+      "emoji": "🍰"
+    },
+    {
+      "id": "R04-I072",
+      "restaurantId": "R04",
+      "name": "Cinnamon apple crumble",
+      "description": "Soft baked apples under a buttery oat and cinnamon topping.",
+      "category": "Desserts",
+      "price": 330,
+      "costPrice": 112,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍏"
+    },
+    {
+      "id": "R04-I073",
+      "restaurantId": "R04",
+      "name": "Mango coconut sorbet",
+      "description": "A quick frozen mango treat with coconut and lime.",
+      "category": "Desserts",
+      "price": 280,
+      "costPrice": 95,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥭"
+    },
+    {
+      "id": "R04-I074",
+      "restaurantId": "R04",
+      "name": "No-bake berry cheesecake pots",
+      "description": "Creamy vanilla filling layered with berries and biscuit crumbs.",
+      "category": "Desserts",
+      "price": 350,
+      "costPrice": 119,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍓"
+    },
+    {
+      "id": "R04-I075",
+      "restaurantId": "R04",
+      "name": "Fresh mint lemonade",
+      "description": "A bright house-style lemonade with mint and crushed ice.",
+      "category": "Drinks",
+      "price": 160,
+      "costPrice": 54,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍋"
+    },
+    {
+      "id": "R04-I076",
+      "restaurantId": "R04",
+      "name": "Ginger and spice tea",
+      "description": "A warming pot with fresh ginger, cinnamon and black tea.",
+      "category": "Drinks",
+      "price": 140,
+      "costPrice": 48,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🍵"
+    },
+    {
+      "id": "R04-I077",
+      "restaurantId": "R04",
+      "name": "Cucumber lime cooler",
+      "description": "Cucumber, lime and sparkling water for a crisp alcohol-free drink.",
+      "category": "Drinks",
+      "price": 180,
+      "costPrice": 61,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "🥒"
+    },
+    {
+      "id": "R04-I078",
+      "restaurantId": "R04",
+      "name": "Cinnamon hot chocolate",
+      "description": "Dark chocolate melted into warm milk with cinnamon.",
+      "category": "Drinks",
+      "price": 240,
+      "costPrice": 82,
+      "stockQuantity": 30,
+      "openingStock": 30,
+      "tags": [
+        "Mise Kitchen"
+      ],
+      "isVeg": true,
+      "isBar": false,
+      "emoji": "☕"
     }
   ]
 }

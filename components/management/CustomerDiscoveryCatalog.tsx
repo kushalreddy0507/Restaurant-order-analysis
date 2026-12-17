@@ -39,7 +39,7 @@ function RecipePhoto({ recipe }: { recipe: MiseRecipe }) {
   const photo = dishPhoto(recipe.title);
   if (!photo) return null;
   return (
-    <div className={recipe.menuItemId ? `${styles.recipePhoto} ${styles.menuPortrait}` : styles.recipePhoto}>
+    <div className={styles.recipePhoto}>
       <Image src={photo} alt={recipe.title} fill unoptimized loading="lazy" />
       <DishPhotoCredit name={recipe.title} className={styles.photoCreditOverlay} />
     </div>
@@ -52,7 +52,34 @@ function DishPhotoCredit({ name, className }: { name: string; className: string 
   return <div className={className}><a href={credit.sourceUrl} target="_blank" rel="noreferrer" title={`${credit.title} · ${credit.creator}`}>Photo: {credit.creator}</a>{credit.licenseUrl ? <a href={credit.licenseUrl} target="_blank" rel="noreferrer" title={credit.license}>{credit.licenseLabel}</a> : <span>{credit.licenseLabel}</span>}</div>;
 }
 
-export function CustomerDiscoveryCatalog({ customerName, restaurants, onChooseRestaurant, onSelectBranch }: { customerName: string; restaurants: Restaurant[]; onChooseRestaurant: () => void; onSelectBranch: (restaurant: Restaurant) => void }) {
+type BranchSelection = {
+  restaurants: Restaurant[];
+  onSelectBranch: (restaurant: Restaurant, dish?: string) => void;
+};
+
+function RecipeOrderLink({ recipe, restaurants, onSelectBranch }: BranchSelection & { recipe: MiseRecipe }) {
+  const [branchId, setBranchId] = useState("");
+  const choices = recipe.offers.flatMap(({ restaurantId, price }) => {
+    const branch = restaurants.find((restaurant) => restaurant.id === restaurantId);
+    return branch ? [{ branch, price }] : [];
+  });
+  const selected = choices.find(({ branch }) => branch.id === branchId) ?? choices[0];
+  if (!selected) return null;
+  return (
+    <div className={styles.recipeOrderLink}>
+      {choices.length > 1 ? (
+        <select aria-label={`Branch for ${recipe.title}`} value={selected.branch.id} onChange={(event) => setBranchId(event.target.value)}>
+          {choices.map(({ branch, price }) => <option key={branch.id} value={branch.id}>{branch.name} · ₹{price}</option>)}
+        </select>
+      ) : <span>On the menu at {selected.branch.name} · ₹{selected.price}</span>}
+      <button type="button" onClick={() => onSelectBranch(selected.branch, recipe.title)}>
+        View dish on menu <ArrowRight size={15} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+export function CustomerDiscoveryCatalog({ customerName, restaurants, onSelectBranch }: BranchSelection & { customerName: string }) {
   const [merchandiseFilter, setMerchandiseFilter] = useState("All");
   const [savedGiftIdeas, setSavedGiftIdeas] = useState<string[]>([]);
   const [recipeSearch, setRecipeSearch] = useState("");
@@ -71,7 +98,7 @@ export function CustomerDiscoveryCatalog({ customerName, restaurants, onChooseRe
   const filteredRecipes = useMemo(() => {
     const search = recipeSearch.trim().toLowerCase();
     return MISE_RECIPE_LIBRARY.filter((recipe) => (recipeCategory === "All" || recipe.category === recipeCategory)
-      && (!search || `${recipe.title} ${recipe.description} ${recipe.restaurantName ?? ""} ${recipe.ingredients.join(" ")}`.toLowerCase().includes(search)));
+      && (!search || `${recipe.title} ${recipe.description} ${recipe.offers.map((offer) => offer.restaurantName).join(" ")} ${recipe.ingredients.join(" ")}`.toLowerCase().includes(search)));
   }, [recipeCategory, recipeSearch]);
 
   async function submitSuggestion(event: FormEvent<HTMLFormElement>) {
@@ -208,14 +235,7 @@ export function CustomerDiscoveryCatalog({ customerName, restaurants, onChooseRe
             <RecipePhoto recipe={recipe} />
             <div className={styles.recipeCardHead}><span>{recipe.category}</span><span>{recipe.minutes} min</span></div>
             <h3>{recipe.title}</h3><p>{recipe.description}</p>
-            {recipe.menuItemId ? <div className={styles.recipeOrderLink}>
-              <span>On the menu at {recipe.restaurantName} · ₹{recipe.menuPrice}</span>
-              <button type="button" onClick={() => {
-                const branch = restaurants.find((restaurant) => restaurant.name === recipe.restaurantName);
-                if (branch) onSelectBranch(branch);
-                else onChooseRestaurant();
-              }}>Explore this branch menu <ArrowRight size={15} aria-hidden="true" /></button>
-            </div> : null}
+            <RecipeOrderLink recipe={recipe} restaurants={restaurants} onSelectBranch={onSelectBranch} />
             <details><summary>Ingredients &amp; method</summary><strong>Ingredients</strong><ul>{recipe.ingredients.map((ingredient) => <li key={ingredient}>{ingredient}</li>)}</ul><strong>Method</strong><ol>{recipe.method.map((step) => <li key={step}>{step}</li>)}</ol></details>
           </article>)}
         </div> : <p className={styles.noRecipes}>No recipes match that search. Try another ingredient or choose “All”.</p>}

@@ -13,7 +13,7 @@ type CustomerWelcomeProps = {
   branchLoadError: string;
   onRetryBranches: () => void;
   onChooseRestaurant: () => void;
-  onSelectBranch: (restaurant: Restaurant) => void;
+  onSelectBranch: (restaurant: Restaurant, dish?: string) => void;
   onLogout: () => void;
 };
 
@@ -82,7 +82,7 @@ export function CustomerWelcome({ customerName, restaurants, branchesLoading, br
           ))}
         </div>
       </section>
-      <CustomerDiscoveryCatalog customerName={customerName} restaurants={restaurants} onChooseRestaurant={onChooseRestaurant} onSelectBranch={onSelectBranch} />
+      <CustomerDiscoveryCatalog customerName={customerName} restaurants={restaurants} onSelectBranch={onSelectBranch} />
 
       <section className={styles.momentsSection} id="moments" aria-labelledby="moments-title">
         <div className={styles.momentsPhoto} role="img" aria-label="A warm restaurant dining room" />

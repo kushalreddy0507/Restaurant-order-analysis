@@ -122,34 +122,34 @@ import itemPhoto120 from "@/app/management/food-photos/editorial/irani-chai-tres
 import itemPhoto121 from "@/app/management/food-photos/editorial/saffron-shikanji.webp";
 import itemPhoto122 from "@/app/management/food-photos/editorial/deccan-spice-old-fashioned.webp";
 import itemPhoto123 from "@/app/management/food-photos/editorial/nizami-rose-gin-fizz.webp";
-import itemPhoto124 from "@/app/management/food-photos/dishes/dishes-08.webp";
-import itemPhoto125 from "@/app/management/food-photos/dishes/dishes-02.webp";
-import itemPhoto126 from "@/app/management/food-photos/items/lemon-breakfast-potatoes.webp";
-import itemPhoto127 from "@/app/management/food-photos/dishes/dishes-24.webp";
-import itemPhoto128 from "@/app/management/food-photos/items/roasted-pumpkin-and-coconut-soup.webp";
-import itemPhoto129 from "@/app/management/food-photos/items/crispy-spiced-cauliflower.webp";
-import itemPhoto130 from "@/app/management/food-photos/items/mango-and-charred-corn-salsa.webp";
-import itemPhoto131 from "@/app/management/food-photos/items/garlic-butter-mushrooms.webp";
-import itemPhoto132 from "@/app/management/food-photos/items/lemon-and-herb-roast-chicken.webp";
-import itemPhoto133 from "@/app/management/food-photos/items/tomato-butter-paneer.webp";
-import itemPhoto134 from "@/app/management/food-photos/items/miso-glazed-salmon.webp";
-import itemPhoto135 from "@/app/management/food-photos/items/wild-mushroom-risotto.webp";
-import itemPhoto136 from "@/app/management/food-photos/items/coconut-chickpea-curry.webp";
-import itemPhoto137 from "@/app/management/food-photos/items/lamb-kofta-with-mint-yoghurt.webp";
-import itemPhoto138 from "@/app/management/food-photos/dishes/dishes-25.webp";
-import itemPhoto139 from "@/app/management/food-photos/items/crispy-tofu-rice-bowl.webp";
-import itemPhoto140 from "@/app/management/food-photos/items/lemon-dill-orzo.webp";
-import itemPhoto141 from "@/app/management/food-photos/items/spinach-and-feta-filo-pie.webp";
-import itemPhoto142 from "@/app/management/food-photos/items/tomato-and-cheddar-toastie.webp";
-import itemPhoto143 from "@/app/management/food-photos/items/cardamom-rice-pudding.webp";
-import itemPhoto144 from "@/app/management/food-photos/dishes/dishes-18.webp";
-import itemPhoto145 from "@/app/management/food-photos/items/cinnamon-apple-crumble.webp";
-import itemPhoto146 from "@/app/management/food-photos/items/mango-coconut-sorbet.webp";
-import itemPhoto147 from "@/app/management/food-photos/items/no-bake-berry-cheesecake-pots.webp";
-import itemPhoto148 from "@/app/management/food-photos/dishes/dishes-23.webp";
-import itemPhoto149 from "@/app/management/food-photos/items/ginger-and-spice-tea.webp";
-import itemPhoto150 from "@/app/management/food-photos/items/cucumber-lime-cooler.webp";
-import itemPhoto151 from "@/app/management/food-photos/items/cinnamon-hot-chocolate.webp";
+import itemPhoto124 from "@/app/management/food-photos/editorial/herby-tomatoes-on-toast.webp";
+import itemPhoto125 from "@/app/management/food-photos/editorial/masala-soft-scrambled-eggs.webp";
+import itemPhoto126 from "@/app/management/food-photos/editorial/lemon-breakfast-potatoes.webp";
+import itemPhoto127 from "@/app/management/food-photos/editorial/warm-berry-oat-bowl.webp";
+import itemPhoto128 from "@/app/management/food-photos/editorial/roasted-pumpkin-and-coconut-soup.webp";
+import itemPhoto129 from "@/app/management/food-photos/editorial/crispy-spiced-cauliflower.webp";
+import itemPhoto130 from "@/app/management/food-photos/editorial/mango-and-charred-corn-salsa.webp";
+import itemPhoto131 from "@/app/management/food-photos/editorial/garlic-butter-mushrooms.webp";
+import itemPhoto132 from "@/app/management/food-photos/editorial/lemon-and-herb-roast-chicken.webp";
+import itemPhoto133 from "@/app/management/food-photos/editorial/tomato-butter-paneer.webp";
+import itemPhoto134 from "@/app/management/food-photos/editorial/miso-glazed-salmon.webp";
+import itemPhoto135 from "@/app/management/food-photos/editorial/wild-mushroom-risotto.webp";
+import itemPhoto136 from "@/app/management/food-photos/editorial/coconut-chickpea-curry.webp";
+import itemPhoto137 from "@/app/management/food-photos/editorial/lamb-kofta-with-mint-yoghurt.webp";
+import itemPhoto138 from "@/app/management/food-photos/editorial/roast-vegetable-grain-bowl.webp";
+import itemPhoto139 from "@/app/management/food-photos/editorial/crispy-tofu-rice-bowl.webp";
+import itemPhoto140 from "@/app/management/food-photos/editorial/lemon-dill-orzo.webp";
+import itemPhoto141 from "@/app/management/food-photos/editorial/spinach-and-feta-filo-pie.webp";
+import itemPhoto142 from "@/app/management/food-photos/editorial/tomato-and-cheddar-toastie.webp";
+import itemPhoto143 from "@/app/management/food-photos/editorial/cardamom-rice-pudding.webp";
+import itemPhoto144 from "@/app/management/food-photos/editorial/chocolate-olive-oil-cake.webp";
+import itemPhoto145 from "@/app/management/food-photos/editorial/cinnamon-apple-crumble.webp";
+import itemPhoto146 from "@/app/management/food-photos/editorial/mango-coconut-sorbet.webp";
+import itemPhoto147 from "@/app/management/food-photos/editorial/no-bake-berry-cheesecake-pots.webp";
+import itemPhoto148 from "@/app/management/food-photos/editorial/fresh-mint-lemonade.webp";
+import itemPhoto149 from "@/app/management/food-photos/editorial/ginger-and-spice-tea.webp";
+import itemPhoto150 from "@/app/management/food-photos/editorial/cucumber-lime-cooler.webp";
+import itemPhoto151 from "@/app/management/food-photos/editorial/cinnamon-hot-chocolate.webp";
 import shop01 from "@/app/management/food-photos/shop/shop-01.webp";
 import shop02 from "@/app/management/food-photos/shop/shop-02.webp";
 import shop03 from "@/app/management/food-photos/shop/shop-03.webp";
@@ -292,32 +292,32 @@ const dishPhotos = new Map<string, DishPhoto>([
   ["nizamiroseginfizz", { image: itemPhoto123, credit: null }],
   ["herbytomatoesontoast", { image: itemPhoto124, credit: null }],
   ["masalasoftscrambledeggs", { image: itemPhoto125, credit: null }],
-  ["lemonbreakfastpotatoes", { image: itemPhoto126, credit: {"creator":"Dev Jadiya","title":"Breakfast at Lemon Tree Premier Hotel, Bhubaneswar, Odisha, India.jpg","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:Breakfast_at_Lemon_Tree_Premier_Hotel,_Bhubaneswar,_Odisha,_India.jpg"} }],
+  ["lemonbreakfastpotatoes", { image: itemPhoto126, credit: null }],
   ["warmberryoatbowl", { image: itemPhoto127, credit: null }],
-  ["roastedpumpkinandcoconutsoup", { image: itemPhoto128, credit: {"creator":"Lauren Stephan","title":"Pumpkin soup with coconuts milk and fresh bread.jpg","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:Pumpkin_soup_with_coconuts_milk_and_fresh_bread.jpg"} }],
-  ["crispyspicedcauliflower", { image: itemPhoto129, credit: {"creator":"Andy Li","title":"Crispy cauliflower with spicy Korean sauce - Long Man Inn 2024-12-18.jpg","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","sourceUrl":"https://commons.wikimedia.org/wiki/File:Crispy_cauliflower_with_spicy_Korean_sauce_-_Long_Man_Inn_2024-12-18.jpg"} }],
-  ["mangoandcharredcornsalsa", { image: itemPhoto130, credit: {"creator":"Daderot","title":"Tuna fish and corn on lettuce, with guacamole, mango salsa, and black pepper - Massachusetts.jpg","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","sourceUrl":"https://commons.wikimedia.org/wiki/File:Tuna_fish_and_corn_on_lettuce,_with_guacamole,_mango_salsa,_and_black_pepper_-_Massachusetts.jpg"} }],
-  ["garlicbuttermushrooms", { image: itemPhoto131, credit: {"creator":"Arnold Gatilao from Oakland, CA, USA","title":"There were actual vegetables at our table, too! Lemon pepper shiitake, cherry tomatoes, garlic butter eringi (king oyster mushrooms) (15613506778).jpg","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:There_were_actual_vegetables_at_our_table,_too!_Lemon_pepper_shiitake,_cherry_tomatoes,_garlic_butter_eringi_(king_oyster_mushrooms)_(15613506778).jpg"} }],
-  ["lemonandherbroastchicken", { image: itemPhoto132, credit: {"creator":"Sharon Chen from Austin, United States","title":"Roasted Lemon Herb Whole chicken with Carrots and Onions 1 (28791114980).jpg","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:Roasted_Lemon_Herb_Whole_chicken_with_Carrots_and_Onions_1_(28791114980).jpg"} }],
-  ["tomatobutterpaneer", { image: itemPhoto133, credit: {"creator":"Prashant Sahu","title":"Butter Paneer Tomato Curry with Rice and Chapati.jpg","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:Butter_Paneer_Tomato_Curry_with_Rice_and_Chapati.jpg"} }],
-  ["misoglazedsalmon", { image: itemPhoto134, credit: {"creator":"organicboi","title":"Miso Glazed Salmon. #YUM #foodie #food #enjoying #foodporn #foodgasm #foodstagram #salmon #fish #seafood #dinner #dinnertime #photos #foodlover #foodpics #foodblogger #healthy #foodart #foodoftheday #monday #brunch #instafood #instagood","license":"by","licenseUrl":"https://creativecommons.org/licenses/by/2.0/","sourceUrl":"https://www.flickr.com/photos/141471286@N06/27220625440"} }],
-  ["wildmushroomrisotto", { image: itemPhoto135, credit: {"creator":"roolrool","title":"Mushroom Risotto","license":"by","licenseUrl":"https://creativecommons.org/licenses/by/2.0/","sourceUrl":"https://www.flickr.com/photos/71317184@N00/4335679494"} }],
-  ["coconutchickpeacurry", { image: itemPhoto136, credit: {"creator":"Sannidhishetty","title":"Puttu and Kadala Curry (Steamed Rice and Coconut Cake with Black Chickpea Curry).jpg","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:Puttu_and_Kadala_Curry_(Steamed_Rice_and_Coconut_Cake_with_Black_Chickpea_Curry).jpg"} }],
-  ["lambkoftawithmintyoghurt", { image: itemPhoto137, credit: {"creator":"Andy Li","title":"Lamb Kofta Pitta - T @ The Dials 2024-02-07.jpg","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","sourceUrl":"https://commons.wikimedia.org/wiki/File:Lamb_Kofta_Pitta_-_T_@_The_Dials_2024-02-07.jpg"} }],
+  ["roastedpumpkinandcoconutsoup", { image: itemPhoto128, credit: null }],
+  ["crispyspicedcauliflower", { image: itemPhoto129, credit: null }],
+  ["mangoandcharredcornsalsa", { image: itemPhoto130, credit: null }],
+  ["garlicbuttermushrooms", { image: itemPhoto131, credit: null }],
+  ["lemonandherbroastchicken", { image: itemPhoto132, credit: null }],
+  ["tomatobutterpaneer", { image: itemPhoto133, credit: null }],
+  ["misoglazedsalmon", { image: itemPhoto134, credit: null }],
+  ["wildmushroomrisotto", { image: itemPhoto135, credit: null }],
+  ["coconutchickpeacurry", { image: itemPhoto136, credit: null }],
+  ["lambkoftawithmintyoghurt", { image: itemPhoto137, credit: null }],
   ["roastvegetablegrainbowl", { image: itemPhoto138, credit: null }],
-  ["crispytofuricebowl", { image: itemPhoto139, credit: {"creator":"Andy Li","title":"Salt & Pepper Tofu Rice Bowl - Tiger Bites Pig 2025-11-20.jpg","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","sourceUrl":"https://commons.wikimedia.org/wiki/File:Salt_%26_Pepper_Tofu_Rice_Bowl_-_Tiger_Bites_Pig_2025-11-20.jpg"} }],
-  ["lemondillorzo", { image: itemPhoto140, credit: {"creator":"Karen and Brad Emerson","title":"Lemon chicken orzo soup.jpg","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:Lemon_chicken_orzo_soup.jpg"} }],
-  ["spinachandfetafilopie", { image: itemPhoto141, credit: {"creator":"Andy Li","title":"Spinach & feta pie - IL.FOXO 2026-02-23.jpg","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","sourceUrl":"https://commons.wikimedia.org/wiki/File:Spinach_%26_feta_pie_-_IL.FOXO_2026-02-23.jpg"} }],
-  ["tomatoandcheddartoastie", { image: itemPhoto142, credit: {"creator":"Andy Li","title":"Cheese and Tomato Toastie - Caffè Nero 2026-01-24.jpg","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","sourceUrl":"https://commons.wikimedia.org/wiki/File:Cheese_and_Tomato_Toastie_-_Caff%C3%A8_Nero_2026-01-24.jpg"} }],
-  ["cardamomricepudding", { image: itemPhoto143, credit: {"creator":"Teena Sometimes","title":"Shahi Rice Kheer.jpg","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:Shahi_Rice_Kheer.jpg"} }],
+  ["crispytofuricebowl", { image: itemPhoto139, credit: null }],
+  ["lemondillorzo", { image: itemPhoto140, credit: null }],
+  ["spinachandfetafilopie", { image: itemPhoto141, credit: null }],
+  ["tomatoandcheddartoastie", { image: itemPhoto142, credit: null }],
+  ["cardamomricepudding", { image: itemPhoto143, credit: null }],
   ["chocolateoliveoilcake", { image: itemPhoto144, credit: null }],
-  ["cinnamonapplecrumble", { image: itemPhoto145, credit: {"creator":"Aliva Sahoo","title":"Apple Cinnamon Crumble.jpg","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:Apple_Cinnamon_Crumble.jpg"} }],
-  ["mangococonutsorbet", { image: itemPhoto146, credit: {"creator":"Arnold Gatilao from Oakland, CA, USA","title":"Coconut Panna Cotta - jasmine rice sorbet, almond, mango (14577449368).jpg","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:Coconut_Panna_Cotta_-_jasmine_rice_sorbet,_almond,_mango_(14577449368).jpg"} }],
-  ["nobakeberrycheesecakepots", { image: itemPhoto147, credit: {"creator":"Andy Li","title":"Berry Crumble Cheesecake - Garden Café Brighton 2025-04-07.jpg","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","sourceUrl":"https://commons.wikimedia.org/wiki/File:Berry_Crumble_Cheesecake_-_Garden_Caf%C3%A9_Brighton_2025-04-07.jpg"} }],
+  ["cinnamonapplecrumble", { image: itemPhoto145, credit: null }],
+  ["mangococonutsorbet", { image: itemPhoto146, credit: null }],
+  ["nobakeberrycheesecakepots", { image: itemPhoto147, credit: null }],
   ["freshmintlemonade", { image: itemPhoto148, credit: null }],
-  ["gingerandspicetea", { image: itemPhoto149, credit: {"creator":"Erasmus Kamugisha","title":"A boiled Lemon and ginger tea.jpg","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:A_boiled_Lemon_and_ginger_tea.jpg"} }],
-  ["cucumberlimecooler", { image: itemPhoto150, credit: {"creator":"F ASTILY","title":"Cucumber Lemonade 1 2017-07-20.jpg","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:Cucumber_Lemonade_1_2017-07-20.jpg"} }],
-  ["cinnamonhotchocolate", { image: itemPhoto151, credit: {"creator":"Theo Crazzolara","title":"Hot Chocolate with Cinnamon (40792838441).jpg","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:Hot_Chocolate_with_Cinnamon_(40792838441).jpg"} }],
+  ["gingerandspicetea", { image: itemPhoto149, credit: null }],
+  ["cucumberlimecooler", { image: itemPhoto150, credit: null }],
+  ["cinnamonhotchocolate", { image: itemPhoto151, credit: null }],
 ]);
 
 function normalizeName(value: string) {

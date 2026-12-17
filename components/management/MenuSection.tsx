@@ -22,8 +22,10 @@ const EMPTY_COPY: Record<MenuView, { title: string; detail: string }> = {
   "my-favourites": { title: "No favourites yet", detail: "Tap the heart on any menu item to save it." },
 };
 
-export function MenuSection({ items, view, soldCounts, favourites, onToggleFavourite, onAdd, hasBar, cart, onRemove, cartTotal, onCheckout, checkoutBusy = false, orderType, hasActiveReservation, customerFavouriteIds, specialItemIds, isCustomer = false }: {
+export function MenuSection({ items, query, setQuery, view, soldCounts, favourites, onToggleFavourite, onAdd, hasBar, cart, onRemove, cartTotal, onCheckout, checkoutBusy = false, orderType, hasActiveReservation, customerFavouriteIds, specialItemIds, isCustomer = false }: {
   items: MenuItem[];
+  query: string;
+  setQuery: (value: string) => void;
   view: MenuView;
   soldCounts: Map<string, number>;
   favourites: string[];
@@ -41,7 +43,7 @@ export function MenuSection({ items, view, soldCounts, favourites, onToggleFavou
   specialItemIds?: string[];
   isCustomer?: boolean;
 }) {
-  const [query, setQuery] = useState("");
+
   const [category, setCategory] = useState("All categories");
   const [diet, setDiet] = useState("All dishes");
   const [myPreferences, setMyPreferences] = useState<string[]>([]);

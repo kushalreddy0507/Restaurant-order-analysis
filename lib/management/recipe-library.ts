@@ -2,7 +2,7 @@ import SAMPLE_FIXTURE from "./sample-data.json";
 
 export type RecipeCategory = "Breakfast" | "Starters" | "Mains" | "Plant-based" | "Desserts" | "Drinks";
 
-export type MiseRecipe = {
+type RecipeContent = {
   id: string;
   title: string;
   category: RecipeCategory;
@@ -10,13 +10,13 @@ export type MiseRecipe = {
   description: string;
   ingredients: string[];
   method: string[];
-  menuItemId?: string;
-  restaurantId?: string;
-  restaurantName?: string;
-  menuPrice?: number;
 };
 
-const originalRecipes: MiseRecipe[] = [
+export type MiseRecipe = RecipeContent & {
+  offers: { restaurantId: string; restaurantName: string; price: number }[];
+};
+
+const originalRecipes: RecipeContent[] = [
   { id: "herby-tomato-toast", title: "Herby tomatoes on toast", category: "Breakfast", minutes: 25, description: "Juicy tomatoes, soft cheese and garden herbs over crisp sourdough.", ingredients: ["4 thick sourdough slices", "300 g ripe tomatoes", "2 tbsp olive oil", "1 lemon", "Soft cheese and fresh herbs"], method: ["Toast the sourdough until crisp at the edges.", "Toss chopped tomatoes with olive oil, lemon zest, salt and chopped herbs.", "Spread with soft cheese and spoon the tomatoes over the toast."] },
   { id: "masala-eggs", title: "Masala soft-scrambled eggs", category: "Breakfast", minutes: 15, description: "Soft eggs with warming spice, coriander and buttered toast.", ingredients: ["4 eggs", "1 tbsp butter", "¼ tsp ground cumin", "¼ tsp turmeric", "Coriander and toast"], method: ["Whisk the eggs with cumin, turmeric and a pinch of salt.", "Melt butter over low heat and stir the eggs slowly until just set.", "Finish with coriander and serve straight away with toast."] },
   { id: "lemon-breakfast-potatoes", title: "Lemon breakfast potatoes", category: "Breakfast", minutes: 35, description: "Golden potatoes with lemon, garlic and a little smoked paprika.", ingredients: ["600 g baby potatoes", "2 tbsp olive oil", "2 garlic cloves", "1 tsp smoked paprika", "1 lemon and parsley"], method: ["Halve the potatoes and simmer for 8 minutes, then drain.", "Toss with oil, crushed garlic and paprika; roast at 220°C until golden.", "Squeeze over lemon and scatter with parsley."] },
@@ -71,7 +71,7 @@ function recipeIngredients(description: string, category: string) {
   return [...new Set([...components, ...finishing])].slice(0, 6);
 }
 
-function menuRecipe(item: typeof SAMPLE_FIXTURE.menuItems[number]): MiseRecipe {
+function menuRecipe(item: typeof SAMPLE_FIXTURE.menuItems[number]): RecipeContent {
   const restaurant = restaurantsById.get(item.restaurantId);
   const category = recipeCategory(item.category);
   const description = item.description ?? `${item.name}, prepared fresh with seasonal ingredients.`;
@@ -96,10 +96,6 @@ function menuRecipe(item: typeof SAMPLE_FIXTURE.menuItems[number]): MiseRecipe {
       techniqueStep,
       finishStep,
     ],
-    menuItemId: item.id,
-    restaurantId: item.restaurantId,
-    restaurantName: restaurant?.name,
-    menuPrice: item.price,
   };
 }
 
@@ -107,4 +103,17 @@ const premiumMenuRecipes = SAMPLE_FIXTURE.menuItems
   .filter((item) => item.tags.includes("Premium"))
   .map(menuRecipe);
 
-export const MISE_RECIPE_LIBRARY: MiseRecipe[] = [...originalRecipes, ...premiumMenuRecipes];
+// Keep one set of cooking instructions even when several branches serve a dish.
+const offersByTitle = new Map<string, MiseRecipe["offers"]>();
+for (const item of SAMPLE_FIXTURE.menuItems) {
+  const branch = restaurantsById.get(item.restaurantId);
+  if (!branch) continue;
+  const offers = offersByTitle.get(item.name) ?? [];
+  offers.push({ restaurantId: branch.id, restaurantName: branch.name, price: item.price });
+  offersByTitle.set(item.name, offers);
+}
+
+export const MISE_RECIPE_LIBRARY: MiseRecipe[] = [...originalRecipes, ...premiumMenuRecipes].map((recipe) => ({
+  ...recipe,
+  offers: offersByTitle.get(recipe.title) ?? [],
+}));

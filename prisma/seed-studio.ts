@@ -104,6 +104,7 @@ async function main() {
       seededItems.push({ id: menu.id, price: Number(menu.price), cost: Number(menu.cost) });
     }
     menuByOutlet.set(source.id, seededItems);
+    console.info(`Synced ${seededItems.length} menu items for ${source.name}.`);
 
     for (let tableIndex = 1; tableIndex <= 12; tableIndex += 1) {
       const label = `${source.id}-T${String(tableIndex).padStart(2, "0")}`;
