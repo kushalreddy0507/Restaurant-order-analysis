@@ -71,6 +71,7 @@ enum PaymentMethod {
   CASH
   CARD
   UPI
+  GIFT_CARD
 }
 
 enum PaymentStatus {
@@ -87,23 +88,71 @@ enum StockChangeType {
   ADJUSTMENT
 }
 
+enum WaitlistStatus {
+  WAITING
+  NOTIFIED
+  SEATED
+  CANCELLED
+}
+
+enum EventInquiryStatus {
+  REQUESTED
+  CONFIRMED
+  DECLINED
+  CANCELLED
+}
+
+enum GiftCardStatus {
+  PENDING
+  ACTIVE
+  REDEEMED
+  CANCELLED
+}
+
+enum LoyaltyTransactionType {
+  EARN
+  REDEEM
+  ADJUSTMENT
+}
+
+enum LoyaltyRewardType {
+  BIRTHDAY
+  ANNIVERSARY
+}
+
+enum LoyaltyRewardStatus {
+  AVAILABLE
+  REDEEMED
+  EXPIRED
+}
+
+enum GiftCardTransactionType {
+  REDEMPTION
+  ADJUSTMENT
+}
+
 model User {
-  id              String               @id @default(uuid()) @db.Uuid
-  name            String
-  email           String               @unique
-  passwordHash    String
-  role            Role                 @default(CUSTOMER)
-  emailVerifiedAt DateTime?
-  createdAt       DateTime             @default(now())
-  refreshTokens   RefreshToken[]
-  passwordResets  PasswordResetToken[]
-  favourites      Favourite[]
-  orders          Order[]
-  customer        Customer?
-  reservations    Reservation[]
-  refundRequests  Refund[]             @relation("RefundRequester")
-  refundReviews   Refund[]             @relation("RefundReviewer")
+  id                String               @id @default(uuid()) @db.Uuid
+  name              String
+  email             String               @unique
+  passwordHash      String
+  role              Role                 @default(CUSTOMER)
+  emailVerifiedAt   DateTime?
+  createdAt         DateTime             @default(now())
+  refreshTokens     RefreshToken[]
+  passwordResets    PasswordResetToken[]
+  favourites        Favourite[]
+  orders            Order[]
+  customer          Customer?
+  reservations      Reservation[]
+  refundRequests    Refund[]             @relation("RefundRequester")
+  refundReviews     Refund[]             @relation("RefundReviewer")
   recipeSuggestions RecipeSuggestion[]
+  loyaltyAccount    LoyaltyAccount?
+  waitlistEntries   WaitlistEntry[]
+  eventInquiries    EventInquiry[]
+  giftCards         GiftCard[]
+  loyaltyRewards    LoyaltyReward[]
 
   @@index([email])
   @@index([role, createdAt])
@@ -134,22 +183,24 @@ model PasswordResetToken {
 }
 
 model Restaurant {
-  id           String            @id @default(uuid()) @db.Uuid
-  slug         String            @unique
-  name         String
-  city         String
-  location     String?
-  phone        String?
-  hasBar       Boolean           @default(false)
-  description  String            @default("")
-  mark         String            @default("")
-  tone         String            @default("sage")
-  createdAt    DateTime          @default(now())
-  menuItems    MenuItem[]
-  tables       RestaurantTable[]
-  reservations Reservation[]
-  orders       Order[]
-  favourites   Favourite[]
+  id              String            @id @default(uuid()) @db.Uuid
+  slug            String            @unique
+  name            String
+  city            String
+  location        String?
+  phone           String?
+  hasBar          Boolean           @default(false)
+  description     String            @default("")
+  mark            String            @default("")
+  tone            String            @default("sage")
+  createdAt       DateTime          @default(now())
+  menuItems       MenuItem[]
+  tables          RestaurantTable[]
+  reservations    Reservation[]
+  orders          Order[]
+  favourites      Favourite[]
+  waitlistEntries WaitlistEntry[]
+  eventInquiries  EventInquiry[]
 
   @@index([city])
   @@index([hasBar])
@@ -163,14 +214,20 @@ model Category {
 }
 
 model Customer {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String?  @unique @db.Uuid
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  name      String
-  phone     String?  @unique
-  email     String?  @unique
-  createdAt DateTime @default(now())
-  orders    Order[]
+  id                  String    @id @default(uuid()) @db.Uuid
+  userId              String?   @unique @db.Uuid
+  user                User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name                String
+  phone               String?   @unique
+  email               String?   @unique
+  dietaryPreferences  String[]  @default([])
+  allergens           String[]  @default([])
+  preferredRestaurant String?
+  preferredSeating    String?
+  birthday            DateTime?
+  anniversary         DateTime?
+  createdAt           DateTime  @default(now())
+  orders              Order[]
 
   @@index([name])
   @@index([createdAt])
@@ -191,28 +248,31 @@ model RecipeSuggestion {
 }
 
 model MenuItem {
-  id            String      @id @default(uuid()) @db.Uuid
-  sourceKey     String?     @unique
-  restaurantId  String      @db.Uuid
-  restaurant    Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  name          String
-  description   String?
-  price         Decimal     @db.Decimal(10, 2)
-  cost          Decimal     @db.Decimal(10, 2)
-  isVeg         Boolean     @default(true)
-  isAlcoholic   Boolean     @default(false)
-  tags          String[]    @default([])
-  stockQuantity Int         @default(100)
-  openingStock  Int         @default(100)
-  lowStockAt    Int         @default(10)
-  isActive      Boolean     @default(true)
-  categoryId    String      @db.Uuid
-  category      Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  orderItems    OrderItem[]
-  favourites    Favourite[]
-  stockLogs     StockLog[]
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  id                   String      @id @default(uuid()) @db.Uuid
+  sourceKey            String?     @unique
+  restaurantId         String      @db.Uuid
+  restaurant           Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name                 String
+  description          String?
+  price                Decimal     @db.Decimal(10, 2)
+  cost                 Decimal     @db.Decimal(10, 2)
+  isVeg                Boolean     @default(true)
+  isAlcoholic          Boolean     @default(false)
+  tags                 String[]    @default([])
+  dietaryTags          String[]    @default([])
+  allergens            String[]    @default([])
+  allergenInfoVerified Boolean     @default(false)
+  stockQuantity        Int         @default(100)
+  openingStock         Int         @default(100)
+  lowStockAt           Int         @default(10)
+  isActive             Boolean     @default(true)
+  categoryId           String      @db.Uuid
+  category             Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  orderItems           OrderItem[]
+  favourites           Favourite[]
+  stockLogs            StockLog[]
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
 
   @@index([restaurantId, isActive])
   @@index([categoryId, isActive])
@@ -234,22 +294,23 @@ model RestaurantTable {
 }
 
 model Reservation {
-  id           String            @id @default(uuid()) @db.Uuid
-  bookingCode  String            @unique @default(cuid())
-  restaurantId String            @db.Uuid
-  restaurant   Restaurant        @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  tableId      String            @db.Uuid
-  table        RestaurantTable   @relation(fields: [tableId], references: [id], onDelete: Restrict)
-  userId       String            @db.Uuid
-  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  guestName    String
-  partySize    Int
-  startAt      DateTime
-  endAt        DateTime
-  status       ReservationStatus @default(RESERVED)
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
-  orders       Order[]
+  id                  String               @id @default(uuid()) @db.Uuid
+  bookingCode         String               @unique @default(cuid())
+  restaurantId        String               @db.Uuid
+  restaurant          Restaurant           @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  tableId             String               @db.Uuid
+  table               RestaurantTable      @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  userId              String               @db.Uuid
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guestName           String
+  partySize           Int
+  startAt             DateTime
+  endAt               DateTime
+  status              ReservationStatus    @default(RESERVED)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  orders              Order[]
+  loyaltyTransactions LoyaltyTransaction[]
 
   @@index([tableId, status, startAt, endAt])
   @@index([restaurantId, startAt, status])
@@ -271,31 +332,33 @@ model Favourite {
 }
 
 model Order {
-  id            String           @id @default(uuid()) @db.Uuid
-  orderNumber   Int              @unique @default(autoincrement())
-  restaurantId  String           @db.Uuid
-  restaurant    Restaurant       @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  customerId    String           @db.Uuid
-  customer      Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  totalAmount   Decimal          @default(0) @db.Decimal(12, 2)
-  seedKey       String?          @unique
-  userId        String?          @db.Uuid
-  user          User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
-  type          OrderType        @default(DINE_IN)
-  mode          OrderMode        @default(DINE_IN)
-  subType       OrderSubType?
-  status        OrderStatus      @default(PENDING)
-  tableId       String?          @db.Uuid
-  table         RestaurantTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
-  reservationId String?          @db.Uuid
-  reservation   Reservation?     @relation(fields: [reservationId], references: [id], onDelete: SetNull)
-  customerName  String?
-  createdAt     DateTime         @default(now())
-  completedAt   DateTime?
-  items         OrderItem[]
-  payments      Payment[]
-  refunds       Refund[]
-  stockLogs     StockLog[]
+  id                   String                @id @default(uuid()) @db.Uuid
+  orderNumber          Int                   @unique @default(autoincrement())
+  restaurantId         String                @db.Uuid
+  restaurant           Restaurant            @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  customerId           String                @db.Uuid
+  customer             Customer              @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  totalAmount          Decimal               @default(0) @db.Decimal(12, 2)
+  seedKey              String?               @unique
+  userId               String?               @db.Uuid
+  user                 User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type                 OrderType             @default(DINE_IN)
+  mode                 OrderMode             @default(DINE_IN)
+  subType              OrderSubType?
+  status               OrderStatus           @default(PENDING)
+  tableId              String?               @db.Uuid
+  table                RestaurantTable?      @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  reservationId        String?               @db.Uuid
+  reservation          Reservation?          @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  customerName         String?
+  createdAt            DateTime              @default(now())
+  completedAt          DateTime?
+  items                OrderItem[]
+  payments             Payment[]
+  refunds              Refund[]
+  loyaltyTransactions  LoyaltyTransaction[]
+  giftCardTransactions GiftCardTransaction[]
+  stockLogs            StockLog[]
 
   @@index([restaurantId, createdAt])
   @@index([restaurantId, status, createdAt])
@@ -382,5 +445,122 @@ model StockLog {
   createdAt  DateTime        @default(now())
 
   @@index([menuItemId, createdAt])
+  @@index([orderId])
+}
+
+model LoyaltyAccount {
+  id             String               @id @default(uuid()) @db.Uuid
+  userId         String               @unique @db.Uuid
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  points         Int                  @default(0)
+  lifetimePoints Int                  @default(0)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  transactions   LoyaltyTransaction[]
+}
+
+model LoyaltyTransaction {
+  id            String                 @id @default(uuid()) @db.Uuid
+  accountId     String                 @db.Uuid
+  account       LoyaltyAccount         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  orderId       String?                @unique @db.Uuid
+  order         Order?                 @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  reservationId String?                @unique @db.Uuid
+  reservation   Reservation?           @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  points        Int
+  type          LoyaltyTransactionType
+  description   String
+  createdAt     DateTime               @default(now())
+
+  @@index([accountId, createdAt])
+}
+
+model LoyaltyReward {
+  id          String              @id @default(uuid()) @db.Uuid
+  userId      String              @db.Uuid
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code        String              @unique
+  type        LoyaltyRewardType
+  period      Int
+  title       String
+  description String
+  status      LoyaltyRewardStatus @default(AVAILABLE)
+  validFrom   DateTime
+  expiresAt   DateTime
+  redeemedAt  DateTime?
+  createdAt   DateTime            @default(now())
+
+  @@unique([userId, type, period])
+  @@index([status, expiresAt])
+}
+
+model WaitlistEntry {
+  id           String         @id @default(uuid()) @db.Uuid
+  userId       String         @db.Uuid
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurantId String         @db.Uuid
+  restaurant   Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  guestName    String
+  phone        String?
+  partySize    Int
+  requestedFor DateTime
+  status       WaitlistStatus @default(WAITING)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([restaurantId, status, requestedFor])
+  @@index([userId, createdAt])
+}
+
+model EventInquiry {
+  id           String             @id @default(uuid()) @db.Uuid
+  userId       String             @db.Uuid
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurantId String             @db.Uuid
+  restaurant   Restaurant         @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  eventType    String
+  occasion     String
+  requestedFor DateTime
+  guestCount   Int
+  notes        String             @default("")
+  status       EventInquiryStatus @default(REQUESTED)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([restaurantId, status, requestedFor])
+  @@index([userId, createdAt])
+}
+
+model GiftCard {
+  id             String                @id @default(uuid()) @db.Uuid
+  codeHash       String                @unique
+  codeCipher     String
+  purchaserId    String                @db.Uuid
+  purchaser      User                  @relation(fields: [purchaserId], references: [id], onDelete: Cascade)
+  amount         Decimal               @db.Decimal(10, 2)
+  balance        Decimal               @db.Decimal(10, 2)
+  recipientName  String
+  recipientEmail String?
+  message        String                @default("")
+  status         GiftCardStatus        @default(PENDING)
+  createdAt      DateTime              @default(now())
+  activatedAt    DateTime?
+  transactions   GiftCardTransaction[]
+
+  @@index([purchaserId, createdAt])
+  @@index([status, createdAt])
+}
+
+model GiftCardTransaction {
+  id         String                  @id @default(uuid()) @db.Uuid
+  giftCardId String                  @db.Uuid
+  giftCard   GiftCard                @relation(fields: [giftCardId], references: [id], onDelete: Cascade)
+  orderId    String?                 @db.Uuid
+  order      Order?                  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  amount     Decimal                 @db.Decimal(10, 2)
+  type       GiftCardTransactionType
+  createdAt  DateTime                @default(now())
+
+  @@index([giftCardId, createdAt])
   @@index([orderId])
 }

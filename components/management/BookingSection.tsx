@@ -5,7 +5,7 @@ import { ArrowRight, CalendarDays, Check, Clock3, Edit3, Users, X } from "lucide
 import type { Reservation, RestaurantTable } from "@/lib/management/model";
 import { getTableReservation } from "@/lib/management/reservations";
 import { Panel, PanelHeading, StatusPill } from "./ManagementShared";
-import { apiClient } from "@/lib/management/api-client";
+import { apiClient, apiErrorMessage } from "@/lib/management/api-client";
 
 const TIME_SLOTS = Array.from({ length: 23 }, (_, index) => {
   const hour = Math.floor(index / 2) + 11;
@@ -59,6 +59,10 @@ export function BookingSection({ restaurantId, tables, reservations, activeReser
   const [submitting, setSubmitting] = useState(false);
   const [available, setAvailable] = useState<RestaurantTable[]>([]);
   const [availabilityError, setAvailabilityError] = useState("");
+  const [availabilityLoading, setAvailabilityLoading] = useState(true);
+  const [waitlistEntries, setWaitlistEntries] = useState<Array<{ id: string; status: string; requestedFor: string }>>([]);
+  const [waitlistBusy, setWaitlistBusy] = useState(false);
+  const [waitlistMessage, setWaitlistMessage] = useState("");
   const activeReservation = reservations.find((reservation) => reservation.id === activeReservationId && reservation.status !== "CANCELLED");
   const restaurantReservations = reservations.filter((reservation) => reservation.restaurantId === restaurantId && !["CANCELLED", "NO_SHOW"].includes(reservation.status)).sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`));
 
@@ -73,12 +77,23 @@ export function BookingSection({ restaurantId, tables, reservations, activeReser
 
   useEffect(() => {
     let current = true;
+    setAvailabilityLoading(true);
     setAvailabilityError("");
     apiClient.get<{ tables: RestaurantTable[] }>("/tables/availability", { params: { restaurantId, date, time, partySize, ...(editing ? { excludeReservationId: editing.id } : {}) } })
       .then(({ data }) => { if (current) setAvailable(data.tables); })
-      .catch(() => { if (current) { setAvailable([]); setAvailabilityError("We could not check live table availability. Please try again."); } });
+      .catch(() => { if (current) { setAvailable([]); setAvailabilityError("We could not check live table availability. Please try again."); } })
+      .finally(() => { if (current) setAvailabilityLoading(false); });
     return () => { current = false; };
   }, [restaurantId, date, time, partySize, editing, reservations]);
+
+  useEffect(() => {
+    if (canManageReservations) return;
+    let current = true;
+    const refreshWaitlist = () => apiClient.get<{ entries: Array<{ id: string; status: string; requestedFor: string }> }>("/reservations/waitlist", { params: { restaurantId } }).then(({ data }) => { if (current) setWaitlistEntries(data.entries.filter((entry) => ["WAITING", "NOTIFIED"].includes(entry.status))); }).catch(() => undefined);
+    void refreshWaitlist();
+    const interval = window.setInterval(() => { if (document.visibilityState === "visible") void refreshWaitlist(); }, 30_000);
+    return () => { current = false; window.clearInterval(interval); };
+  }, [canManageReservations, restaurantId]);
 
   useEffect(() => {
     if (!available.some((table) => table.id === selectedTableId)) setSelectedTableId(available[0]?.id ?? "");
@@ -108,6 +123,17 @@ export function BookingSection({ restaurantId, tables, reservations, activeReser
     }
   }
 
+  async function joinWaitlist() {
+    if (waitlistBusy || availabilityLoading || available.length || invalidSlot || availabilityError) return;
+    setWaitlistBusy(true); setWaitlistMessage("");
+    try {
+      const { data } = await apiClient.post<{ entry: { id: string; status: string; requestedFor: string } }>("/reservations/waitlist", { restaurantId, guestName: guestName.trim() || undefined, partySize, date, time });
+      setWaitlistEntries((current) => [data.entry, ...current.filter((entry) => entry.id !== data.entry.id)]);
+      setWaitlistMessage("You’re on the waitlist. We’ll update your Mise account if a table opens.");
+    } catch (error) { setWaitlistMessage(apiErrorMessage(error, "We couldn’t add you to the waitlist. Please try again.")); }
+    finally { setWaitlistBusy(false); }
+  }
+
   function cancelEditing() {
     setEditing(null);
     setGuestName("");
@@ -131,13 +157,15 @@ export function BookingSection({ restaurantId, tables, reservations, activeReser
               if (nextValid) setTime(nextValid);
             }
           }} /></label><label><span>Time</span><select className="mg-input" value={time} onChange={(event) => { setTime(event.target.value); setAvailable([]); setSelectedTableId(""); }}>{TIME_SLOTS.map((value) => { const past = isSlotInPast(date, value); return <option key={value} value={value} disabled={past}>{new Date(`2000-01-01T${value}:00`).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}{past ? " (Past)" : ""}</option>; })}</select></label></div>
-          <div className="mg-availability-header"><div><strong>Table layout</strong><small>{available.length} table{available.length === 1 ? "" : "s"} fit your party at this time</small>{availabilityError ? <small className="mg-out">{availabilityError}</small> : null}</div><span><i className="mg-table-dot free" /> Available <i className="mg-table-dot reserved" /> Reserved</span></div>
+          <div className="mg-availability-header"><div><strong>Table layout</strong><small>{availabilityLoading ? "Checking table availability…" : `${available.length} table${available.length === 1 ? "" : "s"} fit your party at this time`}</small>{availabilityError ? <small className="mg-out">{availabilityError}</small> : null}</div><span><i className="mg-table-dot free" /> Available <i className="mg-table-dot reserved" /> Reserved</span></div>
           <div className="mg-table-layout">{tables.filter((table) => table.restaurantId === restaurantId).map((table) => {
             const reserved = getTableReservation(table.id, reservations, restaurantId, date, time);
             const isAvailable = available.some((item) => item.id === table.id);
             const status = reserved?.status === "OCCUPIED" ? "Occupied" : reserved ? "Reserved" : isAvailable ? "Available" : "Too small";
             return <button key={table.id} className={`mg-table-tile ${isAvailable ? "available" : reserved?.status === "OCCUPIED" ? "occupied" : reserved ? "reserved" : "too-small"} ${selectedTableId === table.id ? "selected" : ""}`} onClick={() => isAvailable && setSelectedTableId(table.id)} disabled={!isAvailable}><span className="mg-table-surface">{table.label}</span><span><Users size={12} /> {table.capacity} seats</span><small>{status}</small></button>;
           })}</div>
+          {!canManageReservations && !availabilityLoading && !availabilityError && available.length === 0 && !invalidSlot && !editing ? <div className="mg-waitlist-box"><div><strong>Nothing free at that time?</strong><small>Join the guest waitlist for this branch and party size.</small></div><button type="button" className="mg-btn mg-btn-ghost" onClick={() => void joinWaitlist()} disabled={waitlistBusy}>{waitlistBusy ? "Adding you…" : "Join waitlist"}<ArrowRight size={14} /></button>{waitlistMessage ? <small role="status">{waitlistMessage}</small> : null}</div> : null}
+          {waitlistEntries.length ? <div className="mg-waitlist-status"><strong>Your Mise waitlist</strong>{waitlistEntries.map((entry) => <small key={entry.id}>{entry.status === "NOTIFIED" ? "A table may be ready. Open Your Mise for the branch update." : `Waiting for ${new Date(entry.requestedFor).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}`}</small>)}</div> : null}
           <div className="mg-booking-footer">{editing ? <button className="mg-btn mg-btn-ghost" onClick={cancelEditing}>Cancel editing</button> : <span><Clock3 size={14} /> Reservations include a 90-minute seating window.</span>}<button className="mg-btn mg-btn-primary" onClick={submitReservation} disabled={submitting || invalidSlot || !guestName.trim() || !available.some((table) => table.id === selectedTableId)}>{submitting ? "Reserving…" : editing ? "Save changes" : "Confirm reservation"}<ArrowRight size={15} /></button></div>
         </Panel>
           <Panel className="mg-reservations-panel"><PanelHeading title="Your bookings" hint="Manage upcoming visits." />{restaurantReservations.length ? <div className="mg-reservation-list">{restaurantReservations.map((reservation) => <div className="mg-reservation-row" key={reservation.id}><span className="mg-reservation-calendar"><span>{new Date(`${reservation.date}T12:00:00`).toLocaleDateString("en-IN", { month: "short" }).toUpperCase()}</span><strong>{new Date(`${reservation.date}T12:00:00`).getDate()}</strong></span><div className="mg-reservation-copy"><strong>{reservation.guestName}</strong><small>{reservation.time} · {reservation.partySize} guests · {reservation.tableLabel ?? reservation.tableId.slice(-3)}</small><small className="mg-booking-id">{reservation.bookingCode ?? reservation.id}</small></div><div className="mg-reservation-actions"><StatusPill tone={reservation.status === "OCCUPIED" ? "purple" : "green"}>{reservation.status === "OCCUPIED" ? "Seated" : "Reserved"}</StatusPill>{reservation.status === "RESERVED" ? <><button onClick={() => setEditing(reservation)} aria-label={`Edit ${reservation.bookingCode ?? reservation.id}`}><Edit3 size={14} /></button><button onClick={() => onCancel(reservation.id)} aria-label={`Cancel ${reservation.bookingCode ?? reservation.id}`}><X size={14} /></button>{canManageReservations ? <button className="mg-seat-btn" onClick={() => onSeat(reservation.id)}>Seat guest</button> : null}</> : null}</div></div>)}</div> : <div className="mg-empty mg-reservation-empty"><span>⌂</span><strong>No bookings yet</strong><small>Once you reserve a table, you’ll be able to manage it here.</small></div>}</Panel>

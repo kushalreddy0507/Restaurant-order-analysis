@@ -3,6 +3,7 @@ import { HttpError } from "../lib/errors";
 import { NO_SHOW_GRACE_MINUTES, RESERVATION_SLOT_MINUTES } from "../lib/domain";
 import { prisma } from "../lib/prisma";
 import { resolveRestaurant } from "../routes/restaurant.routes";
+import { awardReservationPoints } from "./loyalty.service";
 
 type Actor = { userId: string; role: Role; name: string };
 type BookingInput = { restaurantId: string; tableId: string; partySize: number; date: string; time: string; guestName?: string };
@@ -175,7 +176,14 @@ export async function updateReservation(actor: Actor, id: string, input: Partial
     if ((input.status === "OCCUPIED" && existing.status !== "RESERVED") || (input.status === "COMPLETED" && existing.status !== "OCCUPIED")) {
       throw new HttpError(409, "RESERVATION_STATUS_INVALID", "Reservations must be checked in before they can be completed.");
     }
-    return mapReservation(await prisma.reservation.update({ where: { id }, data: { status: input.status }, include: { restaurant: { select: { slug: true } }, table: { select: { label: true } } } }));
+    const updated = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "Reservation" WHERE "id" = ${id}::uuid FOR UPDATE`;
+      const changed = await tx.reservation.updateMany({ where: { id, status: existing.status }, data: { status: input.status } });
+      if (!changed.count) throw new HttpError(409, "RESERVATION_STATUS_INVALID", "This reservation has already changed.");
+      if (input.status === "COMPLETED") await awardReservationPoints(tx, id);
+      return tx.reservation.findUniqueOrThrow({ where: { id }, include: { restaurant: { select: { slug: true } }, table: { select: { label: true } } } });
+    });
+    return mapReservation(updated);
   }
   if (["CANCELLED", "COMPLETED", "NO_SHOW"].includes(existing.status)) throw new HttpError(409, "RESERVATION_CLOSED", "This reservation can no longer be changed.");
   if (existing.status === "OCCUPIED") throw new HttpError(409, "RESERVATION_OCCUPIED", "An occupied table must be completed by staff before it can be changed.");
@@ -214,6 +222,11 @@ export async function cancelReservation(actor: Actor, id: string) {
   if (existing.status !== "RESERVED") throw new HttpError(409, "RESERVATION_CLOSED", "Only an unseated reservation can be cancelled.");
   const changed = await prisma.reservation.updateMany({ where: { id, status: "RESERVED" }, data: { status: "CANCELLED" } });
   if (!changed.count) throw new HttpError(409, "RESERVATION_CLOSED", "This reservation has already changed.");
+  const table = await prisma.restaurantTable.findUnique({ where: { id: existing.tableId }, select: { capacity: true } });
+  if (table) {
+    const next = await prisma.waitlistEntry.findFirst({ where: { restaurantId: existing.restaurantId, requestedFor: existing.startAt, partySize: { lte: table.capacity }, status: "WAITING" }, orderBy: { createdAt: "asc" }, select: { id: true } });
+    if (next) await prisma.waitlistEntry.updateMany({ where: { id: next.id, status: "WAITING" }, data: { status: "NOTIFIED" } });
+  }
   return { ok: true };
 }
 

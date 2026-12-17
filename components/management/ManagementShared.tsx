@@ -54,6 +54,8 @@ export function ItemCard({ item, countSold, ribbon, countInCart = 0, isFavourite
         <div className="mg-item-meta"><span>{item.category}</span>{typeof countSold === "number" ? <span>{countSold} sold</span> : null}</div>
         {item.description ? <p className="mg-item-description">{item.description}</p> : null}
         <div className="mg-item-tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+        {(item.dietaryTags ?? []).length ? <div className="mg-item-diet-tags">{item.dietaryTags.map((tag) => <span key={tag}>{tag}</span>)}</div> : null}
+        <p className={`mg-allergen-status ${item.allergenInfoVerified ? "is-verified" : ""}`}>{item.allergenInfoVerified ? (item.allergens?.length ? `Contains: ${item.allergens.join(", ")}` : "Allergen details checked") : "Allergen details not yet confirmed"}</p>
         <div className="mg-item-buy">
           <div><strong>₹{item.price}</strong><small className={outOfStock ? "mg-out" : ""}>{outOfStock ? "Out of stock" : `${item.stockQuantity} available`}</small></div>
           {countInCart > 0 && !outOfStock ? <div className="mg-card-quantity" aria-label={`${countInCart} ${item.name} in cart`}><button onClick={onRemove} aria-label={`Remove one ${item.name}`}>−</button><span>{countInCart}</span><button onClick={onAdd} disabled={cartAtStockLimit} aria-label={`Add one ${item.name}`}>+</button></div> : <button className="mg-btn mg-btn-primary mg-add-btn" onClick={onAdd} disabled={outOfStock}>{outOfStock ? "Sold out" : <><span>Add</span><ArrowRight size={15} /></>}</button>}

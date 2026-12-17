@@ -5,6 +5,8 @@ import { invalidateAnalyticsCaches } from "../lib/analytics-cache";
 import { canDeductStock, nextOrderStatus } from "../lib/domain";
 import { prisma } from "../lib/prisma";
 import { publishOrderEvent } from "../lib/events";
+import { hashGiftCode } from "./gift-card.service";
+import { awardOrderPoints } from "./loyalty.service";
 import { resolveRestaurant } from "../routes/restaurant.routes";
 
 type Actor = { userId: string; role: Role; name: string };
@@ -17,6 +19,7 @@ type CreateOrderInput = {
   reservationId?: string;
   customerName?: string;
   paymentMethod?: PaymentMethod;
+  giftCardCode?: string;
   items: Array<{ menuItemId: string; quantity: number }>;
 };
 type EditOrderItems = {
@@ -235,6 +238,24 @@ export async function createOrder(actor: Actor, input: CreateOrderInput) {
     });
     const totalCents = orderLines.reduce((sum, item) => sum + Math.round(Number(item.unitPrice) * 100) * item.quantity, 0);
     const totalAmount = new Prisma.Decimal((totalCents / 100).toFixed(2));
+    let giftCard: { id: string; balance: Prisma.Decimal } | null = null;
+    let giftCardCredit = new Prisma.Decimal(0);
+    if (input.giftCardCode) {
+      if (actor.role !== Role.CUSTOMER) throw new HttpError(403, "GIFT_CARD_CUSTOMER_ONLY", "Gift cards can only be redeemed by a customer checkout.");
+      const codeHash = hashGiftCode(input.giftCardCode);
+      await tx.$queryRaw`SELECT "id" FROM "GiftCard" WHERE "codeHash" = ${codeHash} FOR UPDATE`;
+      const found = await tx.giftCard.findUnique({ where: { codeHash }, select: { id: true, balance: true, status: true } });
+      if (!found || found.status !== "ACTIVE" || found.balance.lessThanOrEqualTo(0)) throw new HttpError(404, "GIFT_CARD_UNAVAILABLE", "That gift card code is not active or has no balance remaining.");
+      giftCard = { id: found.id, balance: found.balance };
+      giftCardCredit = Prisma.Decimal.min(found.balance, totalAmount);
+      const nextBalance = found.balance.minus(giftCardCredit);
+      await tx.giftCard.update({ where: { id: found.id }, data: { balance: nextBalance, ...(nextBalance.isZero() ? { status: "REDEEMED" } : {}) } });
+    }
+    const remainingDue = totalAmount.minus(giftCardCredit);
+    const paymentEntries = [
+      ...(giftCardCredit.greaterThan(0) ? [{ amount: giftCardCredit, method: PaymentMethod.GIFT_CARD, status: "PAID" as const }] : []),
+      ...(remainingDue.greaterThan(0) ? [{ amount: remainingDue, method: input.paymentMethod ?? PaymentMethod.CASH, status: "PENDING" as const }] : []),
+    ];
 
     const created = await tx.order.create({
       data: {
@@ -250,7 +271,7 @@ export async function createOrder(actor: Actor, input: CreateOrderInput) {
         reservationId,
         customerName,
         items: { create: orderLines },
-        payments: { create: { amount: totalAmount, method: input.paymentMethod ?? PaymentMethod.CASH, status: "PENDING" } },
+        payments: { create: paymentEntries },
       },
       select: {
         id: true,
@@ -271,13 +292,14 @@ export async function createOrder(actor: Actor, input: CreateOrderInput) {
         reason: `Order #${created.orderNumber}`,
       })),
     });
+    if (giftCard && giftCardCredit.greaterThan(0)) await tx.giftCardTransaction.create({ data: { giftCardId: giftCard.id, orderId: created.id, amount: giftCardCredit, type: "REDEMPTION" } });
 
-    return { created, byId, tableId, tableLabel, reservationId, bookingCode, totalAmount };
+    return { created, byId, tableId, tableLabel, reservationId, bookingCode, totalAmount, giftCardCredit };
   }, TX_OPTIONS);
 
   invalidateAnalyticsCaches();
 
-  const { created, byId, tableId, tableLabel, reservationId, bookingCode, totalAmount } = committed;
+  const { created, byId, tableId, tableLabel, reservationId, bookingCode, totalAmount, giftCardCredit } = committed;
   let queuePosition: number | undefined;
   if (input.mode === "ONLINE") {
     try {
@@ -314,6 +336,7 @@ export async function createOrder(actor: Actor, input: CreateOrderInput) {
     reservationId: reservationId ?? undefined,
     bookingCode,
     total: Number(totalAmount),
+    giftCardApplied: Number(giftCardCredit),
     items: created.items.map((item) => {
       const meta = byId.get(item.menuItemId)!;
       return {
@@ -456,6 +479,13 @@ export async function changeOrderStatus(actor: Actor, orderId: string, requested
         await tx.menuItem.update({ where: { id: item.menuItemId }, data: { stockQuantity: { increment: restock } } });
         await tx.stockLog.create({ data: { menuItemId: item.menuItemId, orderId: existing.id, kind: StockChangeType.ADJUSTMENT, delta: restock, reason: `Cancelled order #${existing.orderNumber}` } });
       }
+      const giftCardUses = await tx.giftCardTransaction.findMany({ where: { orderId: existing.id, type: "REDEMPTION" } });
+      for (const use of giftCardUses) {
+        await tx.giftCard.update({ where: { id: use.giftCardId }, data: { balance: { increment: use.amount }, status: "ACTIVE" } });
+        await tx.giftCardTransaction.create({ data: { giftCardId: use.giftCardId, orderId: existing.id, amount: use.amount, type: "ADJUSTMENT" } });
+      }
+      await tx.payment.updateMany({ where: { orderId: existing.id, method: PaymentMethod.GIFT_CARD, status: "PAID" }, data: { status: "REFUNDED" } });
+      await tx.payment.updateMany({ where: { orderId: existing.id, status: "PENDING" }, data: { status: "FAILED" } });
     }, TX_OPTIONS);
   } else {
     if (![Role.ADMIN, Role.MANAGER, Role.STAFF].some((role) => role === actor.role)) throw new HttpError(403, "FORBIDDEN", "Only staff can update an order's progress.");
@@ -472,6 +502,7 @@ export async function changeOrderStatus(actor: Actor, orderId: string, requested
       await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${existing.id}::uuid FOR UPDATE`;
       const changed = await tx.order.updateMany({ where: { id: existing.id, status: existing.status }, data: { status: requested, ...(requested === "SERVED" || requested === "DELIVERED" ? { completedAt: new Date() } : {}) } });
       if (!changed.count) throw new HttpError(409, "ORDER_CHANGED", "This order has already changed. Refresh the order list.");
+      if (["SERVED", "DELIVERED", "COMPLETED"].includes(requested)) await awardOrderPoints(tx, existing.id);
     }, TX_OPTIONS);
   }
   invalidateAnalyticsCaches();

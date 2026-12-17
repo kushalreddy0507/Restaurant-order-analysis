@@ -403,7 +403,7 @@ export default function RestaurantManagementApp() {
     } catch (error) { setFeedback(apiErrorMessage(error, "Could not seat this reservation.")); }
   }
 
-  async function placeOrder(paymentMethod: "CASH" | "CARD" | "UPI" = "CASH", customerId?: string) {
+  async function placeOrder(paymentMethod: "CASH" | "CARD" | "UPI" = "CASH", customerId?: string, giftCardCode?: string) {
     if (placingOrder || !state || !restaurant || !state.orderType) return false;
     if (state.orderType === "DINE_IN" && !activeReservation) { setSection("reservation"); setFeedback("Reserve a table before placing a dine-in order."); return false; }
     const entries = Object.entries(state.cart).filter(([, quantity]) => quantity > 0);
@@ -416,6 +416,7 @@ export default function RestaurantManagementApp() {
         ...(state.orderType === "DINE_IN" ? {} : { subtype: state.orderType }),
         ...(state.orderType === "DINE_IN" ? { tableId: activeReservation?.tableId, reservationId: activeReservation?.id } : {}),
         paymentMethod,
+        ...(user?.role === "CUSTOMER" && giftCardCode ? { giftCardCode } : {}),
         ...(canManageStudio && customerId ? { customerId } : {}),
         items: entries.map(([menuItemId, quantity]) => ({ menuItemId, quantity })),
       };
@@ -542,7 +543,7 @@ export default function RestaurantManagementApp() {
 
   return <ManagementShell restaurant={restaurant} orderType={state.orderType} activeSection={section} cartCount={Object.values(state.cart).reduce((sum, count) => sum + count, 0)} role={user!.role} userName={user!.name} onSection={setSection} onChangeRestaurant={changeRestaurant} onLogout={() => void signOut()} reservationLabel={tableReservation}>
     {section === "reservation" ? <BookingSection restaurantId={restaurant.id} tables={tables} reservations={state.reservations} activeReservationId={state.activeReservationId} canManageReservations={isStaff} onReserve={reserveTable} onCancel={cancelReservation} onSeat={seatReservation} onContinue={() => setSection("menu")} /> : null}
-    {["menu", "customer-favourites", "specials", "my-favourites"].includes(section) ? <MenuSection items={restaurantItems} view={viewForSection} soldCounts={menuSoldCounts} favourites={state.favourites} onToggleFavourite={(itemId) => void toggleFavourite(itemId)} onAdd={addToCart} hasBar={restaurant.hasBar} cart={state.cart} onRemove={removeFromCart} cartTotal={cartTotal} onCheckout={() => void placeOrder()} checkoutBusy={placingOrder} orderType={state.orderType} hasActiveReservation={Boolean(activeReservation)} customerFavouriteIds={customerFavouriteIds} specialItemIds={visibleSpecialItemIds} /> : null}
+    {["menu", "customer-favourites", "specials", "my-favourites"].includes(section) ? <MenuSection items={restaurantItems} view={viewForSection} soldCounts={menuSoldCounts} favourites={state.favourites} onToggleFavourite={(itemId) => void toggleFavourite(itemId)} onAdd={addToCart} hasBar={restaurant.hasBar} cart={state.cart} onRemove={removeFromCart} cartTotal={cartTotal} onCheckout={() => setSection("orders")} checkoutBusy={placingOrder} orderType={state.orderType} hasActiveReservation={Boolean(activeReservation)} customerFavouriteIds={customerFavouriteIds} specialItemIds={visibleSpecialItemIds} isCustomer={user?.role === "CUSTOMER"} /> : null}
     {section === "orders" ? <OrdersSection key={restaurant.id} restaurantId={restaurant.id} state={state} currentItems={restaurantItems} cartTotal={cartTotal} canManageOrders={isStaff} canSelectCustomer={canManageStudio} canRequestRefund={user?.role === "CUSTOMER"} onAdd={addToCart} onRemove={removeFromCart} onCheckout={placeOrder} checkoutBusy={placingOrder} onAdvance={(id) => void advanceOrder(id)} onCancel={(id) => void cancelOrder(id)} onRequestRefund={(orderId, itemId, reason) => void requestRefund(orderId, itemId, reason)} onOrderEdit={orderItemsSaved} /> : null}
     {section === "recipe-suggestions" && canManageStudio ? <RoleRoute allow={["ADMIN", "MANAGER"]}><RecipeSuggestionsSection /></RoleRoute> : null}
     {section === "dashboard" && isAdmin ? <RoleRoute allow={["ADMIN"]}><DashboardSection state={state} restaurantId={restaurant.id} range={dashboardRange} onRange={setDashboardRange} onRefund={(itemId) => void refundOneUnit(itemId)} onDownload={downloadDataset} refundRequests={refundRequests} onReviewRefund={(id, status) => void reviewRefund(id, status)} apiData={dashboardData} analyticsLoading={dashboardLoading} analyticsError={dashboardError} /></RoleRoute> : null}

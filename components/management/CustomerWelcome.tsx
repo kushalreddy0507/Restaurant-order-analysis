@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowRight, Bike, CalendarDays, ChefHat, Heart, LogOut, MapPin, RefreshCw, ShoppingBag, Sparkles, Utensils } from "lucide-react";
 import type { Restaurant } from "@/lib/management/model";
+import { CustomerAccountPanel } from "./CustomerAccountPanel";
 import { CustomerDiscoveryCatalog } from "./CustomerDiscoveryCatalog";
 import styles from "./customer-welcome.module.css";
 
@@ -93,13 +94,7 @@ export function CustomerWelcome({ customerName, restaurants, branchesLoading, br
         </div>
       </section>
 
-      <section className={styles.personalSection} id="your-mise" aria-labelledby="your-mise-title">
-        <div className={styles.personalIcon}><Heart size={24} aria-hidden="true" /></div>
-        <p className={styles.eyebrow}>04 / YOUR MISE</p>
-        <h2 id="your-mise-title">Made personal, <em>one visit at a time.</em></h2>
-        <p>After choosing a restaurant, you can save favourite dishes, see what guests love, and keep an eye on your orders.</p>
-        <div className={styles.personalLinks}><span><Heart size={15} /> Your favourites</span><span><Sparkles size={15} /> Guest favourites</span><span><ShoppingBag size={15} /> Order updates</span></div>
-      </section>
+      <CustomerAccountPanel restaurants={restaurants} onSelectBranch={onSelectBranch} />
 
       <section className={styles.chooseSection} id="choose-restaurant" aria-labelledby="choose-title">
         <p className={styles.eyebrow}>YOUR MISE LOCATIONS</p>

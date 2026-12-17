@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { ArrowRight, Check, ChefHat, Heart } from "lucide-react";
+import { ArrowRight, Check, ChefHat, Gift, Heart } from "lucide-react";
 import { apiClient, apiErrorMessage } from "@/lib/management/api-client";
 import { MISE_RECIPE_LIBRARY, type RecipeCategory } from "@/lib/management/recipe-library";
 import type { Restaurant } from "@/lib/management/model";
@@ -18,15 +18,21 @@ const merchandise = [
 ];
 
 const eventFormats = [
-  { title: "The Mise Supper Club", type: "SHARED TABLE", detail: "A relaxed multi-course evening built around seasonal dishes and conversation.", note: "Ask your branch about dates and menus." },
-  { title: "A Taste of the Season", type: "TASTING EXPERIENCE", detail: "A guided tasting of a few kitchen favourites, with optional drink pairings where available.", note: "Menu and pairing availability vary by location." },
-  { title: "Sunday at Mise", type: "LONG LUNCH", detail: "A generous set-menu gathering for friends and family, designed to be enjoyed slowly.", note: "Group sizes and booking times vary by branch." },
-  { title: "A Table to Celebrate", type: "PRIVATE OCCASIONS", detail: "A birthday, anniversary or team dinner with a table arranged for your group.", note: "Contact your chosen branch to plan your date." },
+  { title: "The Mise Supper Club", type: "SHARED TABLE", eventType: "SUPPER_CLUB", detail: "A relaxed multi-course evening built around seasonal dishes and conversation.", note: "Ask your branch about dates and menus." },
+  { title: "A Taste of the Season", type: "TASTING EXPERIENCE", eventType: "TASTING", detail: "A guided tasting of a few kitchen favourites, with optional drink pairings where available.", note: "Menu and pairing availability vary by location." },
+  { title: "Sunday at Mise", type: "LONG LUNCH", eventType: "LONG_LUNCH", detail: "A generous set-menu gathering for friends and family, designed to be enjoyed slowly.", note: "Group sizes and booking times vary by branch." },
+  { title: "A Table to Celebrate", type: "PRIVATE OCCASIONS", eventType: "PRIVATE_DINING", detail: "A birthday, anniversary or team dinner with a table arranged for your group.", note: "Contact your chosen branch to plan your date." },
 ];
 
 const categories: Array<"All" | RecipeCategory> = ["All", "Breakfast", "Starters", "Mains", "Plant-based", "Desserts", "Drinks"];
 
 type SuggestionForm = { customerName: string; city: string; recipeName: string; phone: string };
+type EventForm = { restaurantId: string; eventType: string; occasion: string; date: string; time: string; guestCount: string; notes: string };
+
+function tomorrowKey() {
+  const date = new Date(); date.setDate(date.getDate() + 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
 
 function DishPhotoCredit({ name, className }: { name: string; className: string }) {
   const credit = dishPhotoCredit(name);
@@ -42,6 +48,12 @@ export function CustomerDiscoveryCatalog({ customerName, restaurants, onChooseRe
   const [suggestion, setSuggestion] = useState<SuggestionForm>({ customerName, city: "", recipeName: "", phone: "" });
   const [submittingSuggestion, setSubmittingSuggestion] = useState(false);
   const [suggestionFeedback, setSuggestionFeedback] = useState<{ kind: "success" | "error"; message: string } | null>(null);
+  const [eventRequest, setEventRequest] = useState<EventForm>({ restaurantId: restaurants[0]?.id ?? "", eventType: "PRIVATE_DINING", occasion: "", date: tomorrowKey(), time: "19:00", guestCount: "12", notes: "" });
+  const [eventBusy, setEventBusy] = useState(false);
+  const [eventFeedback, setEventFeedback] = useState<{ kind: "success" | "error"; message: string } | null>(null);
+  const [giftRequest, setGiftRequest] = useState({ amount: "1000", recipientName: "", recipientEmail: "", message: "" });
+  const [giftBusy, setGiftBusy] = useState(false);
+  const [giftFeedback, setGiftFeedback] = useState<{ kind: "success" | "error"; message: string } | null>(null);
 
   const filteredMerchandise = merchandiseFilter === "All" ? merchandise : merchandise.filter((item) => item.category === merchandiseFilter);
   const filteredRecipes = useMemo(() => {
@@ -74,6 +86,26 @@ export function CustomerDiscoveryCatalog({ customerName, restaurants, onChooseRe
     setSavedGiftIdeas((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name]);
   }
 
+  async function submitEventRequest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setEventBusy(true); setEventFeedback(null);
+    try {
+      await apiClient.post("/events/bookings", { ...eventRequest, guestCount: Number(eventRequest.guestCount) });
+      setEventFeedback({ kind: "success", message: "Your event request is with the Mise team. We’ll confirm availability in your account." });
+      setEventRequest((current) => ({ ...current, occasion: "", notes: "" }));
+    } catch (error) { setEventFeedback({ kind: "error", message: apiErrorMessage(error, "We couldn’t send your event request. Please try again.") }); }
+    finally { setEventBusy(false); }
+  }
+
+  async function submitGiftCard(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setGiftBusy(true); setGiftFeedback(null);
+    try {
+      const { data } = await apiClient.post<{ message: string }>("/gift-cards", { ...giftRequest, amount: Number(giftRequest.amount) });
+      setGiftFeedback({ kind: "success", message: data.message });
+      setGiftRequest((current) => ({ ...current, recipientName: "", recipientEmail: "", message: "" }));
+    } catch (error) { setGiftFeedback({ kind: "error", message: apiErrorMessage(error, "We couldn’t create that gift card request.") }); }
+    finally { setGiftBusy(false); }
+  }
+
   return (
     <>
       <section id="shop" className={styles.shopSection} aria-labelledby="mise-shop-title">
@@ -98,6 +130,17 @@ export function CustomerDiscoveryCatalog({ customerName, restaurants, onChooseRe
               </article>;
             })}
           </div>
+          <div className={styles.giftCardPanel}>
+            <div><span className={styles.kicker}>A MEAL TO REMEMBER</span><h3>Give them a seat at Mise.</h3><p>Request a digital gift card. The Mise team confirms payment, then your active code appears in Your Mise.</p></div>
+            <form onSubmit={(event) => void submitGiftCard(event)}>
+              <label>Gift value<select value={giftRequest.amount} onChange={(event) => setGiftRequest({ ...giftRequest, amount: event.target.value })}><option value="500">₹500</option><option value="1000">₹1,000</option><option value="2000">₹2,000</option><option value="5000">₹5,000</option><option value="10000">₹10,000</option></select></label>
+              <label>Recipient name<input required minLength={2} maxLength={100} value={giftRequest.recipientName} onChange={(event) => setGiftRequest({ ...giftRequest, recipientName: event.target.value })} placeholder="Who is it for?" /></label>
+              <label>Email (optional)<input type="email" maxLength={160} value={giftRequest.recipientEmail} onChange={(event) => setGiftRequest({ ...giftRequest, recipientEmail: event.target.value })} placeholder="Their email address" /></label>
+              <label className={styles.giftMessage}>A note for them<textarea maxLength={240} value={giftRequest.message} onChange={(event) => setGiftRequest({ ...giftRequest, message: event.target.value })} placeholder="A little message to go with it" /></label>
+              <button className={styles.submitButton} type="submit" disabled={giftBusy}>{giftBusy ? "Sending request…" : "Request a gift card"}<Gift size={15} /></button>
+              {giftFeedback ? <p className={giftFeedback.kind === "success" ? styles.successMessage : styles.errorMessage} role={giftFeedback.kind === "success" ? "status" : "alert"}>{giftFeedback.message}</p> : null}
+            </form>
+          </div>
         </div>
       </section>
 
@@ -108,17 +151,31 @@ export function CustomerDiscoveryCatalog({ customerName, restaurants, onChooseRe
           <p>Explore the kinds of gatherings Mise can host. Each branch confirms its dates, menu and availability before you book.</p>
         </div>
         <div className={styles.eventGrid}>
-          {eventFormats.map(({ title, type, detail, note }, index) => <article className={styles.eventCard} key={title}>
+          {eventFormats.map(({ title, type, eventType, detail, note }, index) => <article className={styles.eventCard} key={title}>
             <div className={styles.eventPhoto} role="img" aria-label={`${title} event photo`} style={eventPhotoStyle(index)}>
               <span className={styles.eventNumber}>0{index + 1}</span>
               <span className={styles.kicker}>{type}</span>
             </div>
             <div className={styles.eventCopy}>
               <h3>{title}</h3><p>{detail}</p><small>{note}</small>
-              <button type="button" onClick={onChooseRestaurant}>Choose a branch <ArrowRight size={15} aria-hidden="true" /></button>
+              <button type="button" onClick={() => { setEventRequest((current) => ({ ...current, eventType, occasion: current.occasion || title })); document.getElementById("event-request")?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>Plan this event <ArrowRight size={15} aria-hidden="true" /></button>
             </div>
           </article>)}
         </div>
+        <form className={styles.eventRequest} id="event-request" onSubmit={(event) => void submitEventRequest(event)}>
+          <div><span className={styles.kicker}>A NOTE TO YOUR MISE HOST</span><h3>Tell us what you’re planning.</h3><p>Choose a branch and send a request. A Mise host will confirm the date and details in Your Mise.</p></div>
+          <div className={styles.eventFields}>
+            <label>Branch<select required value={eventRequest.restaurantId} onChange={(event) => setEventRequest({ ...eventRequest, restaurantId: event.target.value })}><option value="">Choose a branch</option>{restaurants.map((restaurant) => <option value={restaurant.id} key={restaurant.id}>{restaurant.name} · {restaurant.city}</option>)}</select></label>
+            <label>Experience<select value={eventRequest.eventType} onChange={(event) => setEventRequest({ ...eventRequest, eventType: event.target.value })}>{eventFormats.map((format) => <option key={format.eventType} value={format.eventType}>{format.title}</option>)}</select></label>
+            <label>Occasion<input required minLength={2} maxLength={100} value={eventRequest.occasion} onChange={(event) => setEventRequest({ ...eventRequest, occasion: event.target.value })} placeholder="Birthday, family dinner…" /></label>
+            <label>Date<input required type="date" min={tomorrowKey()} value={eventRequest.date} onChange={(event) => setEventRequest({ ...eventRequest, date: event.target.value })} /></label>
+            <label>Preferred time<input required type="time" value={eventRequest.time} onChange={(event) => setEventRequest({ ...eventRequest, time: event.target.value })} /></label>
+            <label>Guests<input required type="number" min={2} max={200} value={eventRequest.guestCount} onChange={(event) => setEventRequest({ ...eventRequest, guestCount: event.target.value })} /></label>
+            <label className={styles.eventNotes}>Notes for the host<textarea maxLength={700} value={eventRequest.notes} onChange={(event) => setEventRequest({ ...eventRequest, notes: event.target.value })} placeholder="Menu preferences, seating, or anything we should know" /></label>
+          </div>
+          <button className={styles.submitButton} type="submit" disabled={eventBusy || !restaurants.length}>{eventBusy ? "Sending request…" : "Send event request"}<ArrowRight size={16} /></button>
+          {eventFeedback ? <p className={eventFeedback.kind === "success" ? styles.successMessage : styles.errorMessage} role={eventFeedback.kind === "success" ? "status" : "alert"}>{eventFeedback.message}</p> : null}
+        </form>
       </section>
 
       <section id="recipes" className={styles.recipesSection} aria-labelledby="recipe-library-title">

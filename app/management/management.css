@@ -11,3 +11,60 @@
 @media(prefers-reduced-motion:reduce){.mg-item-photo{transition:none}}
 
 .mg-photo-credit{position:absolute;z-index:2;right:7px;bottom:7px;left:7px;display:flex;max-width:calc(100% - 14px);align-items:center;gap:7px;overflow:hidden;border:1px solid rgb(255 255 255 / 22%);background:rgb(16 17 14 / 76%);padding:4px 6px;color:#fff;font-size:8px;line-height:1.1}.mg-photo-credit a,.mg-photo-credit span{overflow:hidden;color:inherit;text-decoration:none;text-overflow:ellipsis;white-space:nowrap}.mg-photo-credit a:first-child{min-width:0;flex:1}.mg-photo-credit a:last-child{flex:none;color:#e2cf9d}.mg-photo-credit a:hover{text-decoration:underline;text-underline-offset:2px}
+.mg-waitlist-box{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 18px 12px;border:1px solid var(--line);border-radius:9px;background:var(--soft);padding:12px 14px}
+.mg-waitlist-box>div{display:grid;gap:4px}
+.mg-waitlist-box strong,.mg-waitlist-status strong{font-family:Georgia,serif;font-size:14px;font-weight:500}
+.mg-waitlist-box small,.mg-waitlist-status small{color:var(--muted);font-size:10px}
+.mg-waitlist-box>small{flex-basis:100%;color:var(--accent);font-size:11px}
+.mg-waitlist-status{display:grid;gap:6px;margin:0 18px 12px;border-left:2px solid var(--accent);padding:7px 12px}
+@media(max-width:760px){.mg-waitlist-box{margin-right:14px;margin-left:14px}}
+.mg-operations-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.mg-operations-summary article{position:relative;display:grid;gap:7px;min-height:105px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px}
+.mg-operations-summary article>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--accent)}
+.mg-operations-summary small{color:var(--muted);font-size:10px}
+.mg-operations-summary strong{font-family:Georgia,serif;font-size:25px;font-weight:500}
+.mg-operations-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mg-operations-grid>.mg-panel{min-width:0}
+.mg-operation-outlet{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:12px}
+.mg-operation-list{display:grid;padding:0 18px 14px}
+.mg-operation-list article{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:13px 0;border-top:1px solid var(--line)}
+.mg-operation-list article>div{display:grid;gap:4px;min-width:0}
+.mg-operation-list article>div>strong{font-size:12px}
+.mg-operation-list article small{color:var(--muted);font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.mg-operation-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--accent)}
+.mg-operation-icon.warning{background:#fff2dc;color:#a76b13}
+.mg-operation-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+.mg-operation-actions .mg-btn,.mg-operation-list .mg-btn{font-size:9px;padding:8px 10px}
+.mg-operations-empty{padding:4px 18px 18px;color:var(--muted);font-size:11px;line-height:1.5}
+.mg-loyalty-total{display:flex;align-items:baseline;gap:9px;padding:0 18px 13px}
+.mg-loyalty-total strong{font-family:Georgia,serif;font-size:28px;font-weight:400}
+.mg-loyalty-total span{color:var(--muted);font-size:10px}
+.mg-loyalty-members{display:grid;margin:0 18px 12px}
+.mg-loyalty-members>div{display:grid;grid-template-columns:1fr auto;gap:3px 10px;border-top:1px solid var(--line);padding:9px 0}
+.mg-loyalty-members span{font-size:11px;font-weight:600}
+.mg-loyalty-members small{color:var(--muted);font-size:9px}
+.mg-loyalty-members strong{grid-column:2;grid-row:1/3;align-self:center;color:var(--accent);font-family:Georgia,serif;font-size:16px;font-weight:500}
+.mg-reward-redeem{display:flex;align-items:end;gap:8px;margin:8px 18px 14px;border-top:1px solid var(--line);padding-top:14px}
+.mg-reward-redeem label{display:grid;flex:1;gap:6px;font-size:10px}
+.mg-reward-redeem input{min-height:37px;border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit}
+.mg-reward-redeem .mg-btn{font-size:9px}
+.mg-loyalty-rewards{display:grid;gap:9px;margin:0 18px 16px;border-top:1px solid var(--line);padding-top:12px}
+.mg-loyalty-rewards>strong{font-size:11px}
+.mg-loyalty-rewards>div{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:7px;padding:9px}
+.mg-loyalty-rewards span{display:grid;gap:4px;font-size:10px}
+.mg-loyalty-rewards small{color:var(--muted);font-size:9px}
+.mg-loyalty-rewards code{color:var(--accent);font-size:9px}
+.mg-gift-card-checkout{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px}
+.mg-gift-card-checkout label{display:grid;gap:6px;font-size:11px}
+.mg-gift-card-checkout input{min-width:0;min-height:38px;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:11px}
+.mg-gift-card-checkout small{grid-column:1/-1;color:var(--accent);font-size:10px}
+.mg-gift-card-checkout small[role=alert]{color:#a54535}
+.mg-item-diet-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.mg-item-diet-tags span{border:1px solid #c9d5c7;border-radius:99px;background:#eff4ec;padding:3px 6px;color:#48604b;font-size:8px}
+.mg-allergen-status{margin:7px 0 0;color:#9a7450;font-size:9px;line-height:1.4}
+.mg-allergen-status.is-verified{color:#657c62}
+.mg-allergen-note{display:flex;flex-direction:column;gap:4px;margin-top:12px;border-color:#dec99e!important;background:#fffaf0!important;padding:12px 14px;color:#70582f}
+.mg-allergen-note strong{font-size:11px}
+.mg-allergen-note small{font-size:10px}
+@media(max-width:800px){.mg-operations-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.mg-operations-summary{grid-template-columns:1fr 1fr}.mg-operation-list{padding-right:12px;padding-left:12px}.mg-operation-list article{grid-template-columns:29px minmax(0,1fr);align-items:start}.mg-operation-list article>.mg-btn,.mg-operation-actions,.mg-operation-list article>.mg-pill{grid-column:2;justify-self:start}.mg-reward-redeem{align-items:stretch;flex-direction:column}.mg-reward-redeem .mg-btn{width:100%}}

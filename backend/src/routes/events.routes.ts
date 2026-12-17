@@ -1,14 +1,64 @@
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
+import { Role } from "@prisma/client";
 import { z } from "zod";
 import { loadJose } from "../lib/jose-loader";
 import { jwtSecret } from "../lib/jwt-secret";
 import { authenticate } from "../middleware/auth";
 import { asyncHandler, HttpError, validateBody } from "../lib/errors";
 import { orderEvents } from "../lib/events";
+import { prisma } from "../lib/prisma";
+import { parseRestaurantLocalTime } from "../services/reservations.service";
 import { resolveRestaurant } from "./restaurant.routes";
 
 export const eventsRoutes = Router();
+const staffRoles: Role[] = [Role.ADMIN, Role.MANAGER, Role.STAFF];
+
+const bookingSchema = z.object({
+  restaurantId: z.string().min(1),
+  eventType: z.enum(["SUPPER_CLUB", "TASTING", "LONG_LUNCH", "PRIVATE_DINING"]),
+  occasion: z.string().trim().min(2).max(100),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  time: z.string().regex(/^\d{2}:\d{2}$/),
+  guestCount: z.coerce.number().int().min(2).max(200),
+  notes: z.string().trim().max(700).optional().default(""),
+});
+const bookingStatusSchema = z.object({ status: z.enum(["CONFIRMED", "DECLINED", "CANCELLED"]) });
+
+eventsRoutes.get("/bookings", authenticate, asyncHandler(async (request, response) => {
+  const isCustomer = request.auth!.role === Role.CUSTOMER;
+  if (!isCustomer && !staffRoles.includes(request.auth!.role)) throw new HttpError(403, "FORBIDDEN", "You cannot view event requests.");
+  const restaurant = request.query.restaurantId ? await resolveRestaurant(String(request.query.restaurantId)) : null;
+  if (request.query.restaurantId && !restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
+  const inquiries = await prisma.eventInquiry.findMany({
+    where: { ...(isCustomer ? { userId: request.auth!.userId } : {}), ...(restaurant ? { restaurantId: restaurant.id } : {}), ...(request.query.status ? { status: String(request.query.status) as "REQUESTED" | "CONFIRMED" | "DECLINED" | "CANCELLED" } : {}) },
+    orderBy: [{ requestedFor: "asc" }, { createdAt: "desc" }], take: isCustomer ? 30 : 200,
+    include: { restaurant: { select: { slug: true, name: true } } },
+  });
+  response.json({ inquiries: inquiries.map(({ restaurant: outlet, ...inquiry }) => ({ ...inquiry, restaurantId: outlet.slug, restaurantName: outlet.name, requestedFor: inquiry.requestedFor.toISOString() })) });
+}));
+
+eventsRoutes.post("/bookings", authenticate, validateBody(bookingSchema), asyncHandler(async (request, response) => {
+  if (request.auth!.role !== Role.CUSTOMER) throw new HttpError(403, "FORBIDDEN", "Only customers can request an event booking.");
+  const input = request.body as z.infer<typeof bookingSchema>;
+  const requestedFor = parseRestaurantLocalTime(input.date, input.time);
+  if (requestedFor.getTime() <= Date.now()) throw new HttpError(400, "EVENT_DATE_IN_PAST", "Choose a future date for your event.");
+  const restaurant = await resolveRestaurant(input.restaurantId);
+  if (!restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
+  const inquiry = await prisma.eventInquiry.create({ data: { userId: request.auth!.userId, restaurantId: restaurant.id, eventType: input.eventType, occasion: input.occasion, requestedFor, guestCount: input.guestCount, notes: input.notes }, include: { restaurant: { select: { slug: true, name: true } } } });
+  response.status(201).json({ inquiry: { ...inquiry, restaurantId: restaurant.slug, restaurantName: restaurant.name, requestedFor: inquiry.requestedFor.toISOString() } });
+}));
+
+eventsRoutes.patch("/bookings/:id", authenticate, validateBody(bookingStatusSchema), asyncHandler(async (request, response) => {
+  const status = request.body.status as "CONFIRMED" | "DECLINED" | "CANCELLED";
+  const isCustomer = request.auth!.role === Role.CUSTOMER;
+  if (isCustomer && status !== "CANCELLED") throw new HttpError(403, "EVENT_STATUS_FORBIDDEN", "Customers can only cancel their own request.");
+  if (!isCustomer && !staffRoles.includes(request.auth!.role)) throw new HttpError(403, "FORBIDDEN", "You cannot manage event requests.");
+  const changed = await prisma.eventInquiry.updateMany({ where: { id: request.params.id, ...(isCustomer ? { userId: request.auth!.userId, status: "REQUESTED" } : { status: "REQUESTED" }) }, data: { status } });
+  if (!changed.count) throw new HttpError(404, "EVENT_INQUIRY_NOT_FOUND", "This event request is no longer open.");
+  const inquiry = await prisma.eventInquiry.findUniqueOrThrow({ where: { id: request.params.id }, include: { restaurant: { select: { slug: true, name: true } } } });
+  response.json({ inquiry: { ...inquiry, restaurantId: inquiry.restaurant.slug, restaurantName: inquiry.restaurant.name, requestedFor: inquiry.requestedFor.toISOString() } });
+}));
 
 const accessSecret = () => jwtSecret("JWT_ACCESS_SECRET");
 

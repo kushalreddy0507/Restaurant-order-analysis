@@ -9,10 +9,11 @@ import { resolveRestaurant } from "./restaurant.routes";
 
 export const adminRoutes = Router();
 
-const menuSchema = z.object({ restaurantId: z.string().min(1), name: z.string().trim().min(2).max(100), category: z.string().trim().min(2).max(60), price: z.coerce.number().nonnegative().max(100000), costPrice: z.coerce.number().nonnegative().max(100000), isVeg: z.boolean(), isAlcoholic: z.boolean(), isActive: z.boolean(), tags: z.array(z.string().trim().min(1).max(40)).max(10), stockQuantity: z.coerce.number().int().nonnegative(), openingStock: z.coerce.number().int().nonnegative(), lowStockAt: z.coerce.number().int().nonnegative(), description: z.string().trim().max(300).optional() });
+const menuSchema = z.object({ restaurantId: z.string().min(1), name: z.string().trim().min(2).max(100), category: z.string().trim().min(2).max(60), price: z.coerce.number().nonnegative().max(100000), costPrice: z.coerce.number().nonnegative().max(100000), isVeg: z.boolean(), isAlcoholic: z.boolean(), isActive: z.boolean(), tags: z.array(z.string().trim().min(1).max(40)).max(10), dietaryTags: z.array(z.string().trim().min(1).max(40)).max(12), allergens: z.array(z.string().trim().min(1).max(40)).max(20), allergenInfoVerified: z.boolean(), stockQuantity: z.coerce.number().int().nonnegative(), openingStock: z.coerce.number().int().nonnegative(), lowStockAt: z.coerce.number().int().nonnegative(), description: z.string().trim().max(300).optional() });
 const menuCreateSchema = menuSchema.extend({
   isVeg: menuSchema.shape.isVeg.default(true), isAlcoholic: menuSchema.shape.isAlcoholic.default(false), isActive: menuSchema.shape.isActive.default(true),
   tags: menuSchema.shape.tags.default([]), stockQuantity: menuSchema.shape.stockQuantity.default(0), openingStock: menuSchema.shape.openingStock.default(0), lowStockAt: menuSchema.shape.lowStockAt.default(10),
+  dietaryTags: menuSchema.shape.dietaryTags.default([]), allergens: menuSchema.shape.allergens.default([]), allergenInfoVerified: menuSchema.shape.allergenInfoVerified.default(false),
 });
 const menuPatchSchema = menuSchema.omit({ restaurantId: true }).partial().refine((value) => Object.keys(value).length > 0, "Provide at least one field.");
 const stockSchema = z.object({ delta: z.coerce.number().int().refine((value) => value !== 0), kind: z.enum(["PURCHASE", "ADJUSTMENT"]), reason: z.string().trim().min(3).max(200) });

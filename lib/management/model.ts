@@ -19,6 +19,9 @@ export type MenuItem = {
   stockQuantity: number;
   openingStock: number;
   tags: string[];
+  dietaryTags: string[];
+  allergens: string[];
+  allergenInfoVerified: boolean;
   isVeg: boolean;
   isBar: boolean;
   emoji: string;

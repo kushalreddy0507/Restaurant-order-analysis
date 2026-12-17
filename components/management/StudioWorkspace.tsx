@@ -18,7 +18,7 @@ export type DirectorySource = {
   save: (section: DirectorySection, values: Record<string, unknown>, id?: string) => Promise<unknown>;
   remove: (section: DirectorySection, id: string) => Promise<unknown>;
 };
-type Field = { key: string; label: string; type?: "number" | "checkbox" | "email" | "tel" | "select"; required?: boolean; createOnly?: boolean; nullable?: boolean; maxLength?: number; defaultValue?: string | boolean; step?: string };
+type Field = { key: string; label: string; type?: "number" | "checkbox" | "email" | "tel" | "select" | "tags"; required?: boolean; createOnly?: boolean; nullable?: boolean; maxLength?: number; defaultValue?: string | boolean; step?: string };
 type Fields = Record<string, string | boolean>;
 
 const sections: Record<Section, { label: string; singular: string; path: string; fields: Field[] }> = {
@@ -39,7 +39,11 @@ const sections: Record<Section, { label: string; singular: string; path: string;
     { key: "price", label: "Price (₹)", type: "number", required: true, step: "0.01" },
     { key: "costPrice", label: "Cost (₹)", type: "number", required: true, step: "0.01", defaultValue: "0" },
     { key: "stockQuantity", label: "Opening stock", type: "number", createOnly: true, defaultValue: "0" },
+    { key: "lowStockAt", label: "Low-stock alert at", type: "number", defaultValue: "10" },
     { key: "description", label: "Description", maxLength: 300 },
+    { key: "dietaryTags", label: "Dietary labels (comma separated)", type: "tags", maxLength: 240 },
+    { key: "allergens", label: "Allergens (comma separated)", type: "tags", maxLength: 240 },
+    { key: "allergenInfoVerified", label: "Allergen information verified", type: "checkbox" },
     { key: "isVeg", label: "Vegetarian", type: "checkbox", defaultValue: true },
     { key: "isAlcoholic", label: "Alcoholic", type: "checkbox" },
     { key: "isActive", label: "Available on the menu", type: "checkbox", defaultValue: true },
@@ -156,7 +160,7 @@ function Directory({ section, canDelete, source }: { section: Section; canDelete
     setActionError("");
     const values = Object.fromEntries(config.fields.filter((field) => !editor.row || !field.createOnly).map((field) => {
       const value = editor.fields[field.key];
-      return [field.key, field.type === "number" ? Number(value) : value === "" && field.nullable ? null : value];
+      return [field.key, field.type === "number" ? Number(value) : field.type === "tags" ? String(value).split(",").map((tag) => tag.trim()).filter(Boolean) : value === "" && field.nullable ? null : value];
     }));
     if (section === "items" && !editor.row) values.openingStock = values.stockQuantity;
     try {
@@ -200,7 +204,7 @@ function Directory({ section, canDelete, source }: { section: Section; canDelete
             const update = (next: string | boolean) => setEditor((current) => current && { ...current, fields: { ...current.fields, [field.key]: next } });
             if (field.type === "checkbox") return <label key={field.key} className="flex items-center gap-2"><input type="checkbox" checked={Boolean(value)} onChange={(event) => update(event.target.checked)} />{field.label}</label>;
             if (field.type === "select") return <label key={field.key} className="grid gap-1">{field.label}<select className="mg-input" value={String(value)} required={field.required} onChange={(event) => update(event.target.value)}><option value="">Choose {field.label.toLowerCase()}</option>{(field.key === "restaurantId" ? outlets : categories).map((option) => <option key={option.id} value={field.key === "restaurantId" ? option.id : option.name}>{option.name}</option>)}</select></label>;
-            return <label key={field.key} className="grid gap-1">{field.label}<input className="mg-input" type={field.type ?? "text"} required={field.required} min={field.type === "number" ? 0 : undefined} step={field.step} maxLength={field.maxLength} pattern={field.key === "slug" ? "[a-z0-9]+(?:-[a-z0-9]+)*" : undefined} value={String(value)} onChange={(event) => update(event.target.value)} /></label>;
+            return <label key={field.key} className="grid gap-1">{field.label}<input className="mg-input" type={field.type === "tags" ? "text" : field.type ?? "text"} required={field.required} min={field.type === "number" ? 0 : undefined} step={field.step} maxLength={field.maxLength} pattern={field.key === "slug" ? "[a-z0-9]+(?:-[a-z0-9]+)*" : undefined} value={String(value)} onChange={(event) => update(event.target.value)} placeholder={field.type === "tags" ? "e.g. Vegan, Gluten-free" : undefined} /></label>;
           })}
         </fieldset>
         <div className="mt-4 flex gap-2"><button className="mg-btn mg-btn-primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button><button type="button" className="mg-btn mg-btn-ghost" disabled={busy} onClick={() => { setEditor(null); setActionError(""); }}>Cancel</button></div>

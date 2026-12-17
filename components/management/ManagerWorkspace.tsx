@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ChartNoAxesColumn, ClipboardList, LayoutGrid } from "lucide-react";
+import { ChartNoAxesColumn, ClipboardList, LayoutGrid, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/components/auth/AuthContext";
@@ -13,11 +13,13 @@ import styles from "./manager-workspace.module.css";
 const Analytics = dynamic(() => import("./StudioAnalyticsSection").then((module) => module.StudioAnalyticsSection), { loading: () => <p role="status">Loading analytics…</p> });
 const Directory = dynamic(() => import("./StudioWorkspace").then((module) => module.StudioDirectory), { loading: () => <p role="status">Loading Manage Studio…</p> });
 const Orders = dynamic(() => import("./ManagerOrderLedger").then((module) => module.ManagerOrderLedger), { loading: () => <p role="status">Loading orders and payments…</p> });
+const Operations = dynamic(() => import("./ManagerOperations").then((module) => module.ManagerOperations), { loading: () => <p role="status">Loading guest and stock tools…</p> });
 
 const sections = [
   { id: "analytics", label: "Revenue & Analytics", Icon: ChartNoAxesColumn },
   { id: "directory", label: "Manage Studio", Icon: LayoutGrid },
   { id: "orders", label: "Orders & Payments", Icon: ClipboardList },
+  { id: "operations", label: "Guest & Stock", Icon: Users },
 ] as const;
 type ManagerSection = (typeof sections)[number]["id"];
 
@@ -57,6 +59,7 @@ export function ManagerWorkspace({ canDelete, demo, onExit }: { canDelete: boole
         {section === "analytics" ? <Analytics loadAnalytics={demo?.analytics} settings={{ value: reportSettings, onChange: setReportSettings }} /> : null}
         {section === "directory" ? <div className="mg-content-page"><div className="mg-page-heading"><h1>Manage Studio</h1></div><Directory canDelete={canDelete} source={demo?.directory} /></div> : null}
         {section === "orders" ? <Orders source={demo?.orders} /> : null}
+        {section === "operations" ? <Operations demo={Boolean(demo)} /> : null}
       </div>
     </main>
   );

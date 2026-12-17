@@ -99,3 +99,22 @@
 .recipeOrderLink{display:grid;gap:8px;margin:0 0 13px;border:1px solid #45463a;padding:10px}.recipeOrderLink>span{color:#d5b772;font-size:.64rem;line-height:1.4}.recipeOrderLink button{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:transparent;padding:2px 0;color:#e7d8b3;font-size:.62rem;font-weight:700;letter-spacing:.07em;text-align:left;cursor:pointer}.recipeOrderLink button:hover{color:#fff}
 
 .recipePhoto{position:relative;overflow:hidden}.recipePhotoImage{position:absolute;inset:0;display:block;background-position:center;background-size:cover;background-repeat:no-repeat}.photoCreditOverlay{position:absolute;z-index:1;right:7px;bottom:7px;left:7px;display:flex;align-items:center;gap:8px;overflow:hidden;border:1px solid rgb(255 255 255 / 24%);background:rgb(16 17 14 / 80%);padding:5px 7px;color:#fff;font-size:.58rem;line-height:1.2}.photoCreditOverlay a,.photoCreditOverlay span{overflow:hidden;color:inherit;text-decoration:none;text-overflow:ellipsis;white-space:nowrap}.photoCreditOverlay a:first-child{min-width:0;flex:1}.photoCreditOverlay a:last-child{flex:none;color:#e2cf9d}.photoCreditOverlay a:hover{text-decoration:underline;text-underline-offset:2px}
+
+.giftCardPanel{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(320px,1.2fr);gap:28px;margin-top:36px;border:1px solid rgba(193,156,92,.35);background:radial-gradient(circle at 4% 2%,rgba(193,156,92,.15),transparent 35%),#181c19;padding:clamp(22px,4vw,38px);color:#f3eee3}
+.giftCardPanel h3,.eventRequest h3{margin:12px 0 8px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(25px,3vw,38px);font-weight:400;letter-spacing:-.03em}
+.giftCardPanel p,.eventRequest p{max-width:470px;color:#b7b6ad;font-size:13px;line-height:1.7}
+.giftCardPanel form,.eventFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.giftCardPanel label,.eventFields label{display:grid;gap:6px;color:#d5cbb7;font-size:11px}
+.giftCardPanel input,.giftCardPanel select,.giftCardPanel textarea,.eventFields input,.eventFields select,.eventFields textarea{width:100%;min-height:42px;border:1px solid rgba(231,220,198,.2);border-radius:6px;background:rgba(4,7,5,.35);padding:10px 11px;color:#f5eee1;color-scheme:dark;font:inherit}
+.giftCardPanel textarea,.eventFields textarea{min-height:75px;resize:vertical}
+.giftCardPanel select option,.eventFields select option{color:#202321}
+.giftMessage,.eventNotes,.giftCardPanel .submitButton,.eventRequest>.submitButton{grid-column:1/-1}
+.eventRequest{display:grid;grid-template-columns:minmax(230px,.75fr) minmax(380px,1.25fr);gap:12px 34px;margin-top:35px;border:1px solid rgba(193,156,92,.28);background:#f5f1e7;padding:clamp(22px,4vw,38px);color:#242520}
+.eventRequest>div:first-child p{color:#66665d}
+.eventFields input,.eventFields select,.eventFields textarea{border-color:rgba(55,52,42,.18);background:#fffdf8;color:#292a25;color-scheme:light}
+.eventFields select option{color:#222}
+.eventRequest .submitButton{grid-column:2;justify-self:start}
+.giftCardPanel .successMessage,.giftCardPanel .errorMessage,.eventRequest .successMessage,.eventRequest .errorMessage{grid-column:1/-1}
+.giftCardPanel .successMessage{color:#a7d8b1}.eventRequest .successMessage{color:#2b6840}.giftCardPanel .errorMessage{color:#ffc4b4}.eventRequest .errorMessage{color:#a33c28}
+@media(max-width:760px){.giftCardPanel,.eventRequest{grid-template-columns:1fr}.eventRequest .submitButton{grid-column:1}}
+@media(max-width:520px){.giftCardPanel form,.eventFields{grid-template-columns:1fr}.giftMessage,.eventNotes,.giftCardPanel .submitButton{grid-column:1}}

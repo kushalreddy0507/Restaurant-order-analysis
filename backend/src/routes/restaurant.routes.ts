@@ -111,7 +111,7 @@ restaurantRoutes.get("/:restaurantId/menu", asyncHandler(async (request, respons
   const { page, limit, skip } = pagination(request, 100, 250);
   const rows = await prisma.menuItem.findMany({ where, orderBy: [{ category: { name: "asc" } }, { name: "asc" }], skip, take: limit, include: { category: { select: { name: true } } } });
   const total = skip > 0 || rows.length === limit ? await prisma.menuItem.count({ where }) : rows.length;
-  response.json({ items: rows.map((item) => ({ id: item.id, restaurantId: restaurant.slug, name: item.name, category: item.category.name, price: Number(item.price), costPrice: Number(item.cost), stockQuantity: item.stockQuantity, openingStock: item.openingStock, tags: item.tags, isVeg: item.isVeg, isBar: item.isAlcoholic, emoji: item.isAlcoholic ? "🥃" : item.isVeg ? "🥗" : "🍽️" })), pagination: pageMeta(page, limit, total) });
+  response.json({ items: rows.map((item) => ({ id: item.id, restaurantId: restaurant.slug, name: item.name, description: item.description, category: item.category.name, price: Number(item.price), costPrice: Number(item.cost), stockQuantity: item.stockQuantity, openingStock: item.openingStock, tags: item.tags, dietaryTags: item.dietaryTags, allergens: item.allergens, allergenInfoVerified: item.allergenInfoVerified, isVeg: item.isVeg, isBar: item.isAlcoholic, emoji: item.isAlcoholic ? "🥃" : item.isVeg ? "🥗" : "🍽️" })), pagination: pageMeta(page, limit, total) });
 }));
 
 restaurantRoutes.get("/:restaurantId/tables", asyncHandler(async (request, response) => {
@@ -145,7 +145,7 @@ menuRoutes.get("/favourites-by-customers", asyncHandler(async (request, response
   const ids = stats.map((item) => item.menuItemId);
   const items = await prisma.menuItem.findMany({ where: { id: { in: ids }, isActive: true, ...(restaurant.hasBar ? {} : { isAlcoholic: false }) }, include: { category: { select: { name: true } } } });
   const byId = new Map(items.map((item) => [item.id, item]));
-  response.json({ items: stats.map((stat) => ({ item: byId.get(stat.menuItemId), orderCount: stat._sum.quantity ?? 0 })).filter((row) => row.item).map(({ item, orderCount }) => ({ id: item!.id, restaurantId: restaurant.slug, name: item!.name, category: item!.category.name, price: Number(item!.price), costPrice: Number(item!.cost), stockQuantity: item!.stockQuantity, openingStock: item!.openingStock, tags: [...item!.tags, "Customer Favourite"], isVeg: item!.isVeg, isBar: item!.isAlcoholic, orderCount })) });
+  response.json({ items: stats.map((stat) => ({ item: byId.get(stat.menuItemId), orderCount: stat._sum.quantity ?? 0 })).filter((row) => row.item).map(({ item, orderCount }) => ({ id: item!.id, restaurantId: restaurant.slug, name: item!.name, description: item!.description, category: item!.category.name, price: Number(item!.price), costPrice: Number(item!.cost), stockQuantity: item!.stockQuantity, openingStock: item!.openingStock, tags: [...item!.tags, "Customer Favourite"], dietaryTags: item!.dietaryTags, allergens: item!.allergens, allergenInfoVerified: item!.allergenInfoVerified, isVeg: item!.isVeg, isBar: item!.isAlcoholic, orderCount })) });
 }));
 
 menuRoutes.get("/specials", asyncHandler(async (request, response) => {
@@ -154,7 +154,7 @@ menuRoutes.get("/specials", asyncHandler(async (request, response) => {
   const restaurant = await resolveRestaurant(restaurantKey);
   if (!restaurant) throw new HttpError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found.");
   const rows = await prisma.menuItem.findMany({ where: { restaurantId: restaurant.id, isActive: true, tags: { hasSome: ["Restaurant Special", "Chef's Special"] }, ...(restaurant.hasBar ? {} : { isAlcoholic: false }) }, include: { category: { select: { name: true } } }, orderBy: { name: "asc" } });
-  response.json({ items: rows.map((item) => ({ id: item.id, restaurantId: restaurant.slug, name: item.name, category: item.category.name, price: Number(item.price), costPrice: Number(item.cost), stockQuantity: item.stockQuantity, openingStock: item.openingStock, tags: item.tags, isVeg: item.isVeg, isBar: item.isAlcoholic })) });
+  response.json({ items: rows.map((item) => ({ id: item.id, restaurantId: restaurant.slug, name: item.name, description: item.description, category: item.category.name, price: Number(item.price), costPrice: Number(item.cost), stockQuantity: item.stockQuantity, openingStock: item.openingStock, tags: item.tags, dietaryTags: item.dietaryTags, allergens: item.allergens, allergenInfoVerified: item.allergenInfoVerified, isVeg: item.isVeg, isBar: item.isAlcoholic })) });
 }));
 
 favouriteRoutes.use(authenticate);
